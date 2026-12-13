@@ -7,10 +7,10 @@ const normal=spell('普攻',-1,0,'攻击一名敌人，恢复 8 神',1);
 const guard=spell('防御',4,0,'下次行动前减伤 85%，恢复 18 神',0,{target:'self',guard:true});
 const pill=spell('凝露丹',2,0,'一名队友回复 90 精、24 神',0,{target:'friend',item:true});
 function beginFight(o){
- stop();save();mode='fight';$('toast').hidden=true;
+ stop();syncParty();save();mode='fight';$('toast').hidden=true;
  const lineup=inLab&&o.trial?o.lineup:null;
  const boss=o.type===7,size=lineup?.length||o.size||(o.mirror?3:boss?5:1+(((o.id??0)+state.area*2)%[3,4,5,3,4,5,5][state.area]));
- const party14=o.pupils22?o.pupils22:o.stars19?climb19().team:o.outing14==null?state.party:[o.outing14,...state.party.filter(id=>id!==o.outing14)].slice(0,3);
+ const party14=o.pupils22?o.pupils22:o.stars19?climb19().team:o.outing14!=null?[o.outing14,...state.party.filter(id=>id!==o.outing14)].slice(0,3):o.guest!=null?[...state.party,o.guest].filter((id,i,a)=>a.indexOf(id)===i).slice(0,3):state.party;
  const allies=party14.map((id,i)=>{
   const v=totals(state.builds[id]);
   if(o.demo){v[0]=34;v[1]=11;v[2]=210;v[3]=60}

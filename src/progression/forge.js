@@ -82,7 +82,7 @@ function prepareParty(s){
  }));
  s.wear=s.builds[s.hero];delete s.other;
  s.plus??=[0,0,0,0];s.pace??=100;s.forge??={};s.dust??=160;s.version=25;initLife(s);init75(s);initStory8(s);initGrowth9(s);initBook9(s);init10(s);init11(s);init13(s);init14(s);init16(s);init17(s);init18(s);init19(s);init20(s);init21(s);init22(s);init23(s);init25(s);initProgress(s);
- s.party=[...new Set([s.hero,...(Array.isArray(s.party)?s.party:[]),0,1,2,3])].filter(h=>Number.isInteger(h)&&people[h]).slice(0,3);
+ syncParty(s);
  s.loss=people.map((_,i)=>[0,1].map(j=>Number.isSafeInteger(s.loss?.[i]?.[j])?clamp(s.loss[i][j],0,1e7):0));
  s.speed=[1,2,4].includes(s.speed)?s.speed:1;
  s.auto=s.auto===true;

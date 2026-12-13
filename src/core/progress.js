@@ -25,7 +25,7 @@ const gateTable={
 };
 // 面板按钮 data-do 到进度门的映射，供 ui.js 的统一分发拦截。
 const gateActions={
- sea16:'sail',sport17:'fish',files18:'case',spire19:'spire',home20:'feast',album21:'album',foyer25:'theatre',team:'team',
+ sea16:'sail',sport17:'fish',files18:'case',spire19:'spire',home20:'feast',album21:'album',foyer25:'theatre',team:'team',grow9:'grow',
  nav15_journal:'journal',nav15_growBtn:'grow',nav15_raid10:'frost',nav15_estate11:'house',nav15_loop13:'tides',nav15_companions14:'seasons'
 };
 // 探索界面快捷键到进度门的映射，供 main.js 在分发前拦截。战斗中的同名键（仙术、倍速、合击）不受影响。
@@ -52,4 +52,21 @@ function gateOpen(key){
 function gateFlash(key){
  const g=gateTable[key];
  if(g)flash(g.name+'尚未开启 · '+g.hint)
+}
+// 入队节奏：沈听澜独行开局，林月棠序章救下后同行，谢寒川、陆昭宁在各自章节结束后入队。
+// 章节高潮战中伙伴先以客将助战（beginFight 的 guest），章后正式入队。
+function joinedHeroes(s=state){
+ if(inLab||guide15||s.progress?.legacy)return [0,1,2,3];
+ const joined=[0];
+ if((s.story?.phase||0)>=5)joined.push(1);
+ if((s.chronicle?.step||0)>=15)joined.push(2);
+ if((s.chronicle?.step||0)>=20)joined.push(3);
+ return joined
+}
+// 出战队伍只含已入队伙伴，领队在首位，缺员时按入队顺序补齐至三人。
+function syncParty(s=state){
+ const joined=joinedHeroes(s);
+ if(!joined.includes(s.hero)){s.hero=joined[0];s.wear=s.builds[s.hero]}
+ s.party=[s.hero,...(Array.isArray(s.party)?s.party:[]),...joined].filter((h,i,a)=>joined.includes(h)&&a.indexOf(h)===i).slice(0,3);
+ return s.party
 }

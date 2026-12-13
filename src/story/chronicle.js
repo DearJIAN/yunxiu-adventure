@@ -64,7 +64,8 @@ function perform9(){
  const launch=book9().step===scenes9.length-1&&hidden13()?options.push('把七只燕子放回河上')-1:-1;
  dialog8(q.who,[...pastLine13(q),...lines],i=>{
   if(i===launch)return homecoming13();
-  if(q.foe)return beginFight({...q.foe,chapter9:true,mirror:false});
+  // 雪魄、守桥者两战中，谢寒川、陆昭宁先以客将助战，章后正式入队。
+  if(q.foe)return beginFight({...q.foe,chapter9:true,mirror:false,guest:book9().step===13?2:book9().step===18?3:undefined});
   if(q.puzzle){pattern9=[];return puzzle9()}
   finish9(i)
  },options)
@@ -79,7 +80,9 @@ function finish9(i=0){
  if(q.choice){b.decisions[b.step]=i;if(!i)tale().bond++}
  b.step++;if(!arc13().rewatch){gain9(q.final?90:35);state.herb+=q.final?3:1}delete arc13().rewatch;
  if(b.step===scenes9.length){b.ending=i;if(!arc13().ends.includes(i))arc13().ends.push(i);save();return finale9()}
- const next=current9();reward8(q.final?q.name+' · 章结':q.title,'下一幕　'+next.name+' · '+next.title+'　　修为 +'+(q.final?90:35),q.final?200:45,q.final?70:15);if(q.choice)$('panel').insertAdjacentHTML('beforeend',btn('place20_'+q.chapter,'拜访'+cast8[tales20[q.chapter].who]+' · 春宴请帖'))
+ const next=current9(),joined=b.step===15?'谢寒川加入队伍。':b.step===20?'陆昭宁加入队伍，可在队伍中编队。':'';
+ syncParty();
+ reward8(q.final?q.name+' · 章结':q.title,'下一幕　'+next.name+' · '+next.title+'　　修为 +'+(q.final?90:35)+(joined?'　'+joined:''),q.final?200:45,q.final?70:15);if(q.choice)$('panel').insertAdjacentHTML('beforeend',btn('place20_'+q.chapter,'拜访'+cast8[tales20[q.chapter].who]+' · 春宴请帖'))
 }
 function finale9(){
  const [title,body]=endings9[book9().ending];chime();

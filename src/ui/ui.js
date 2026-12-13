@@ -61,6 +61,7 @@ $('veil').onclick=e=>{
  if(e.target===$('veil')||key==='close')return back18()||back17()||back16()||closePanel();
  if(!key)return;
  if(gateActions[key]&&!gateOpen(gateActions[key]))return gateFlash(gateActions[key]);
+ if(key.startsWith('study22_')&&!gateOpen('manuals'))return gateFlash('manuals');
  if(key==='practice7')titleOrigin15=false;
  if(key==='eco75')return setEco75();
  if(action25(key)||action24(key)||action23(key)||action22(key)||action21(key)||lanternAction20(key)||action19(key)||action18(key)||action17(key)||action16(key)||nav15(key)||seasonAction14(key)||tidesAction13(key)||action12(key)||estateAction11(key)||action10(key)||chronicleAction(key)||growAction(key)||storyAction8(key)||workshopAction(key)||lifeAction(key)||journeyAction(key)||partyAction(key)||labAction(key)||wardAction(key))return;

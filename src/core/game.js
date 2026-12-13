@@ -106,7 +106,7 @@ function loadParty(){
  }catch{}
 }
 function changeLead(n){
- if(n===state.hero)return;
+ if(n===state.hero||!joinedHeroes().includes(n))return;
  rememberLead();
  state.party=[n,...state.party.filter(i=>i!==n)].slice(0,3);
  state.hero=n;state.wear=state.builds[n];[state.hp,state.mp]=vitals(n);

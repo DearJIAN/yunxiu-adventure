@@ -71,12 +71,12 @@ function goal8(){
 }
 function sceneEvent8(){if(current9())return perform9();
  const a=tale();
- if(a.phase===4)return dialog8(1,[[1,'别过来！竹叶背后还有一只青芽灵。',true],[0,'靠着我，先把血止住。'],[1,'那把伞……你是沈家的人？',true]],()=>beginFight({type:5,n:1,size:2,rescue:true}));
+ if(a.phase===4)return dialog8(1,[[1,'别过来！竹叶背后还有一只青芽灵。',true],[0,'靠着我，先把血止住。'],[1,'那把伞……你是沈家的人？',true]],()=>beginFight({type:5,n:1,size:2,rescue:true,guest:1}));
  if(a.phase===5)return dialog8(1,[[1,'看，洞口有一道新裂纹。你手里的伞柄，正好能抵进去。'],[0,'石缝里竟然有块玉，背面刻着……沈听澜。',true],[1,'这洞口七百年前就封死了。怎么可能？',true]],()=>{a.phase=6;reward8('七百年','古玉渐暖。回镇务堂向顾伯问个明白。',80,50)})
 }
 function rescue8(){
- const a=tale();a.phase=5;a.recover=true;save();
- dialog8(1,[[1,'多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。'],[0,'刚才的笛声，是你吹的？'],[1,'那是我娘留下的曲子。你愿意和我一起进星髓洞吗？',true]],i=>{a.recover=false;a.choice=i===0;a.bond+=i?1:3;reward8('竹下初逢','月棠好感 +'+(i?1:3)+'。启动两座机关，循密道取青龙印。',60,25)},['把梦告诉她，一起寻玉','暂时保密，替她探路'])
+ const a=tale();a.phase=5;a.recover=true;syncParty();save();
+ dialog8(1,[[1,'多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。'],[0,'刚才的笛声，是你吹的？'],[1,'那是我娘留下的曲子。你愿意和我一起进星髓洞吗？',true]],i=>{a.recover=false;a.choice=i===0;a.bond+=i?1:3;reward8('竹下初逢','月棠好感 +'+(i?1:3)+'，林月棠加入队伍。启动两座机关，循密道取青龙印。',60,25)},['把梦告诉她，一起寻玉','暂时保密，替她探路'])
 }
 function log8(history=false){
  const s=tale(),row=(kind,name,info,key,action)=>'<div class="line7"><div><b>'+kind+' · '+name+'</b><small>'+info+'</small></div>'+(key?btn(key,action||'追踪'):'<span class="mint">已完成</span>')+'</div>';

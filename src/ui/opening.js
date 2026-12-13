@@ -14,7 +14,7 @@ function welcome15(){
  titleOrigin15=false;
  const seen=startSeen15||hasRun15(),s=tale(),place=subtitle15();
  const motes=Array.from({length:26},(_,i)=>'<i style="left:'+i*73%100+'%;top:'+i*47%100+'%;animation-delay:-'+i*.7+'s;animation-duration:'+(9+i%8)+'s"></i>').join('');
- const status=seen?(worn23()?worn23()+" · ":"")+people[state.hero]+'　Lv. '+state.lv+'　／　'+place+'　·　第 '+arc13().cycle+' 周目':'四人同行　·　山川入梦';
+ const status=seen?(worn23()?worn23()+" · ":"")+people[state.hero]+'　Lv. '+state.lv+'　／　'+place+'　·　第 '+arc13().cycle+' 周目':'一人一伞　·　山川入梦';
  const entry=seen?'继续旅程':'启程入谷';
  modal('title15','云岫寻踪','<div class="sky15" aria-hidden="true">'+motes+'</div><main class="welcome15"><img src="'+assets.logo15+'" alt="云岫寻踪"><section><div class="caption15"><i></i>云 桥 旧 梦<i></i></div><p>'+status+'</p><button class="begin15 primary" data-do="continue15"><i>◇</i>'+entry+'<em>›</em></button><button class="entry15" data-do="teach15">初入江湖　·　实景教学</button><div class="under15"><button data-do="titleSlots15">存档</button><i>◇</i><button data-do="titleGuide15">手册</button><i>◇</i><button data-do="titleMusic15">曲集</button></div></section></main><div class="credit15">云岫寻踪　/　二十五卷　灯影拾年</div><button data-do="tune15" class="tune15" aria-pressed="'+musicOn+'">'+(musicOn?'♫　音律已开':'♪　开启音律')+'</button>')
 }

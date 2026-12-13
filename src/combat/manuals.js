@@ -45,7 +45,7 @@ function study22(i=state.hero*3){
  if(!heart22[i])return;
  student22=Math.floor(i/3);select22=i;
  const a=learned22(),h=student22,s=heart22[i],owned=a.open.includes(i),rank=rank22(i),used=trainee(h).page.includes(22+i%3);
- const heads=people.map((n,j)=>'<button data-do="study22_'+(j*3)+'" class="'+(j===h?'on22':'')+'"><img src="'+faces[j]+'"><span>'+n+'<small>'+roles[j]+' · '+heartName22[j]+'</small></span></button>').join('');
+ const heads=joinedHeroes().map(j=>'<button data-do="study22_'+(j*3)+'" class="'+(j===h?'on22':'')+'"><img src="'+faces[j]+'"><span>'+people[j]+'<small>'+roles[j]+' · '+heartName22[j]+'</small></span></button>').join('');
  const moves=heart22.slice(h*3,h*3+3).map(v=>'<button data-do="study22_'+v.art22+'" class="'+(s===v?'on22':'')+'">'+glyph(v.icon)+'<span>'+v.name+'</span><small>'+(a.open.includes(v.art22)?ranks22[rank22(v.art22)]:'去试招')+'</small></button>').join('');
  modal('study22','十二心诀','<div class="heads22">'+heads+'</div><div class="session22"><div class="arts22">'+moves+'</div><div class="sheet22"><h3>'+elText(s.el)+'　'+s.name+'　<small>'+s.cost+' 神</small></h3><p>'+s.desc+'</p><div class="ladder22">'+[0,1,2,3,4,5,6].map(j=>'<i class="'+(j<a.merit[i]?'lit22':'')+'"></i>').join('')+'</div><small>'+(owned?ranks22[rank]+' · '+a.merit[i]+' / 7 场':'在演武台施展此式并获胜即可领悟。')+'</small><p class="sub">在野外或主线战斗中使用并获胜。三场后每次施法回 3 神，七场后加 12% 自身护盾。心诀之间共用一回合调息。</p><div class="actions">'+btn('class22_'+i,owned?'再练一场':'上演武台',!owned)+(owned?btn('set22_'+i,used?'调整六式':'装入六式',true):'')+'</div></div></div><div class="actions">'+btn('plans22_'+h,'招式预设')+btn('guide22','图解')+btn('back22','回到修行')+btn('close','离开')+'</div>')
 }

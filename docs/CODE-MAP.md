@@ -9,6 +9,7 @@
 | 启动游戏 | [启动脚本](../启动游戏.cmd) → [start.cjs](../start.cjs) → [index.html](../index.html) → [main.js](../src/core/main.js) 的媒体加载、输入事件与 `loop()` |
 | 输入点击、键盘或触屏 | [main.js](../src/core/main.js) 处理键盘与画布 → [ui.js](../src/ui/ui.js) 处理面板按钮 `data-do`、`modal()` 和 HUD → [pad.js](../src/ui/pad.js) 衔接移动端、手柄 |
 | 系统入口与进度门 | [progress.js](../src/core/progress.js) 的 `gateOpen()` 按序章 `phase` 与正传 `step` 判定开启；百事抽屉、快捷键、面板按钮与 HUD 按钮在入口处拦截。老存档标记 `legacy` 全部开启 |
+| 伙伴入队 | `joinedHeroes()` 按 `phase`/`step` 判定已入队伙伴，`syncParty()` 过滤出战队伍；章节高潮战用 `beginFight` 的 `guest` 客将助战，章后正式入队 |
 | 从地图进战斗 | [levels.js](../src/world/levels.js) 的 `route()` 和地图定义 → [trail.js](../src/world/trail.js) 的 `setupField()`、`objects()` → [game.js](../src/core/game.js) 的 `interact()` → [combat.js](../src/combat/combat.js) 的 `beginFight()`、`battleTick()`、`cast()` |
 | 战斗画面、输入和结束 | [arena.js](../src/combat/arena.js) 的 `fightUI()`、战斗输入和演出 → [battle.js](../src/combat/battle.js) 的 `endBattle()` 与退场恢复 |
 | 启动或导入存档 | [game.js](../src/core/game.js) 的 `loadParty()`、`migrate()` → [forge.js](../src/progression/forge.js) 的 `prepareParty()`。导入由 [ward.js](../src/ui/ward.js) 的 `uploadSave()`、`check24()` 校验，再通过确认按钮应用 |

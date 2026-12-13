@@ -29,7 +29,7 @@ let growthPage=0,hero9=0,branch9=0,replacing9=-1;
 function cultivation(h=state.hero,page=0,branch=0){
  hero9=h;growthPage=page;branch9=branch;
  const a=trainee(h),c=cost9(a),rank=major9(a),l=stock(),max=a.stage===29;
- const status='<div class="hero9">'+people.map((n,j)=>'<button data-do="char9_'+j+'" class="'+(j===h?'sel9':'')+'"><img src="'+faces[j]+'"><span>'+n+'<small>'+title9(trainee(j))+'</small></span></button>').join('')+'</div>';
+ const status='<div class="hero9">'+joinedHeroes().map(j=>'<button data-do="char9_'+j+'" class="'+(j===h?'sel9':'')+'"><img src="'+faces[j]+'"><span>'+people[j]+'<small>'+title9(trainee(j))+'</small></span></button>').join('')+'</div>';
  const tabs='<div class="actions">'+['境界突破','经脉','流派','出战六式'].map((n,i)=>btn('train9_'+i,n,i===page)).join('')+'</div>';
  let text='';
  if(page===0){

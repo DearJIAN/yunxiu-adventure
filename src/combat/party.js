@@ -46,14 +46,15 @@ function vitals(h){
 }
 const speedOf=h=>swift[h]+totals(state.builds[h])[4]-100+state.lv+trainee(h).veins[4]*4;
 function teamPanel(h=state.hero){
- rememberLead();
- const bench=people.findIndex((_,i)=>!state.party.includes(i)),active=state.party.includes(h);
- const row=people.map((name,i)=>{
+ rememberLead();syncParty();
+ const joined=joinedHeroes();if(!joined.includes(h))h=state.hero;
+ const bench=joined.filter(i=>!state.party.includes(i)),active=state.party.includes(h);
+ const row=joined.map(i=>{
   const [hp,mp]=vitals(i),v=totals(state.builds[i]);
-  return '<button data-do="view'+i+'" class="'+(i===h?'chosen':'')+'"><img src="'+faces[i]+'"><span>'+name+' · '+roles[i]+' '+elText(affinity[i])+'<small>精 '+hp+'/'+v[2]+'　神 '+mp+'/'+v[3]+'　身法 '+speedOf(i)+'</small></span><em>'+(i===state.hero?'领队':i===bench?'候补':'出战')+'</em></button>'
+  return '<button data-do="view'+i+'" class="'+(i===h?'chosen':'')+'"><img src="'+faces[i]+'"><span>'+people[i]+' · '+roles[i]+' '+elText(affinity[i])+'<small>精 '+hp+'/'+v[2]+'　神 '+mp+'/'+v[3]+'　身法 '+speedOf(i)+'</small></span><em>'+(i===state.hero?'领队':state.party.includes(i)?'出战':'候补')+'</em></button>'
  }).join('');
  const spells=page9(h).map(s=>'<div>'+glyph(s.icon)+'<div>'+elText(s.el)+' '+s.name+'　<small>'+(s.ult?'三级绝技 · ':'')+s.cost+' 神</small><small>'+s.desc+'</small></div></div>').join('');
- modal('team','同行 · 队伍与仙术','<div class="teamLayout"><section>'+row+'</section><section>'+spells+'</section></div><p>选择候补替换队友　·　五灵相克 '+circleText+'</p><p class="sub">试玩提供无限神和四人绝技，结束后恢复原状态。</p><div class="actions">'+(h===state.hero?'':btn('lead'+h,'设为领队'))+(active&&h!==state.hero?btn('swap'+h,'换入'+people[bench]):!active?state.party.slice(1).map(i=>btn('swap'+i,'替换'+people[i])).join(''):'')+btn('study22_'+h*3,'十二心诀')+btn('jointBook10','合击谱')+btn('grow9','修行')+btn('showcase','三打五试玩 · 全绝技',true)+btn('close','返回探索')+'</div>')
+ modal('team','同行 · 队伍与仙术','<div class="teamLayout"><section>'+row+'</section><section>'+spells+'</section></div><p>'+(bench.length?'选择候补替换队友':'同行伙伴随主线相遇')+'　·　五灵相克 '+circleText+'</p><p class="sub">试玩提供无限神和四人绝技，结束后恢复原状态。</p><div class="actions">'+(h===state.hero?'':btn('lead'+h,'设为领队'))+(active&&h!==state.hero&&bench.length?btn('swap'+h,'换入'+people[bench[0]]):!active?state.party.slice(1).map(i=>btn('swap'+i,'替换'+people[i])).join(''):'')+btn('study22_'+h*3,'十二心诀')+btn('jointBook10','合击谱')+btn('grow9','修行')+btn('showcase','三打五试玩 · 全绝技',true)+btn('close','返回探索')+'</div>')
 }
 function partyAction(k){
  if(k==='showcase'&&mode==='team'){closePanel();beginFight({demo:true,trial:true,n:3,type:7,size:5});return true}
@@ -63,7 +64,8 @@ function partyAction(k){
  if(k.startsWith('view'))teamPanel(h);
  if(k.startsWith('lead')){changeLead(h);teamPanel()}
  if(k.startsWith('swap')){
-  const bench=people.findIndex((_,i)=>!state.party.includes(i));state.party[state.party.indexOf(h)]=bench;
+  const bench=joinedHeroes().find(i=>!state.party.includes(i));if(bench==null)return true;
+  state.party[state.party.indexOf(h)]=bench;
   save();teamPanel(bench)
  }
  return true
