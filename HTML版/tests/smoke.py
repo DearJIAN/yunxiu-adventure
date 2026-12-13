@@ -216,19 +216,6 @@ def check_game(page, url, downloads):
     assert not bad_responses, bad_responses
 
 
-def check_mobile(page, url):
-    page.goto(url, wait_until="domcontentloaded")
-    page.wait_for_function("gameReady", timeout=25000)
-    click(page, "continue15")
-    page.keyboard.press("F2")
-    click(page, "tool2")
-    assert page.locator(".labFoe").count() == 2
-    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-    panel = page.locator("#panel")
-    dimensions = panel.evaluate("element => [element.scrollWidth, element.clientWidth]")
-    assert dimensions[0] <= dimensions[1] + 1, dimensions
-
-
 def check_folk(page, url):
     """Independent save for gathering, crafting, heirlooms and trial consumption."""
     page.goto(url)
@@ -285,13 +272,11 @@ def main():
                 try:
                     check_game(browser.new_page(), url, Path(temporary))
                     check_folk(browser.new_page(), url)
-                    check_mobile(browser.new_page(viewport={"width":390,"height":844},
-                                                  is_mobile=True, has_touch=True), url)
                 finally:
                     browser.close()
         finally:
             server.terminate()
-    print("PASS: cloud menus and manual save roundtrip, folk inventory and gear, split assets, developer tools, isolated saves, audio, 25.0 scene and mobile layout")
+    print("PASS: cloud menus and manual save roundtrip, folk inventory and gear, split assets, developer tools, isolated saves, audio, desktop shadow theatre")
 
 
 if __name__ == "__main__":

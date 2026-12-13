@@ -1,4 +1,6 @@
-# 工程结构
+# HTML 版工程结构
+
+本版在 `HTML版/` 内独立运行。HTTP 根目录由 `start.cjs` 所在目录确定，游戏只加载本版资源。日常开发与回归面向电脑键盘、鼠标和桌面画面。
 
 [代码地图](CODE-MAP.md) · [模块开发与解耦](MODULE-DEVELOPMENT.md) · [维护手册](MAINTENANCE.md)
 
@@ -12,7 +14,7 @@ flowchart LR
     C --> E["加载基础和玩法样式"]
     D --> F["core/main.js 初始化媒体和主循环"]
     F --> G["Canvas 场景与战斗"]
-    F --> H["面板、键盘、触屏和手柄"]
+    F --> H["面板、键盘和鼠标"]
     F --> I["浏览器本地存档"]
     B --> J["assets/ 与 music/"]
     J --> F

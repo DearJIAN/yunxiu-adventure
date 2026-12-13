@@ -9,7 +9,7 @@
 | 从哪里进入 | 顺着哪里读 |
 | --- | --- |
 | 启动游戏 | [启动脚本](../启动游戏.cmd) → [start.cjs](../start.cjs) → [index.html](../index.html) → [main.js](../src/core/main.js) 的媒体加载、输入事件与 `loop()` |
-| 输入点击、键盘或触屏 | [main.js](../src/core/main.js) 处理键盘与画布 → [ui.js](../src/ui/ui.js) 处理面板按钮 `data-do`、`modal()` 和 HUD → [pad.js](../src/ui/pad.js) 衔接移动端、手柄 |
+| 鼠标与键盘 | [main.js](../src/core/main.js) 处理键盘与画布 → [ui.js](../src/ui/ui.js) 处理面板按钮 `data-do`、`modal()` 和 HUD → [pad.js](../src/ui/pad.js) 保留历史兼容层 |
 | 系统入口与进度门 | [progress.js](../src/core/progress.js) 的 `gateOpen()` 按序章 `phase` 与正传 `step` 判定开启；百事抽屉、快捷键、面板按钮与 HUD 按钮在入口处拦截。老存档标记 `legacy` 全部开启 |
 | 伙伴入队 | `joinedHeroes()` 按 `phase`/`step` 判定已入队伙伴，`syncParty()` 过滤出战队伍；章节高潮战用 `beginFight` 的 `guest` 客将助战，章后正式入队 |
 | 从地图进战斗 | [levels.js](../src/world/levels.js) 的 `route()` 和地图定义 → [trail.js](../src/world/trail.js) 的 `setupField()`、`objects()` → [game.js](../src/core/game.js) 的 `interact()` → [combat.js](../src/combat/combat.js) 的 `beginFight()`、`battleTick()`、`cast()` |
@@ -21,7 +21,7 @@
 
 ## 按功能查看
 
-路径相对于仓库根目录。选定目录后可用 `rg -n '函数名' src` 查看定义和调用方。
+下表中的路径相对于 `HTML版/`。选定目录后可用 `rg -n '函数名' src` 查看定义和调用方。
 
 | 功能 | 目录 | 文件分工 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@
 | 航海、垂钓与留影 | [src/activities](../src/activities)、[src/world](../src/world) | `ocean.js`、`ports.js`、`voyage.js`、`marine.js` 航海。 `pond.js`、`angler.js`、`shoal.js` 垂钓和鱼谱。 `wildlife.js`、`lens.js` 野外取景 |
 | 玩家操作说明、封面、长卷 | [src/ui](../src/ui)、[src/story/mentor.js](../src/story/mentor.js) | `guide.js` 图解和热点，`opening.js` 封面与行囊百事，`mentor.js` 实景教学，`atlas.js` 地标、置顶与称号 |
 | 音频、图片与样式 | [media.js](../src/core/media.js)、[audio.js](../src/render/audio.js)、[src/styles](../src/styles) | `media.js` 图片键与曲目资源映射。 `audio.js` 场景配乐、曲集与音效。 `style.css` 基础样式，其他 CSS 按功能覆盖 |
-| 自动验收与样例 | [tests/smoke.py](../tests/smoke.py)、[examples](../examples) | 启动临时 HTTP 服务，验收资源、普通和测试档、移动视口、音频。示例文件走正式存档导入 |
+| 自动验收与样例 | [tests/desktop.py](../tests/desktop.py)、[tests/smoke.py](../tests/smoke.py)、[examples](../examples) | 启动临时 HTTP 服务，验收资源、普通和测试档、桌面仙册、药食散件和音频。示例文件走正式存档导入 |
 
 ## 常见排查入口
 

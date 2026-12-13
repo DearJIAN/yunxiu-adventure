@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-out = Path(__file__).resolve().parents[1] / 'docs/shots/2026-12-13/album27'
+out = Path(__file__).resolve().parents[1] / 'tests/.artifacts/album27'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     assert '旧档无留影' in p.locator('#panel').inner_text()
     click('c26_page_0')
     shot('party')
-    for w,h in [(1280,720),(1920,1080),(1600,1200)]:
+    for w,h in [(1280,720),(1920,1080),(1600,1200),(3840,1906)]:
         p.set_viewport_size(dict(width=w,height=h))
         for j in range(7):
             ev('open26('+str(j)+')')
@@ -84,3 +84,4 @@ with sync_playwright() as pw:
             assert not [x for x in overflow if x[0]!='rows26'], (w,j,overflow)
     assert not errors,errors
     b.close()
+    print('PASS album27 (seven menus, four desktop sizes)')

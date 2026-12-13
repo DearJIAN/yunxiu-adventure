@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-out = Path(__file__).resolve().parents[1] / 'docs/shots/2026-12-13/market28'
+out = Path(__file__).resolve().parents[1] / 'tests/.artifacts/market28'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome')
