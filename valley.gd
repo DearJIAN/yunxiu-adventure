@@ -156,7 +156,7 @@ func available(o):
  return modules.land.available(o)
 
 func _input(e):
- if intro: return
+ if intro or (screen=="mode" and current=="lab" and modules.lab.input(e)): return
  if e is InputEventKey and not e.pressed and screen=="mode":
   modules[current].release(e.keycode)
   return

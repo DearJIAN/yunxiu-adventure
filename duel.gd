@@ -287,6 +287,7 @@ func tick_fight(dt):
   modules.clash.assist(u)
   delay*=modules.clash.after_art(u,fx)
  delay*=rule("after",[u,fx],1.0)
+ if laboratory and not u.foe and s.ext.workshop.instant: delay=0.01
  for k in ["focus","seal","taunt"]:
   if u.status.get(k,0): u.status[k]-=1
  u.next=now+delay

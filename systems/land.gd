@@ -133,6 +133,9 @@ func prepare():
    var o=x.workshop.placed[j].duplicate()
    if o.area==s.area:
     o.key="lab:%d"%j
+    o.id=-5000-j
+    o.facing=Vector2.UP
+    o.chasing=false
     o.lab=j
     o.n=o.level
     g.objects.append(o)
@@ -332,7 +335,7 @@ func enemies(dt):
   if o.type not in [4,5,6] or not available(o) or o.has("lab"): continue
   var at=g.xy(o)
   var dist=pos().distance_to(at)
-  var alert=s.incense<=0 and safe_time<=0 and not s.flags.get("peace",false)
+  var alert=s.incense<=0 and safe_time<=0 and not (g.laboratory and s.flags.get("peace",false))
   o.chasing=alert and dist<(132 if o.chasing else 92) and pos().distance_to(o.home)<225 and clear_path(at,pos())
   if o.chasing and dist<32:
    stop()
@@ -459,8 +462,7 @@ func draw_obj(o):
    g.draw_circle(p+Vector2(sin(i*5)*36,-v*57),2,Color(c,1-v))
  elif k in [22,23]:
   if k==23:
-   var crop_box=d.crops21[d.species21[o.index][1]]
-   crop("wild21",Rect2(crop_box[0],crop_box[1],crop_box[2],crop_box[3]),Rect2(p.x-40,p.y-78,80,78))
+   g.modules.album.wildlife(o.index,p)
   else: part("pets",o.index,3,2,Rect2(p.x-45,p.y-85,90,90))
  elif k==21 and s.phase==4:
   walker(1,p,107,4,false)
@@ -494,6 +496,7 @@ func draw():
  visible.sort_custom(func(a,b):return a.y<b.y)
  for obj in visible: draw_obj(obj)
  climate()
+ if g.laboratory: g.modules.lab.overlay()
  hud()
 
 func can_pass():

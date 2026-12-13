@@ -61,6 +61,7 @@ func write_slot(id,v):
 
 func activate(v):
  g.s=v.duplicate(true)
+ g.modules.lab.bind_templates()
  s.erase("preview_webp")
  s.erase("saved_at")
  g.modules.cloud.captured=null
