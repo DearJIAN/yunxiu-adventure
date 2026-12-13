@@ -35,7 +35,7 @@ function folkAction(k){
   if(g[6]?!payment(g[6]):l[g[7]]<g[8])return true;
   gainGear(id);save();hud();looseShelf();chime();flash('收入行囊 · '+g[0]);return true
  }
- if(!k.startsWith('folkUse_')||mode!=='itemBag'||!Number.isInteger(id)||id<12||id>=27||!folkReady(id))return true;
+ if(!k.startsWith('folkUse_')||!['itemBag','sysMenu'].includes(mode)||!Number.isInteger(id)||id<12||id>=27||!folkReady(id))return true;
  const it=bagItems[id];
  let msg=it.name;
  if(id<16){

@@ -1,6 +1,7 @@
 'use strict';
 const lifeNum=(n,f=0)=>Number.isSafeInteger(n)&&n>=0?n:f;
 function initLife(s){
+ s.recent26=Array.isArray(s.recent26)?[...new Set(s.recent26.filter(i=>Number.isInteger(i)&&bagItems[i]))].slice(0,12):[];
  const a=s.life||{},kills=[4,5,6,7].map((k,j)=>lifeNum(a.kills?.[j],levels.reduce((sum,l,i)=>sum+l.things.filter(o=>o.type===k&&s.done[i].includes(o.id)).length,0)));
  s.life={incense:Math.min(45,Number.isFinite(a.incense)?Math.max(0,a.incense):0),cash:lifeNum(a.cash,180),leaf:lifeNum(a.leaf),ore:lifeNum(a.ore),fights:lifeNum(a.fights,kills.reduce((x,y)=>x+y,0)),kills,
   brewed:lifeNum(a.brewed),made:lifeNum(a.made),picked:lifeNum(a.picked),sold:lifeNum(a.sold),
@@ -57,6 +58,7 @@ function itemCount4(id){
  return ensureItems4()[id]||0
 }
 function addItem4(id,n=1){
+ if(n>0&&!battle&&bagItems[id])state.recent26=[id,...(state.recent26||[]).filter(x=>x!==id)].slice(0,12);
  ensureItems4();
  if(id===0){
   if(battle?.herb19!=null)battle.herb19=Math.max(0,battle.herb19+n);
@@ -210,6 +212,7 @@ function codexBook(section=0,k=0){
 const slotKey=i=>(inLab?labKey:saveKey)+'-slot'+i;
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)))}catch{return null}}
 function slotsMenu(){
+ if(book26.child&&book26.page===6&&menuOrigin)return show26();
  modal('slots7',inLab?'测试档 · 行旅留影':'行旅留影 · 存档','<div class="sub">自动进度独立保存。手动记录可长期保留，合卷备份包含当前进度、已存手卷与上个周目。</div>'+[1,2,3].map(i=>{
  const a=readSlot(i),s=a?.data;
  return '<div class="line7">'+(s?'<img src="'+faces[s.hero]+'">':glyph(16))+'<div>卷 '+i+'　'+(s?people[s.hero]+' Lv.'+s.lv+' · '+names[s.area]:'空白卷轴')+'<small>'+(s?new Date(a.time).toLocaleString():'尚未记录')+'</small></div>'+control('write7_'+i,'保存')+control('read7_'+i,'读取',!s)+'</div>'
@@ -243,7 +246,9 @@ function lifeAction(k){
   const write=k.startsWith('write');
   modal('slotConfirm',write?'保存卷 '+i:'读取卷 '+i,'<p>'+(write?readSlot(i)?'确认覆盖这份记录？':'将当前进度保存为独立记录。':'读取会替换当前自动进度。需要保留时请先存入另一卷。')+'</p>'+btn('slots','取消')+btn((write?'store7_':'load7_')+i,'确认',true))
  }else if(k.startsWith('store7_')){
-  try{const old=readSlot(i);if(old?.data)snap24('覆盖卷 '+i+' 前',old.data);save();localStorage.setItem(slotKey(i),JSON.stringify({data:state,time:Date.now()}));slotsMenu();flash('已记录 · 卷 '+i)}catch{flash('保存失败，请导出文件')}
+  try{const old=readSlot(i);if(old?.data)snap24('覆盖卷 '+i+' 前',old.data);save();const entry={data:state,time:Date.now()};
+   try{localStorage.setItem(slotKey(i),JSON.stringify({...entry,photo:snapshot26()}))}
+   catch{localStorage.setItem(slotKey(i),JSON.stringify(entry))}slotsMenu();flash('已记录 · 卷 '+i)}catch{flash('保存失败，请导出文件')}
  }else if(k.startsWith('load7_')){
   const a=readSlot(i);if(!a)return true;
   snap24('读卷 '+i+' 前',state);state=migrate(a.data);setupField();state.p=confine(state.p);save();closePanel();snap();grace=2;flash('已读取卷 '+i)
@@ -266,8 +271,8 @@ function lifeAction(k){
  }else{
   let msg='';
   if(k==='rest7'&&payment(20)){workshop().hour=390;tale().day++;restore();msg='全队已恢复'}
-  if(k==='medicine'&&payment(25)){state.herb++;msg='凝露丹 +1'}
-  if(k==='brew'&&payment(8,2)){state.herb+=2;l.brewed++;msg='凝露丹 +2'}
+  if(k==='medicine'&&payment(25)){addItem4(0);msg='凝露丹 +1'}
+  if(k==='brew'&&payment(8,2)){addItem4(0,2);l.brewed++;msg='凝露丹 +2'}
   if(k==='tonic'&&payment(12,3)){restore();l.brewed++;msg='回春散生效 · 全队已恢复'}
   if(k==='xpPill4'&&payment(15,1,2)){state.xp+=40;while(state.xp>=need()&&state.lv<99){state.xp-=need();state.lv++;restore()}l.brewed++;msg='聚灵丹生效 · 经验 +40'}
   if(k==='dustPill4'&&payment(10,0,3)){state.dust+=25;l.brewed++;msg='星辉丹生效 · 星砂 +25'}

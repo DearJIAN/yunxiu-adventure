@@ -37,7 +37,7 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 91")
+    assert page.evaluate("Object.keys(images).length === 94")
     assert page.evaluate("""gear.length === 152 && new Set(gear.map(g=>g[0])).size === gear.length &&
         new Set(gear.map((_,i)=>gearIcon(i))).size === gear.length &&
         relic.every((r,i)=>r.loose ? r.s===-1 && r.art===i-looseStart+16 : suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
@@ -60,13 +60,26 @@ def check_game(page, url, downloads):
     click(page, "continue15")
     page.evaluate("save()")
     page.evaluate("systemMenu()")
-    assert page.locator(".mistKit button").count() == 6
-    assert not page.locator('[data-do="sys_grow"]').count()
-    assert page.evaluate("""[...document.querySelectorAll('.mistNav > button, .mistNav summary')]
-        .every(b=>b.getBoundingClientRect().bottom<=document.querySelector('.mistBody').getBoundingClientRect().top+1)""")
-    click(page, "sysWear0_0")
+    assert page.locator(".person26").count() == 1
+    assert page.locator(".sky26 footer button").count() == 8
+    click(page, "c26_page_1")
+    assert page.locator(".lotus26 .cons4").count() == 1
+    click(page, "c26_page_2")
+    assert page.locator(".kit26 button").count() == 6
+    click(page, "c26_page_3")
+    click(page, "c26_cat_2")
+    assert page.locator(".rows26 button").count() == 4
+    click(page, "c26_page_4")
+    assert not page.locator('[data-do="c26_cult"]').count()
+    click(page, "c26_page_5")
+    click(page, "c26_page_6")
+    click(page, "c26_write_1")
+    click(page, "store7_1")
+    assert page.locator(".snap26").count() == 1
+    click(page, "c26_read_1")
+    click(page, "load7_1")
     page.keyboard.press("Escape")
-    assert page.evaluate("mode === 'sysMenu'")
+    assert page.evaluate("mode === 'sysMenu' && book26.page === 0")
     page.keyboard.press("Escape")
     page.evaluate("bag(0)")
     assert page.locator("#worn4 .socket").count() == 6
@@ -184,12 +197,21 @@ def check_game(page, url, downloads):
     click(page, "leaveLab")
     page.keyboard.press("p")
     with page.expect_file_chooser() as chooser:
-        click(page, "import7")
+        click(page, "c26_import")
     chooser.value.set_files(ROOT / "examples" / "灯影拾年-散场后.json")
     click(page, "applySave")
     assert page.evaluate("!inLab && state.lv === 22")
     # 示例存档是进度门上线前的老档，导入后全部开启、不回退。
     assert page.evaluate("state.progress.legacy && gateOpen('sail') && gateOpen('theatre')")
+    page.evaluate("systemMenu()")
+    assert page.locator(".person26").count() == 4
+    click(page, "c26_kit_1")
+    assert page.evaluate("book26.h===1 && book26.page===2")
+    page.keyboard.press("Escape")
+    click(page, "c26_page_6")
+    click(page, "c26_settings")
+    page.keyboard.press("Escape")
+    assert page.evaluate("mode==='sysMenu' && book26.page===6")
     assert not errors, errors
     assert not bad_responses, bad_responses
 
@@ -269,7 +291,7 @@ def main():
                     browser.close()
         finally:
             server.terminate()
-    print("PASS: folk inventory and gear, split assets, developer tools, isolated saves, audio, 25.0 scene and mobile layout")
+    print("PASS: cloud menus and manual save roundtrip, folk inventory and gear, split assets, developer tools, isolated saves, audio, 25.0 scene and mobile layout")
 
 
 if __name__ == "__main__":

@@ -113,7 +113,7 @@ function uploadSave(){
   try{
    if(f.files[0].size>2000000)throw Error();
    const pack=JSON.parse(await f.files[0].text()),s=pack.data;
-   if(pack.game!=='yunxiu'||pack.lab!==inLab||!['settings','slots7'].includes(mode))return flash('请在对应的普通或开发者模式导入');
+   if(pack.game!=='yunxiu'||pack.lab!==inLab||(!['settings','slots7'].includes(mode)&&!(mode==='sysMenu'&&book26.page===6)))return flash('请在对应的普通或开发者模式导入');
    if(pack.bundle===24)return browse24(pack);if(f.files[0].size>200000||pack.bundle!==undefined)throw Error();pending=check24(s);
    modal('restoreSave','载入存档','<p>'+people[s.hero]+'　Lv. '+s.lv+' · '+names[s.area]+'</p><p>将替换当前'+(inLab?'测试':'普通')+'进度。</p>'+btn('close','取消')+btn('applySave','确认载入',true))
   }catch{flash('文件无效，请选择本游戏导出的存档')}

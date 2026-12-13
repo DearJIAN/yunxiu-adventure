@@ -3,6 +3,16 @@ const moveCodes=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','
 addEventListener('keydown',e=>{
  if(!gameReady||e.altKey||e.metaKey||e.ctrlKey)return;
  soundStart();const c=e.code;
+ if(mode==='sysMenu'&&['Escape','KeyB','KeyT','KeyP','KeyQ'].includes(c)){
+  e.preventDefault();if(e.repeat)return;
+  const page={KeyB:2,KeyP:6,KeyT:0}[c];
+  if(c==='KeyQ'){
+   if([2,3,4].includes(book26.page))action26('c26_next');
+   else if(!book26.page){const a=joinedHeroes();action26('c26_lead_'+a[(a.indexOf(state.hero)+1)%a.length])}
+  }else if(c==='Escape'||page===book26.page)back26();
+  else open26(page)
+  return
+ }
  if(mode==='field'&&!e.repeat&&gateKeys[c]&&!(street()&&c==='KeyJ')&&!gateOpen(gateKeys[c])){e.preventDefault();gateFlash(gateKeys[c]);return}if(titleKeys15(e,c)||key25(e,c)||key23(e,c)||key22(e,c)||key21(e,c)||keys20(e,c)||key19(e,c)||key18(e,c)||key17(e,c)||pilot16(e,c))return;
  if(mode==='listen12'&&e.target.matches('input[type=range]')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(c))return;
  if(!e.repeat&&seasonKey14(c)){e.preventDefault();return}
@@ -40,9 +50,10 @@ addEventListener('keydown',e=>{
  if(mode==='field'&&moveCodes.includes(c)){keys.add(c);return}
  if(e.repeat)return;
  if(mode==='fight'){e.preventDefault();battleKey(c);return}
- if(mode==='field'&&['KeyH','KeyC','KeyL','KeyP','F1'].includes(c)){e.preventDefault();({KeyH:manual,F1:manual,KeyC:()=>street()?town():enter8(),KeyL:codexBook,KeyP:slotsMenu})[c]();return}
+ if(mode==='field'&&['KeyH','KeyC','KeyL','KeyP','F1'].includes(c)){e.preventDefault();({KeyH:manual,F1:manual,KeyC:()=>street()?town():enter8(),KeyL:codexBook,KeyP:()=>open26(6,true)})[c]();return}
  if(mode==='manual'&&['ArrowLeft','ArrowRight'].includes(c)){const open=lessons.map((_,i)=>i).filter(lessonOpen),pos=open.indexOf(page7);manual(open[(pos+(c==='ArrowRight'?1:open.length-1))%open.length]);return}
  if((mode==='manual'&&c==='KeyH')||(mode==='slots7'&&c==='KeyP')||(mode==='town'&&c==='KeyC')||(mode==='codex7'&&c==='KeyL')){closePanel();return}
+ if(c==='Escape'&&menuOrigin&&book26.child){closePanel();return}
  if(c==='Escape'&&['shop','talk','ledger','confirmSale'].includes(mode)){town();return}
  if(mode==='field'&&street()&&['Space','KeyG','KeyM','KeyJ'].includes(c)){
   if(c==='Space')use8(near8);else if(c==='KeyG')guide8('follow8');else map8();return
@@ -57,7 +68,7 @@ addEventListener('keydown',e=>{
   return
  }
  if(c==='Escape')systemMenu();
- if(c==='KeyB')bag();
+ if(c==='KeyB')open26(2,true);
  if(c==='KeyM')worldMap();
  if(c==='Space')interact(nearby)
 });
@@ -101,7 +112,7 @@ function loop(now){
 if(location.protocol==='file:'){
  $('loading').textContent='请从工程目录运行「启动游戏.cmd」或 node start.cjs，再从浏览器打开本地地址。'
 }else Promise.all(Object.entries(assets).map(async([name,src])=>{let img=new Image();img.src=src;images[name]=img;await img.decode()})).then(()=>{
- for(const n of ['items','outfits','stage','skills','hall','lin','finery','face','tactics','folk','jadeDesk','wardrobe','consumables','artsIcons','sprites','bamboo','grotto','glacier','vault','town','demoField','demoBag','demoTeam','demoFight','demoMap','bridge','portraits','guideCult','guideQuest','guideRaid','home','salute','furniture','pets','lake','dragon','valley','night','autumn','tides','guide13','guardians','seasons','locals14','dawn','logo15','learn15','ships16','ocean16','ports16','faces16','water17','fish17','pool17','inn18','street18','stage18','gate18','folk18','tower19','guard19','loom20','wish20','feast20','wild21','forest21','ruin21','arts22','court22','scroll23'])document.documentElement.style.setProperty('--'+n,'url("'+assets[n]+'")');
+ for(const n of ['items','outfits','stage','skills','hall','lin','finery','face','tactics','sky26','icons26','jade26','folk','jadeDesk','wardrobe','consumables','artsIcons','sprites','bamboo','grotto','glacier','vault','town','demoField','demoBag','demoTeam','demoFight','demoMap','bridge','portraits','guideCult','guideQuest','guideRaid','home','salute','furniture','pets','lake','dragon','valley','night','autumn','tides','guide13','guardians','seasons','locals14','dawn','logo15','learn15','ships16','ocean16','ports16','faces16','water17','fish17','pool17','inn18','street18','stage18','gate18','folk18','tower19','guard19','loom20','wish20','feast20','wild21','forest21','ruin21','arts22','court22','scroll23'])document.documentElement.style.setProperty('--'+n,'url("'+assets[n]+'")');
  petAtlas11();initWard();resize();hud();gameReady=true;$('loading').hidden=true;grace=1.3;if(tale().recover)rescue8();else if(!inLab&&!hasRun15())welcome15();requestAnimationFrame(loop)
 }).catch(err=>{$('loading').textContent='场景读取失败，请使用新版 Edge 或 Chrome 打开。';console.error(err)});
 

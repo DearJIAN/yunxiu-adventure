@@ -34,7 +34,7 @@ function closePanel(){
  if(mode==='title15'){titleOrigin15=false;startSeen15=true;try{sessionStorage.setItem(hint15,'1')}catch{}}
  if(titleOrigin15&&['manual','listen12','slots7'].includes(mode))return welcome15();
  titleOrigin15=false;
- if(menuOrigin&&mode!=='sysMenu'){menuOrigin=false;return systemMenu()}
+ if(menuOrigin&&mode!=='sysMenu'){menuOrigin=false;return book26.child?show26():systemMenu()}
  menuOrigin=false;
  if(mode==='field'||mode==='fight')return;hideTip();endDrag();$('panel').onchange=null;
  $('veil').hidden=true;mode='field';$('panel').innerHTML='';stop();hud()
@@ -63,60 +63,12 @@ itemStory.push('清心如竹，凝神如露。','银梳齿细，梳背錾出三�
 let tab=0;
 
 function settings(){
- modal('settings','云岫寻踪','<div class="sub">灯影拾年 25.0　·　'+(saveOK?'探索进度自动保存在本机浏览器':'浏览器存储不可用，本次进度仅在当前页保留')+'</div><div class="actions">'+btn('comfort24','舒适设置',true)+btn('slots','存档与回退')+'</div><div class="help"><p><b>音律</b>　I 试听场景曲，调节乐曲、音效和环境声。右上角音符可一键静音。</p><p><b>栖云</b>　F 回洞府。点灵兽谱追踪灵兽，备一枚凝露丹。B 选装备，琢玉阁可洗练与觉醒。</p><p><b>寒渊</b>　R 进入蛟龙挑战。合击按 V，战诀内查看弱点与连锁。演练不消耗正式进度。</p><p><b>问道</b>　序章后按 Y 查看章节。按 U 管理境界、经脉及流派。新式领悟后需配置进六个出战位。突破大境前请先将该角色编入队伍。</p><p><b>云桥</b>　C 入镇，N 开始序章或追踪委托。点击地名行走进门，空格交谈。点时辰候时。</p><p><b>探路</b>　WASD 或方向键移动，Shift 加速。点击道路自动行走，靠近目标按空格互动，也可直接走到目标上。</p><p><b>秘境</b>　J 进出四层秘境，G 寻路，M 查看地图与迷雾，＋/− 缩放雷达。点亮两座机关，进入密道取印。绕后接敌可抢先行动。</p><p><b>寻灵</b>　在听泉谷和丹枫渡各点亮两座灵台，从北侧山门进入下一境。在望月台击败玄霄麟。</p><p><b>修行</b>　按 T 编队，身法越高出手越快。点选敌人后施术，单体治疗先选技能再点队友。点亮灵台、升级和返回入口都能回满状态。</p><p><b>装备</b>　点击选中，双击穿戴，或拖至对应部位。星砂可用于打造和强化，战胜幻境镜像可反复赚取。套装以穿在同一人身上的件数为准。</p><p><b>标准手柄</b>　左摇杆移动，RB 加速，A 互动，B 返回，X 行记，Y 城镇。战斗中方向键出前四式，LB / RT 出五六式，A 普攻，X 自动，Y 倍速，RB 换目标。</p><p><b>快捷键</b>　M 地图　B 装备　Q 换人　F2 开发者　Esc 返回　T 队伍　1–6 仙术　空格普攻　A 自动　X 倍速</p></div><div class="actions">'+btn('listen12','栖云曲集 · I')+btn('eco75',eco75?'省电 · 30 帧':'画质 · 流畅')+btn('manual','操作手册')+(inLab?'':btn('teach15','实景教学')+btn('home15','回到封面'))+btn('slots','存档管理')+btn('team','队伍与仙术')+btn('dev','开发者模式')+btn('camp','回本境入口')+btn('export','导出存档')+btn('import','导入存档')+btn('reset','重新开始')+btn('close','继续探索',true)+'</div>')
+ modal('settings','云岫寻踪','<div class="sub">云海仙册 26.0　·　'+(saveOK?'探索进度自动保存在本机浏览器':'浏览器存储不可用，本次进度仅在当前页保留')+'</div><div class="actions">'+btn('comfort24','舒适设置',true)+btn('slots','存档与回退')+'</div><div class="help"><p><b>音律</b>　I 试听场景曲，调节乐曲、音效和环境声。右上角音符可一键静音。</p><p><b>栖云</b>　F 回洞府。点灵兽谱追踪灵兽，备一枚凝露丹。B 选装备，琢玉阁可洗练与觉醒。</p><p><b>寒渊</b>　R 进入蛟龙挑战。合击按 V，战诀内查看弱点与连锁。演练不消耗正式进度。</p><p><b>问道</b>　序章后按 Y 查看章节。按 U 管理境界、经脉及流派。新式领悟后需配置进六个出战位。突破大境前请先将该角色编入队伍。</p><p><b>云桥</b>　C 入镇，N 开始序章或追踪委托。点击地名行走进门，空格交谈。点时辰候时。</p><p><b>探路</b>　WASD 或方向键移动，Shift 加速。点击道路自动行走，靠近目标按空格互动，也可直接走到目标上。</p><p><b>秘境</b>　J 进出四层秘境，G 寻路，M 查看地图与迷雾，＋/− 缩放雷达。点亮两座机关，进入密道取印。绕后接敌可抢先行动。</p><p><b>寻灵</b>　在听泉谷和丹枫渡各点亮两座灵台，从北侧山门进入下一境。在望月台击败玄霄麟。</p><p><b>修行</b>　按 T 编队，身法越高出手越快。点选敌人后施术，单体治疗先选技能再点队友。点亮灵台、升级和返回入口都能回满状态。</p><p><b>装备</b>　点击选中，双击穿戴，或拖至对应部位。星砂可用于打造和强化，战胜幻境镜像可反复赚取。套装以穿在同一人身上的件数为准。</p><p><b>标准手柄</b>　左摇杆移动，RB 加速，A 互动，B 返回，X 行记，Y 城镇。战斗中方向键出前四式，LB / RT 出五六式，A 普攻，X 自动，Y 倍速，RB 换目标。</p><p><b>快捷键</b>　M 地图　B 装备　Q 换人　F2 开发者　Esc 返回　T 队伍　1–6 仙术　空格普攻　A 自动　X 倍速</p></div><div class="actions">'+btn('listen12','栖云曲集 · I')+btn('eco75',eco75?'省电 · 30 帧':'画质 · 流畅')+btn('manual','操作手册')+(inLab?'':btn('teach15','实景教学')+btn('home15','回到封面'))+btn('slots','存档管理')+btn('team','队伍与仙术')+btn('dev','开发者模式')+btn('camp','回本境入口')+btn('export','导出存档')+btn('import','导入存档')+btn('reset','重新开始')+btn('close','继续探索',true)+'</div>')
 }
-function systemMenu(view=state.hero){
- menuOrigin=false;rememberLead();syncParty();
- const joined=joinedHeroes(),i=joined.includes(view)?view:state.hero;
- const place=street()?(places8[tale().room]||'云桥镇'):names[state.area];
- const [hp,mp]=vitals(i),build=state.builds[i],v=totals(build);
- const active=state.party.includes(i),lead=state.hero===i;
- const action=(key,label)=>'<button data-do="'+key+'">'+label+'</button>';
- const nav=[['sys_team','队伍'],['sys_items','物品'],['sysBag_'+i,'装备'],['sysArts_'+i,'仙术'],
-  ['sys_grow','修行',gateOpen('grow')],['sys_log','行记'],['sys_map','地图'],['sys_slots','存档']]
-  .filter(([,,show=true])=>show).map(([key,label])=>action(key,label)).join('');
- const more=[['sys_town','云桥镇',!street()],['sys_house','洞府',gateOpen('house')],['sys_music','曲集'],
-  ['sys_drawer','百事一览'],['sys_settings','设置'],['sys_home','回到封面',!inLab]]
-  .filter(([,,show=true])=>show).map(([key,label])=>action(key,label)).join('');
- const party=joined.map(j=>'<button data-do="sysView_'+j+'" aria-pressed="'+(i===j)+'"><img src="'+faces[j]+'" alt="">'+people[j]+'</button>').join('');
- const ops=(lead?'':action('sysLead_'+i,'领队'))+(!active?action('sysSwapIn_'+i,'出战'):!lead&&joined.length>state.party.length?action('sysSwap_'+i,'换下'):'');
- const gearRows=build.map((id,j)=>'<button data-do="sysWear'+i+'_'+j+'">'+gearIcon(id)+'<span><small>'+slots[j]+'</small>'+plusName(id)+'</span></button>').join('');
- const art=['outfits','lin','pair','pair'][i];
- modal('sysMenu','人物',
-  '<div role="navigation" aria-label="旅途菜单" class="mistNav">'+nav+'<details><summary>更多</summary><div>'+more+'</div></details></div>'+
-  '<section class="mistBody"><div class="mistArt"><img alt="'+people[i]+'" class="pose'+i+'" src="'+assets[art]+'"></div>'+
-  '<div class="mistInfo"><header><strong>'+people[i]+'</strong><span>'+roles[i]+' · '+disciplines[affinity[i]]+'　'+(lead?'领队':active?'出战':'候补')+'</span><b>等级 '+state.lv+'</b></header>'+
-  bar4('精',hp,v[2],'#e89379')+bar4('神',mp,v[3],'#71cfd0')+bar4('经验',state.xp,need(),'#e4c488')+
-  '<div class="mistStats">攻击 <b>'+v[0]+'</b>防御 <b>'+v[1]+'</b>身法 <b>'+speedOf(i)+'</b></div>'+
-  '<div class="mistKit">'+gearRows+'</div></div>'+
-  '<div class="mistParty">'+(joined.length>1?party+ops:'')+'</div></section>'+
-  '<footer class="mistFoot"><span>'+place+'　'+time8()+' · '+skies8[weather8()]+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'　凝露丹 '+state.herb+'</span>'+action('close','返回旅途')+'</footer>')
-}
+function systemMenu(){open26()}
 function sysAction(key){
- if(key.startsWith('sysView_')){systemMenu(+key.slice(8));return true}
- if(key.startsWith('sysWear')){
-  const [id,slot]=key.slice(7).split('_').map(Number);
-  menuOrigin=true;changeLead(id);bag(slot);return true
- }
- if(key==='sys_team'){menuOrigin=true;teamPanel();return true}
- if(key==='sys_items'){menuOrigin=true;itemBag();return true}
- if(key==='sys_bag'){menuOrigin=true;bag();return true}
- if(key==='sys_arts'){menuOrigin=true;artsWheel4(state.hero);return true}
- if(key==='sys_grow'){menuOrigin=true;growAction('grow9');return true}
- if(key==='sys_log'){menuOrigin=true;log8();return true}
- if(key==='sys_map'){menuOrigin=true;street()?map8():worldMap();return true}
- if(key==='sys_town'){closePanel();town();return true}
- if(key==='sys_house'){menuOrigin=true;cottage11();return true}
- if(key==='sys_music'){menuOrigin=true;soundMenu12();return true}
- if(key==='sys_settings'){menuOrigin=true;settings();return true}
- if(key==='sys_slots'){menuOrigin=true;slotsMenu();return true}
- if(key==='sys_drawer'){menuOrigin=true;drawer15();return true}
- if(key==='sys_home'){welcome15();return true}
- if(key.startsWith('sysLead_')){changeLead(+key.slice(8));systemMenu();return true}
- if(key.startsWith('sysBag_')){menuOrigin=true;changeLead(+key.slice(7));bag();return true}
- if(key.startsWith('sysArts_')){menuOrigin=true;artsWheel4(+key.slice(8));return true}
- if(key.startsWith('sysSwap_')){const id=+key.slice(8),bench=joinedHeroes().find(j=>!state.party.includes(j));if(bench!=null){state.party[state.party.indexOf(id)]=bench;syncParty();save();systemMenu()}return true}
- if(key.startsWith('sysSwapIn_')){const id=+key.slice(10);if(state.party.length<3)state.party.push(id);else state.party[state.party.length-1]=id;syncParty();save();systemMenu();return true}
+ if(action26(key))return true;
+ if(key==='sys_items'||key==='sys_bag'){open26(key==='sys_items'?1:2);return true}
  return false
 }
 function finale(){
@@ -125,6 +77,7 @@ function finale(){
 $('veil').onclick=e=>{
  const key=e.target.closest('button')?.dataset.do;
  if(mode==='chat8'&&(!key||key==='close'))return;
+ if(mode==='sysMenu'&&(e.target===$('veil')||key==='close'))return back26();
  if(e.target===$('veil')||key==='close')return back18()||back17()||back16()||closePanel();
  if(!key)return;
  if(gateActions[key]&&!gateOpen(gateActions[key]))return gateFlash(gateActions[key]);

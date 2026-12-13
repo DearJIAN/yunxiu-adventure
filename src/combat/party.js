@@ -151,13 +151,7 @@ function partyAction(k){
  if(mode==='arts4'){
   const h=artsHero;
   if(k.startsWith('learn4_')){
-   const id=+k.slice(7),tier=id%4;
-   if(state.arts4.known[h].includes(id))return true;
-   if(tier&&!state.arts4.known[h].includes(id-1))flash('先领悟上一阶');
-   else if(state.lv<artsLv4[tier])flash(artsLv4[tier]+' 级解锁');
-   else if(!inLab&&state.dust<artsCost4[tier])flash('星砂不足 · 需 '+artsCost4[tier]);
-   else{if(!inLab)state.dust-=artsCost4[tier];state.arts4.known[h].push(id);save();flash('领悟仙术 · '+artsList4[id].name)}
-   artsPanel(h);return true
+   const msg=study26(h,+k.slice(7));artsPanel(h);flash(msg);return true
   }
   return true
  }
@@ -174,3 +168,13 @@ function partyAction(k){
 }
 $('partyBtn').onclick=()=>teamPanel();
 
+
+function study26(h,id){
+ const tier=id%4,known=state.arts4.known[h];
+ if(!artsList4[id]||known.includes(id))return '已习得';
+ if(tier&&!known.includes(id-1))return '先领悟上一阶';
+ if(state.lv<artsLv4[tier])return artsLv4[tier]+' 级解锁';
+ if(!inLab&&state.dust<artsCost4[tier])return '星砂不足 · 需 '+artsCost4[tier];
+ if(!inLab)state.dust-=artsCost4[tier];
+ known.push(id);save();return '领悟仙术 · '+artsList4[id].name
+}
