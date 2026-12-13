@@ -109,6 +109,7 @@ func chime(tone="choose",pitch=1.0):
  player=(player+1)%fx.size()
 
 func scene_track():
+ if g.modules.echoes.active and g.modules.echoes.scene.begins_with("听竹涧"): return 0
  if g.screen=="title": return 12
  if g.screen=="mode":
   if g.current=="music" and g.chosen_song>=0: return g.chosen_song
@@ -133,7 +134,12 @@ func sync(dt):
   volume=0
  var is_on=s.music and g.audio_output
  g.audio.stream_paused=not is_on
- volume=move_toward(volume,0.36*g.prefs[4]/100.0,dt*0.74)
+ var story=g.modules.echoes
+ var level=0.36
+ if story.active:
+  level=0.11
+  if story.scene.begins_with("听竹涧"): level=0.0 if elapsed-story.began<1.1 else 0.26
+ volume=move_toward(volume,level*g.prefs[4]/100.0,dt*0.74)
  g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
  var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room==14 or g.modules.river.outdoors)
  var ambience=(1.0 if outdoors else 0.08)*g.prefs[6]/100.0 if is_on else 0.0
@@ -163,7 +169,12 @@ func street_sound(is_on,wet):
    if channel.playing: channel.stop()
   last_place=room
   next_street=elapsed+2.5
- if active and room in [14,16]:
+ if g.screen=="dialogue" and s.phase==0 and not s.flags.get("intro",false) and is_on and g.prefs[6]:
+  if not falls.playing:
+   falls.stream=sounds.falls30
+   falls.play()
+  falls.volume_db=linear_to_db(g.prefs[6]*0.004)
+ elif active and room in [14,16]:
   var near_water=Vector2(180,490) if room==14 else Vector2(790,290)
   if not falls.playing:
    falls.stream=sounds.falls30

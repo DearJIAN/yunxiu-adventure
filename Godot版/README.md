@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪 · Godot 版</h1>
-  <p><strong>31.0 竹下同心 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
+  <p><strong>32.0 伞下约 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
   <p><a href="#快速启动">快速启动</a> · <a href="#游戏操作">游戏操作</a> · <a href="#存档与迁移">存档与迁移</a> · <a href="docs/shots/README.md">实机画面</a> · <a href="docs/CODE-MAP.md">代码地图</a></p>
 </div>
 
@@ -23,6 +23,10 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 ```
 
 游戏资源和逻辑完整保存在本目录。单独运行无需 HTML 服务、浏览器、Node.js、Python 或外部 MCP 服务。两版工程的关系见[仓库首页](https://github.com/DearJIAN/yunxiu-adventure/tree/main)。
+
+## 32.0 伞下约
+
+第一章在客栈和月棠约好如何相互照应。入夜后投宿还能遇见另一段可错过的故事。[触发条件与回访](docs/notes/2026-12-14-echoes32.md)
 
 ## 31.0 竹下同心
 
@@ -87,7 +91,7 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 
 | 文档 | 用途 |
 | --- | --- |
-| [版本变更](CHANGELOG.md) | 试行工程到 31.0 各阶段的内容与兼容性 |
+| [版本变更](CHANGELOG.md) | 试行工程到 32.0 各阶段的内容与兼容性 |
 | [工程结构](docs/ARCHITECTURE.md) | 运行顺序、场景切换、进度与存档 |
 | [代码地图](docs/CODE-MAP.md) | 查找入口函数、界面、战斗、玩法、数据表与对应测试 |
 | [模块开发与解耦](docs/MODULE-DEVELOPMENT.md) | 如何接入界面、临时挑战、资源和存档 |

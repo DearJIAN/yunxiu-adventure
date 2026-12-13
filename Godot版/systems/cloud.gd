@@ -628,6 +628,7 @@ func journal():
    lines.append([q.name+" · "+q.title,q.lines[-1]+("　曾选「"+choice+"」" if choice else "")])
   for entry in x.story.history:
    if entry.begins_with("云桥 · "): lines.append(["云桥灯火",entry.trim_prefix("云桥 · ")])
+  g.modules.echoes.journal(lines)
   lines.reverse()
   if lines.is_empty(): lines=[["云桥旧梦","初入山中，尚无往事。"]]
  var cap=3 if tab==2 else 4

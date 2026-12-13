@@ -1,13 +1,17 @@
 <div align="center">
   <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>31.0 · 竹下同心</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><strong>32.0 · 伞下约</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
   <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
 清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
 ![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
+
+## 32.0 伞下约
+
+月棠入队后，夜里到临水客栈投宿。回镇时去桥头走一走。[第一章剧情笔记](Godot版/docs/notes/2026-12-14-echoes32.md)
 
 ## 31.0 竹下同心
 

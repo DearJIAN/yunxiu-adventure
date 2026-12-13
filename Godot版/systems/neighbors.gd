@@ -243,6 +243,7 @@ func inn():
 
 func sleep_here():
  if s.cash<20: return say("投宿要二十文。只想等时辰，在街边按 Tab 即可。")
+ if g.modules.echoes.lodging(): return
  g.stay()
  back()
 

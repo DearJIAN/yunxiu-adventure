@@ -71,6 +71,7 @@ func populate():
  sites.clear()
  if room<0: return
  if room>=14: return g.modules.trail30.places()
+ if room==0 and g.modules.echoes.together() and (s.done.has("sat32") or s.done.has("left32")) and not s.done.has("reply32"): add("bridge32",Vector2(771,590),"月棠 · 桥头")
  if room==13: add("mount30",Vector2(475,239),"上山 · 竹径")
  if room==9 and s.done.has("out30"): add("return30",Vector2(1370,554),"水洞近路")
  river.arrange()
@@ -182,6 +183,7 @@ func activate(id):
  if dir.length()>8: g.heading=posmod(roundi(atan2(dir.x,-dir.y)*4/PI),8)
  if id!="back" and not river.trading(room): return river.visit(room)
  if id.begins_with("door"): return river.visit(int(id.substr(4)))
+ if id=="bridge32": return g.modules.echoes.bridge()
  if id.ends_with("30"): return g.modules.trail30.act(id)
  if id=="east": return enter(river.QUAY)
  if id=="west": return up()
@@ -300,6 +302,11 @@ func draw(interactive=true):
  if river.outdoors:
   land.climate()
   art.light_street(room==river.QUAY)
+  if room==0 and s.done.has("crossed32"):
+   for n in range(2+int(s.quay.search>=6)+int(s.quay.bell in [4,5])):
+    var light=land.view(Vector2(541+n*36,585+8*cos(n*2+elapsed)))
+    art.lamp(light,32,20)
+    art.prop(2,light,29)
  elif room<14: art.inside(room)
  if interactive and not scenic: land.draw_path()
  art.occupants(sites)

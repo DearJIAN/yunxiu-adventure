@@ -85,7 +85,7 @@ func start():
   await RenderingServer.frame_post_draw
   g.intro=false
   if g.screen!="field": return
-  chat(2,[[0,"……又是那个梦。桥断在水雾里，总有人唤我别回头。",true],[0,"天刚蒙蒙亮，先回云桥镇的临水客栈向沈婆婆报个平安吧。"],[1,"谷口新长了不少月露草，岩边也有青晶矿。若想先逛逛，按 C 随时回镇便是。"]],welcome,["回临水客栈（开启序章）","先在听泉谷游历"])
+  chat(2,[[0,"……又是那个梦。桥断在水雾里，总有人唤我别回头。",true],[0,"一夜没回，沈婆婆怕是又在门口等了。得赶紧回云桥镇的临水客栈。"],[1,"谷口新长了不少月露草，岩边也有青晶矿。若想先逛逛，按 C 随时回镇便是。"]],welcome,["回临水客栈（开启序章）","先在听泉谷游历"])
 
 func welcome(i):
  s.flags.intro=true
@@ -93,6 +93,7 @@ func welcome(i):
  else: say("按 C 进云桥镇 · 按 N 查看行记")
 
 func chat(person,content,fn=Callable(),answers=[]):
+ g.modules.echoes.scene=""
  if g.screen=="field" and not g.intro: g.cache_scene()
  g.modules.land.stop()
  g.screen="dialogue"
@@ -185,6 +186,7 @@ func face(person,sad,active,left):
  center(g.CAST[person],left,y+size+26,size,17,GOLD if active else Color("c5c5b5"))
 
 func dialogue():
+ if g.modules.echoes.active: return g.modules.echoes.draw()
  shell("",684,540,"",false)
  var cloud=g.modules.cloud
  crop("bridge",Rect2(0,119,1536,547),Rect2(301,92,678,220),Color("ffffff5c"))
@@ -388,6 +390,8 @@ func perform():
   script.append([1,choices[prior if prior in range(choices.size()) else 0]])
  for j in range(q.lines.size()):
   script.append([1-j%2,q.lines[j],j==0 or q.lines[j].ends_with("？")])
+ g.modules.echoes.before(script)
+ if s.step==0: return chat(q.who,script,g.modules.echoes.dispute)
  var choices=q.choice.duplicate() if q.choice else []
  if s.step==34 and secret(): choices.append("解开蓝线，请万家共守")
  if s.step==34 and homecoming(): choices.append("把七只燕子放回河上")
@@ -407,6 +411,7 @@ func battle(_i,foe):
 func won():
  g.resume_field()
  if s.phase==4: rescue()
+ elif s.phase==7 and s.step==3: g.modules.echoes.after_battle()
  elif s.phase==7: finish_scene()
 
 func finish_scene(i=0):
