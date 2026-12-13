@@ -33,7 +33,13 @@ function objective(){
  return '点亮两座灵台　'+(2-left().filter(o=>o.type===9).length)+' / 2'
 }
 function label(o){if(o.labPlaced)return '测试 · '+titles[o.type]+' Lv. '+o.level;if(o.type>=13||state.area>=3&&[10,12].includes(o.type))return wildLabel(o);return o.type===10?(opened()?(state.area===2?'天门':names[state.area+1]):'山门 · 封印中'):o.type===12?'返回'+names[state.area-1]:titles[o.type]}
+function fade4(){
+ let el=$('fade4');
+ if(!el){el=document.createElement('div');el.id='fade4';document.body.append(el)}
+ el.classList.add('on');setTimeout(()=>el.classList.remove('on'),60)
+}
 function travel(n,back=false){
+ fade4();
  tale().room=-1;state.heading=back?4:0;state.area=n;setupField();state.p=point(back?level().end:level().start);if(back)state.p=confine({x:state.p.x-16,y:state.p.y+51});
  stop();restore();save();hud();snap();chime();flash(names[n]+'  ·  精神已回满');grace=1.4
 }

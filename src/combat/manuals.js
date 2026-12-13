@@ -25,6 +25,8 @@ let student22=0,select22=0;
 function init22(s){
  const a=s.heart||{};
  s.arts4={known:[0,1,2,3].map(h=>surveyed(s.arts4?.known?.[h],20))};
+ s.affinity4=[0,1,2,3].map(h=>Math.min(99,lifeNum(s.affinity4?.[h])));
+ s.sword4=[0,1,2,3].map(h=>Math.min(9999,lifeNum(s.sword4?.[h])));
  const valid=(row,h)=>{
   const train=s.training[h],v=surveyed(row,45).filter(i=>i<6||i>=25&&s.arts4.known[h].includes(i-25)||i>=22&&i<25&&a.open?.includes(h*3+i-22)||i>=6&&i<22&&train.known.includes(i-6)&&!scrolls9[h][i-6].passive);
   return [...new Set([...v,0,1,2,3,4,5])].slice(0,6)

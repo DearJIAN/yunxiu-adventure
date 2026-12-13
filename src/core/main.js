@@ -22,6 +22,20 @@ addEventListener('keydown',e=>{
  if(['bag','field'].includes(mode)&&c==='KeyQ'&&!e.repeat){const joined=joinedHeroes();if(joined.length<2){flash('尚无同行伙伴');return}changeLead(joined[(joined.indexOf(state.hero)+1)%joined.length]);if(mode==='bag')bag();else flash('出战 · '+people[state.hero]);return}
  if(mode==='bag'&&['Space','Enter'].includes(c)){e.preventDefault();if(!e.repeat)(document.activeElement.closest('#panel button')||$('don'))?.click();return}
  if(mode!=='field'&&mode!=='fight'&&['Enter','Space'].includes(c)&&e.target.closest('#panel button')){e.preventDefault();if(!e.repeat)e.target.closest('button').click();return}
+ if(mode!=='field'&&mode!=='fight'&&mode!=='chat8'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c)){
+  e.preventDefault();
+  const btns=[...document.querySelectorAll('#panel button:enabled')].filter(b=>b.offsetWidth&&!b.classList.contains('close'));
+  if(btns.length){
+   let i=btns.findIndex(b=>b.classList.contains('kbFocus'));
+   btns.forEach(b=>b.classList.remove('kbFocus'));
+   i=i<0?0:(i+(['ArrowDown','ArrowRight'].includes(c)?1:-1)+btns.length)%btns.length;
+   btns[i].classList.add('kbFocus');btns[i].focus({preventScroll:true});btns[i].scrollIntoView({block:'nearest'})
+  }
+  return
+ }
+ if(mode!=='field'&&mode!=='fight'&&['Enter','Space'].includes(c)&&document.querySelector('#panel button.kbFocus')){
+  e.preventDefault();if(!e.repeat)document.querySelector('#panel button.kbFocus').click();return
+ }
  if(['Space',...moveCodes].includes(c))e.preventDefault();
  if(mode==='field'&&moveCodes.includes(c)){keys.add(c);return}
  if(e.repeat)return;

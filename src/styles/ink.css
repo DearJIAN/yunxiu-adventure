@@ -1,0 +1,54 @@
+'use strict';
+/* 单机仙侠 UI 层：水墨暗底、金线描边、衬线字，压掉页游式圆角糖果按钮与弹窗感。 */
+#veil{background:#02090d99;backdrop-filter:blur(2px)}
+article{background:linear-gradient(180deg,#0a1a20f2,#050f14f5);border:1px solid #c9a45c;outline:1px solid #c9a45c55;outline-offset:-6px;border-radius:0;box-shadow:0 0 0 1px #000,0 18px 60px #000c;color:#f3ead2}
+h2{letter-spacing:.34em;text-indent:.34em;color:#f0dfae}
+h2:before,h2:after{content:'—';color:#c9a45c;font-size:.6em}
+button:enabled:hover{transform:none;filter:none}
+.primary,.secondary,.itembtn{background:#0d2027cc;border:1px solid #8a6f3e;border-radius:0;box-shadow:none;color:#e8d9ae;letter-spacing:.18em;text-indent:.18em;padding:.55em 1.4em;position:relative}
+.primary{color:#ffe9a8;border-color:#d9b977;background:#1a2c22cc}
+.primary:hover,.secondary:hover,.itembtn:hover{border-color:#ffe2aa;color:#fff3c8;background:#24382acc;box-shadow:inset 3px 0 0 #d9b977}
+.actions button{border-radius:0}
+.close{color:#c9a45c}
+/* 键盘导航焦点：金色左标 */
+#panel button.kbFocus{outline:1px solid #ffe2aa;outline-offset:1px;box-shadow:inset 3px 0 0 #d9b977;background:#24382acc!important;color:#fff3c8}
+/* 右上：竖排文字菜单，去圆形图标芯片 */
+nav{flex-direction:column;gap:.15em;top:1.6em;right:1.6em}
+nav button{flex-direction:row;width:auto;justify-content:flex-end;gap:.5em;font-size:1.02em;letter-spacing:.3em;color:#e8d9ae;padding:.22em .1em}
+nav svg{display:none}
+nav button:before{content:'◆';color:#c9a45c;font-size:.55em;align-self:center}
+nav button:hover{color:#fff3c8;text-shadow:0 0 12px #d9b977}
+/* 左上状态：收紧、去斜切糖果条 */
+.portrait{height:4.6em;width:4.6em;border:1px solid #c9a45c;box-shadow:0 0 0 3px #050f14,0 0 0 4px #c9a45c66}
+.portrait b{background:#050f14;border-color:#c9a45c;border-radius:0}
+.stats{background:linear-gradient(90deg,#050f14d9 55%,transparent);width:15em}
+.bar,.xp,.life{transform:none;height:.62em;border-color:#8a6f3e}
+.bar span,.bar em{transform:none}
+#quest{background:linear-gradient(90deg,#050f14cc,transparent);border-left:1px solid #c9a45c}
+#tips{background:linear-gradient(90deg,#050f14b3,transparent)}
+kbd{border-radius:0;border-color:#8a6f3e}
+#mini{border:1px solid #c9a45c;box-shadow:0 0 0 4px #050f14cc,0 0 0 5px #c9a45c55}
+#mini b,#mini i{background:#050f14;border-color:#c9a45c;border-radius:0}
+.location{background:none}
+.place{text-shadow:0 2px 14px #000,0 0 34px #000}
+/* 战斗：右侧竖排指令（仙剑4式），成员状态左下精简 */
+.belt{justify-content:flex-start;gap:1.2em;background:linear-gradient(transparent,#02090dd9 55%)}
+.belt section{margin-left:auto;flex:0 0 auto}
+.cmdbar{flex-direction:column;align-items:stretch;gap:.3em;margin:0;width:11.5em}
+.cmdbar button{flex-direction:row;justify-content:space-between;gap:1.2em;background:#050f14cc;border:1px solid #8a6f3e;border-radius:0;padding:.5em 1em;box-shadow:none;text-align:left}
+.cmdbar button b{letter-spacing:.34em}
+.cmdbar button:hover:not(:disabled){border-color:#ffe2aa;box-shadow:inset 3px 0 0 #d9b977;background:#16261ccc}
+.cmdbar button.sel{background:#1a2c22e6;border-color:#ffe2aa;box-shadow:inset 3px 0 0 #ffe2aa}
+.skillMenu{right:13em;bottom:1em;background:linear-gradient(180deg,#0a1a20f2,#050f14f5);border:1px solid #c9a45c;border-radius:0;box-shadow:0 14px 44px #000c}
+.skillRow{border-radius:0;background:#ffffff08}
+.elTabs button{border-radius:0}
+.member{background:#050f14cc;border:1px solid #8a6f3e88;border-radius:0}
+.controls button,.minor button{background:#050f14cc;border:1px solid #8a6f3e;border-radius:0}
+.castline{text-align:right;color:#e8d9ae}
+/* 场景切换淡入淡出 */
+#fade4{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s;z-index:40}
+#fade4.on{opacity:1}
+@media(max-width:900px){nav{flex-direction:row;top:1em;right:.6em}nav button{letter-spacing:.1em}.skillMenu{right:.4em;bottom:11em}.belt{flex-direction:column}.cmdbar{flex-direction:row;flex-wrap:wrap;justify-content:center}}
+.castline{background:none;text-shadow:0 1px 4px #000;padding:.2em 0}
+.member{padding:.45em .55em}
+.member>span{width:6.4em}
