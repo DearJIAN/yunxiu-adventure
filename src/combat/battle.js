@@ -31,6 +31,7 @@ function victory(){
   state.loss[a.id]=[a.max-hp,a.cap-mp];
   if(a.id===state.hero){state.hp=hp;state.mp=mp}
  }if(!o.rescue&&!o.chapter9)recordDefeat(o);const story=tale();if(o.fog){story.fog=true;state.dust+=20}if(story.hunting&&story.hunt<3){story.hunt++;if(story.hunt===3){stock().cash+=125;story.hunting=false}}
+ for(const a of allies){state.affinity4[a.id]=Math.min(99,state.affinity4[a.id]+1);state.sword4[a.id]+=boss?6:2}
  state.life.cash+=boss?180:18+o.n*4;state.life.fights++;state.life.kills[o.type-4]++;
  state.dust+=boss?120:30;let xp=boss?200:32+o.n*14,prev=state.lv;state.xp+=xp;gain9(xp);
  while(state.xp>=need()&&state.lv<99){state.xp-=need();state.lv++;restore()}
@@ -42,6 +43,7 @@ function victory(){
  if(o.fog)rows.push(['雾灵星砂','+20']);
  if(story.hunt===3&&!story.paid){story.paid=true;rows.push(['悬赏达成','+125 钱'])}
  if(reward)rows.push(['凝露丹','× 1']);
+ rows.push(['同行好感','+1'],['剑意','+'+(boss?6:2)]);
  modal('win',boss?state.area===2?'天门重开':'镇守已破':'战斗胜利',grade
   +'<p>'+(o.ambush?'背袭先手 · ':'')+'击败 '+titles[o.type]+(foes.length>1?'等 '+foes.length+' 只':'')+'</p>'
   +'<div class="settle4">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'

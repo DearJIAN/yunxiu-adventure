@@ -57,7 +57,7 @@ function shop(i=shopIndex){
   const ids=[3,4,5,6,7,8,9,54,60,78,84,96,108,114];
   html='<p class="sub">每件消耗青晶矿 × 2，另付工钱。其他装备可在行囊用星砂打造。</p>'+ids.map(j=>row(gearIcon(j),gear[j][0],statText(gear[j][1],value(j)),control('make7_'+j,owned(j)?'已持有':price(j)*2+' 铜钱',owned(j)||l.ore<2||l.cash<price(j)*2))).join('')
  }
- if(i===4)html=row(glyph(6),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))+row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))+row(glyph(11),'炼制回春散','月露草 × 3 · 当场恢复全队',control('tonic','12 铜钱',l.cash<12||l.leaf<3));
+ if(i===4)html=row(glyph(6),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))+row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))+row(glyph(11),'炼制回春散','月露草 × 3 · 当场恢复全队',control('tonic','12 铜钱',l.cash<12||l.leaf<3))+row(glyph(14),'炼制聚灵丹','月露草 × 1 · 青晶矿 × 2 · 经验 +40',control('xpPill4','15 铜钱',l.cash<15||l.leaf<1||l.ore<2))+row(glyph(15),'炼制星辉丹','青晶矿 × 3 · 星砂 +25',control('dustPill4','10 铜钱',l.cash<10||l.ore<3));
  if(i===3){
   html=row(glyph(7),'月露草 × 1','炼药材料',control('leaf','18 铜钱',l.cash<18))+row(glyph(12),'青晶矿 × 1','打造材料',control('ore','25 铜钱',l.cash<25));
   html+='<h3>闲置装备 · 出售</h3><p class="sub">保留初始装备、补发装备和四人穿戴中的物品。收藏与觉醒装备不可出售，强化和随机词条清零，宝石退回。</p>';
@@ -144,6 +144,8 @@ function lifeAction(k){
   if(k==='medicine'&&payment(25)){state.herb++;msg='凝露丹 +1'}
   if(k==='brew'&&payment(8,2)){state.herb+=2;l.brewed++;msg='凝露丹 +2'}
   if(k==='tonic'&&payment(12,3)){restore();l.brewed++;msg='回春散生效 · 全队已恢复'}
+  if(k==='xpPill4'&&payment(15,1,2)){state.xp+=40;while(state.xp>=need()&&state.lv<99){state.xp-=need();state.lv++;restore()}l.brewed++;msg='聚灵丹生效 · 经验 +40'}
+  if(k==='dustPill4'&&payment(10,0,3)){state.dust+=25;l.brewed++;msg='星辉丹生效 · 星砂 +25'}
   if(['leaf','ore'].includes(k)&&payment(k==='leaf'?18:25)){l[k]++;msg='材料已入袋'}
   if(k.startsWith('make7_')&&!owned(i)&&payment(price(i)*2,0,2)){gainGear(i);l.made++;msg='锻造完成 · '+gear[i][0]}
   if(k.startsWith('sold7_')&&saleable(i)){l.cash+=fee(i);l.sold++;discard11(i);msg='已售出 · '+gear[i][0]}

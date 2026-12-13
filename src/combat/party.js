@@ -97,6 +97,7 @@ function teamPanel(h=state.hero){
   const [hp,mp]=vitals(i),v=totals(state.builds[i]);
   return '<button class="heroCard'+(i===h?' chosen':'')+'" data-do="view'+i+'"><img src="'+faces[i]+'"><span class="hcMain"><b>'+people[i]+' <small>'+roles[i]+'</small> '+elText(affinity[i])+'</b>'
    +bar4('精',hp,v[2],'#e5484d')+bar4('神',mp,v[3],'#3e8ef7')+bar4('经验',state.xp,need(),'#f5c542')
+   +'<small class="hearts4">'+'♥'.repeat(Math.floor(state.affinity4[i]/20))+'♡'.repeat(5-Math.floor(state.affinity4[i]/20))+' 好感 '+state.affinity4[i]+' · 剑意 Lv.'+Math.min(12,Math.floor(state.sword4[i]/40))+'</small>'
    +'</span><em class="hcTag">'+(i===state.hero?'领队':state.party.includes(i)?'出战':'候补')+'</em></button>'
  }).join('');
  const pool=learnedSkills(h);

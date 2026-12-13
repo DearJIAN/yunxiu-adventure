@@ -17,7 +17,7 @@ const page9=h=>battlePool(h);
 const cost9=a=>({xp:30+a.stage*8,ore:1+Math.floor(a.stage/12),leaf:1+Math.floor(a.stage/15)});
 function augment9(v,ids){
  const h=state.builds.indexOf(ids),a=trainee(h<0?state.hero:h),[ren,du,chong,dai,qiao]=a.veins,n=a.stage;
- v[0]+=du*3+n*2;v[1]+=dai*3+n;v[2]+=18*ren+9*n;v[3]+=6*chong+2*n;v[5]+=2*du;v[7]+=qiao;
+ v[0]+=du*3+n*2+Math.min(12,Math.floor((state.sword4?.[h<0?state.hero:h]||0)/40));v[5]+=Math.floor((state.affinity4?.[h<0?state.hero:h]||0)/25);v[1]+=dai*3+n;v[2]+=18*ren+9*n;v[3]+=6*chong+2*n;v[5]+=2*du;v[7]+=qiao;
  for(let j=8;j<13;j++)v[j]+=chong*3;
  for(const i of a.known){const s=scrolls9[h<0?state.hero:h][i];if(s.passive)v[s.passive[0]]+=s.passive[1]}
 }
