@@ -13,7 +13,7 @@ function initGrowth9(s){
  })
 }
 const trainee=(h=state.hero)=>state.training[h],major9=a=>Math.floor(a.stage/3),title9=a=>realms75[major9(a)]+' · '+sigils9[a.stage%3];
-const page9=h=>battle?.o.demo?books[h]:equipped22(h);
+const page9=h=>battlePool(h);
 const cost9=a=>({xp:30+a.stage*8,ore:1+Math.floor(a.stage/12),leaf:1+Math.floor(a.stage/15)});
 function augment9(v,ids){
  const h=state.builds.indexOf(ids),a=trainee(h<0?state.hero:h),[ren,du,chong,dai,qiao]=a.veins,n=a.stage;
@@ -30,7 +30,7 @@ function cultivation(h=state.hero,page=0,branch=0){
  hero9=h;growthPage=page;branch9=branch;
  const a=trainee(h),c=cost9(a),rank=major9(a),l=stock(),max=a.stage===29;
  const status='<div class="hero9">'+joinedHeroes().map(j=>'<button data-do="char9_'+j+'" class="'+(j===h?'sel9':'')+'"><img src="'+faces[j]+'"><span>'+people[j]+'<small>'+title9(trainee(j))+'</small></span></button>').join('')+'</div>';
- const tabs='<div class="actions">'+['境界突破','经脉','流派','出战六式'].map((n,i)=>btn('train9_'+i,n,i===page)).join('')+'</div>';
+ const tabs='<div class="actions">'+['境界突破','经脉','流派','技能总览'].map((n,i)=>btn('train9_'+i,n,i===page)).join('')+'</div>';
  let text='';
  if(page===0){
   text='<div class="stages9">'+realms75.map((n,i)=>'<span class="'+(i===rank?'sel9':i<rank?'lit9':'')+'">'+n+'<small>'+['○○○','●○○','●●○','●●●'][clamp(a.stage-i*3+1,0,3)]+'</small></span>').join('')+'</div><div class="box9"><h3>'+title9(a)+'</h3><p>'+(max?'九天之上，再无桎梏。':'下一阶 · '+title9({stage:a.stage+1})+'　攻击 +2　防御 +1　精 +9　神 +2')+'</p>'+
@@ -41,14 +41,17 @@ function cultivation(h=state.hero,page=0,branch=0){
   text='<div class="actions">'+paths9[h].map((n,i)=>btn('branch9_'+i,n+'流',i===branch)).join('')+'</div>';
   text+='<div class="list7">'+scrolls9[h].slice(branch*4,branch*4+4).map((s,j)=>{
    let i=j+branch*4,known=a.known.includes(i),locked=j>0&&!a.known.includes(i-1),cost=[1,2,3,5][j],use=a.page.includes(i+6);
-   return '<div class="line7">'+glyph(s.icon)+'<div><b>'+(s.passive?'心法':s.ult?'绝技':disciplines[s.el]+'系')+' · '+s.name+'</b><small>'+s.desc+(s.cost?'　消耗 '+s.cost+' 神':'')+'</small></div>'+
-   (known?control('assign9_'+(i+6),s.passive?'已生效':use?'出战中':'配置',!!s.passive||use):control('learn9_'+i,locked?'需前式':cost+' 点领悟',locked&&!debug75('allSkills')))+'</div>'
+   return '<div class="line7">'+glyph(s.icon)+'<div><b>'+(s.passive?'心法':s.ult?'绝技':disciplines[s.el]+'系')+' · '+s.name+'</b><small>'+s.desc+(s.passive?'':'　威力 '+powerVal(s))+(s.cost?'　消耗 '+s.cost+' 神':'')+'</small></div>'+
+   (known?control('assign9_'+(i+6),s.passive?'已生效':'已学会 · 战斗可用',true):control('learn9_'+i,locked?'需前式':cost+' 点领悟',locked&&!debug75('allSkills')))+'</div>'
   }).join('')+'</div>'
  }else{
-  const all=[...books[h],...scrolls9[h],...heart22.slice(h*3,h*3+3)];
-  text='<p class="gold">'+(replacing9>=0?'请选择要替换的招式 · '+all[replacing9].name:'从下方选择要带入战斗的招式')+'</p><div class="six9">'+a.page.map((i,j)=>'<button data-do="slot9_'+j+'">'+glyph(all[i].icon)+'<small>'+(j+1)+' · '+all[i].name+'</small></button>').join('')+'</div><div class="list7 pick9">'+all.map((s,i)=>!own22(a,h,i)||s.passive||a.page.includes(i)?'':'<div class="line7">'+glyph(s.icon)+'<div><b>'+s.name+'</b><small>'+s.desc+'</small></div>'+btn('assign9_'+i,'选用',i===replacing9)+'</div>').join('')+'</div>'+btn('base9','还原基础六式')
+  const pool=learnedSkills(h);
+  const line=s=>'<div class="line7">'+glyph(s.icon)+'<div><b>'+elText(s.el)+' · '+s.name+(s.ult?' · 绝技':'')+'</b><small>'+s.desc+'</small></div><em class="pow9">威力 '+powerVal(s)+'<br>'+s.cost+' 神</em></div>';
+  text='<p class="gold">已学的专属技能与五行仙术在战斗中全部可用，无需装配。</p>'
+   +'<h4 class="sub">专属技能 · '+pool.exclusive.length+' 式</h4><div class="list7">'+pool.exclusive.map(line).join('')+'</div>'
+   +'<h4 class="sub">五行仙术 · '+pool.arts.length+' 式</h4><div class="list7">'+(pool.arts.length?pool.arts.map(line).join(''):'<p class="sub">尚未领悟 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
  }
- modal('grow9','问道 · '+people[h]+'　　技能点 '+a.points,status+tabs+text+'<div class="actions">'+btn('study22_'+h*3,'十二心诀 · 6')+btn('plans22_'+h,'预设')+btn('team','编队')+btn('close','返回',true)+'</div>')
+ modal('grow9','问道 · '+people[h]+'　　技能点 '+a.points,status+tabs+text+'<div class="actions">'+btn('study22_'+h*3,'十二心诀 · 6')+btn('team','编队')+btn('close','返回',true)+'</div>')
 }
 function promote9(h){
  const a=trainee(h),c=cost9(a);

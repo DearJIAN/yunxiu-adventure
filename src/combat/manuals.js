@@ -48,7 +48,7 @@ function study22(i=state.hero*3){
  const a=learned22(),h=student22,s=heart22[i],owned=a.open.includes(i),rank=rank22(i),used=trainee(h).page.includes(22+i%3);
  const heads=joinedHeroes().map(j=>'<button data-do="study22_'+(j*3)+'" class="'+(j===h?'on22':'')+'"><img src="'+faces[j]+'"><span>'+people[j]+'<small>'+roles[j]+' · '+heartName22[j]+'</small></span></button>').join('');
  const moves=heart22.slice(h*3,h*3+3).map(v=>'<button data-do="study22_'+v.art22+'" class="'+(s===v?'on22':'')+'">'+glyph(v.icon)+'<span>'+v.name+'</span><small>'+(a.open.includes(v.art22)?ranks22[rank22(v.art22)]:'去试招')+'</small></button>').join('');
- modal('study22','十二心诀','<div class="heads22">'+heads+'</div><div class="session22"><div class="arts22">'+moves+'</div><div class="sheet22"><h3>'+elText(s.el)+'　'+s.name+'　<small>'+s.cost+' 神</small></h3><p>'+s.desc+'</p><div class="ladder22">'+[0,1,2,3,4,5,6].map(j=>'<i class="'+(j<a.merit[i]?'lit22':'')+'"></i>').join('')+'</div><small>'+(owned?ranks22[rank]+' · '+a.merit[i]+' / 7 场':'在演武台施展此式并获胜即可领悟。')+'</small><p class="sub">在野外或主线战斗中使用并获胜。三场后每次施法回 3 神，七场后加 12% 自身护盾。心诀之间共用一回合调息。</p><div class="actions">'+btn('class22_'+i,owned?'再练一场':'上演武台',!owned)+(owned?btn('set22_'+i,used?'调整六式':'装入六式',true):'')+'</div></div></div><div class="actions">'+btn('plans22_'+h,'招式预设')+btn('guide22','图解')+btn('back22','回到修行')+btn('close','离开')+'</div>')
+ modal('study22','十二心诀','<div class="heads22">'+heads+'</div><div class="session22"><div class="arts22">'+moves+'</div><div class="sheet22"><h3>'+elText(s.el)+'　'+s.name+'　<small>威力 '+powerVal(s)+' · '+s.cost+' 神</small></h3><p>'+s.desc+'</p><div class="ladder22">'+[0,1,2,3,4,5,6].map(j=>'<i class="'+(j<a.merit[i]?'lit22':'')+'"></i>').join('')+'</div><small>'+(owned?ranks22[rank]+' · '+a.merit[i]+' / 7 场':'在演武台施展此式并获胜即可领悟。')+'</small><p class="sub">在野外或主线战斗中使用并获胜。三场后每次施法回 3 神，七场后加 12% 自身护盾。心诀之间共用一回合调息。</p><div class="actions">'+btn('class22_'+i,owned?'再练一场':'上演武台',!owned)+'</div></div></div><div class="actions">'+btn('guide22','图解')+btn('back22','回到修行')+btn('close','离开')+'</div>')
 }
 const names22=['甲 · 游历','乙 · 镇守','丙 · 试炼'];
 function slots22(h=student22){
@@ -56,7 +56,7 @@ function slots22(h=student22){
  const page=trainee(h).page,builds=learned22().builds[h];
  const line=row=>row.map(i=>{const s=scroll22(h,i);return '<span>'+glyph(s.icon)+'<small>'+s.name+'</small></span>'}).join('');
  const cards=builds.map((row,j)=>'<section><div><b>'+names22[j]+'</b>'+btn('write22_'+j,row?'覆盖':'记下')+(row?btn('read22_'+j,'套用',true):'')+'</div>'+(row?'<div class="scrolls22">'+line(row)+'</div>':'<p class="sub">空白 · 可记下当前六式</p>')+'</section>').join('');
- modal('plans22',people[h]+' · 招式预设','<div class="scrolls22">'+line(page)+'</div><div class="slots22">'+cards+'</div><div class="actions">'+btn('back22','调整六式')+btn('study22_'+(h*3),'十二心诀')+btn('close','返回旅途',true)+'</div>')
+ modal('plans22',people[h]+' · 招式预设','<div class="scrolls22">'+line(page)+'</div><div class="slots22">'+cards+'</div><div class="actions">'+btn('back22','回到修行')+btn('study22_'+(h*3),'十二心诀')+btn('close','返回旅途',true)+'</div>')
 }
 function classStart22(i){
  const h=Math.floor(i/3);
@@ -85,7 +85,7 @@ function classEnd22(win){
  endBattle();
  if(!win)return study22(i);
  select22=i;student22=Math.floor(i/3);
- modal('reward22',used?'心诀已领悟':'还差一式','<div class="reward22">'+glyph(s.icon)+'<h3 class="gold">'+s.name+'</h3><p>'+(used?s.desc:'这一场赢了，但没有使出要学的心诀。再试一次，先点第一格。')+'</p></div><div class="actions">'+btn('study22_'+i,'演武台')+(used?btn('set22_'+i,'装入六式',true):btn('class22_'+i,'再试一次',true))+'</div>')
+ modal('reward22',used?'心诀已领悟':'还差一式','<div class="reward22">'+glyph(s.icon)+'<h3 class="gold">'+s.name+'</h3><p>'+(used?s.desc:'这一场赢了，但没有使出要学的心诀。再试一次，先在专属技能中施展此式。')+'</p></div><div class="actions">'+btn('study22_'+i,'演武台')+(used?'':btn('class22_'+i,'再试一次',true))+'</div>')
 }
 function mastery22(b){
  const a=learned22();for(const i of b.artsUsed22||[])if(a.open.includes(i))a.merit[i]=Math.min(7,a.merit[i]+1)

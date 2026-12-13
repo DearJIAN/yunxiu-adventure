@@ -18,7 +18,11 @@
 .bar4 i b{display:block;height:100%;border-radius:.3em;transition:width .3s}
 .bar4 small{font:.72em "Microsoft YaHei",sans-serif;color:#d8efe9;min-width:4.6em;text-align:right}
 .teamMain{display:grid;gap:.7em}
-.spellGrid{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.skillWall{display:flex;flex-wrap:wrap;gap:.5em}
+.wallIcon{display:grid;justify-items:center;gap:.15em;width:4.1em}
+.wallIcon .glyph{width:3.1em}
+.wallIcon small{color:#d8efe9;font:.68em "Microsoft YaHei",sans-serif;white-space:nowrap}
+.pow9{font-style:normal;color:#ffe9b0;text-align:right;font:.82em "Microsoft YaHei",sans-serif;line-height:1.5}
 .spellCard{display:flex;gap:.6em;align-items:center;background:#071e23a8;border:1px solid #f0d99c38;border-radius:.4em;padding:.45em .6em}
 .spellCard.ult{border-color:#ffd980aa;background:#3a2f14a8}
 .spellCard span{display:grid;gap:.1em;min-width:0}
@@ -104,13 +108,30 @@
 .acting,.assist,.casting{box-shadow:0 0 16px #ffcb685e,inset 0 0 1em #efc8792e;border-color:#ffe3a0}
 .assist{border-color:#90ffd9;background:#205947}
 .belt section{width:31em;text-align:center}
-.spellbar{display:grid;grid-template-columns:repeat(6,1fr);gap:.4em;margin:.34em auto .5em}
-.spellbar button{position:relative;display:grid;justify-items:center;gap:.1em;padding:.22em 0 .17em;color:#ffedcb}
-.spellbar .glyph{width:3.24em;margin-bottom:.16em;box-shadow:0 0 0 1px var(--light),0 3px 8px #031820}
-.spellbar small{font-size:.77em}
-.spellbar button:hover .glyph,.spellbar button.ult .glyph{box-shadow:0 0 0 2px #ffe2aa,0 0 14px var(--light)}
-.spellbar sup,.spellbar em{position:absolute;top:.22em;left:.3em;font:bold .77em Georgia;color:#ffe9aa;width:1.4em;line-height:1.4em;border-radius:50%;background:#09252d;border:1px solid var(--edge)}
-.spellbar em{top:3.3em;left:auto;right:.35em;background:#913820}
+.cmdbar{display:flex;gap:.45em;margin:.34em auto .5em;flex-wrap:wrap;justify-content:center}
+.cmdbar button{display:grid;gap:.05em;justify-items:center;background:linear-gradient(#21454b,#0b242c);border:1px solid #d3b97b;border-radius:.4em;padding:.5em 1.05em;color:#ffedcb;box-shadow:inset 0 0 0 2px #102a31,0 3px 5px #09202b59}
+.cmdbar button b{font-size:1.02em;letter-spacing:.14em}
+.cmdbar button small{color:#b9dcd6;font:.72em "Microsoft YaHei",sans-serif}
+.cmdbar button:hover:not(:disabled){border-color:#ffe2aa}
+.cmdbar button.sel{background:linear-gradient(#3a6b57,#123a30);border-color:#ffe2aa;box-shadow:0 0 14px #d9be8355}
+.cmdbar button:disabled{opacity:.45}
+.skillMenu{position:absolute;right:1.2em;bottom:9.2em;width:min(31em,94vw);max-height:52vh;overflow:auto;background:linear-gradient(160deg,#0a2a30f2,#061820f7);border:1px solid #d3b97b;border-radius:.55em;padding:.8em .9em;color:#ffedcb;z-index:5;box-shadow:0 12px 34px #000a}
+.skillMenu h3{margin:.05em 0 .6em;letter-spacing:.3em;color:#ffe9b0}
+.elTabs{display:flex;gap:.4em;margin-bottom:.6em}
+.elTabs button{flex:1;display:grid;justify-items:center;gap:.02em;background:#071e23a8;border:1px solid #f0d99c38;border-radius:.4em;padding:.4em 0;color:var(--el)}
+.elTabs button small{color:#b9dcd6;font:.7em "Microsoft YaHei",sans-serif}
+.elTabs button.sel{border-color:var(--el);box-shadow:0 0 12px var(--el)}
+.skillRow{display:flex;align-items:center;gap:.75em;width:100%;text-align:left;background:#071e23a8;border:1px solid #f0d99c2e;border-radius:.45em;padding:.45em .6em;margin-bottom:.45em;color:#ffedcb}
+.skillRow:hover:not(:disabled){border-color:var(--light)}
+.skillRow.ult{border-color:#ffd98088}
+.skillRow.casting{border-color:#ffe2aa;box-shadow:0 0 12px var(--light)}
+.skillRow:disabled{opacity:.5}
+.skillRow .glyph{width:3em}
+.skillRow span{flex:1;display:grid;gap:.12em;min-width:0}
+.skillRow b{letter-spacing:.06em}
+.skillRow b small{color:#ffd980}
+.skillRow span>small{color:#b9dcd6;font:.76em "Microsoft YaHei",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skillRow em{font-style:normal;text-align:right;color:#ffe9b0;font:.8em "Microsoft YaHei",sans-serif;line-height:1.5;flex-shrink:0}
 .minor button{flex:1;padding:.4em .25em}
 .castline{height:1.8em;font-size:1em;white-space:nowrap}
 .cinematic>*:not(header,#fight .manual){opacity:0;pointer-events:none}
@@ -130,7 +151,7 @@
  #fight header{padding:.6em 1em;height:8em}.bout{padding:.19em .5em}.bout strong{font-size:1.18em}.queue{top:3.8em;gap:.56em;font-size:.92em}
  .marked{top:7.5em}.tag{font-size:min(2.5vw,.94em);min-width:5.7em;padding:.14em .19em}
  .belt{flex-direction:column;gap:.45em;align-items:center;padding:0 .5em .65em}.members{width:100%}.member{flex:1;padding:.45em .21em;justify-content:center;gap:.22em}.member img{width:2.5em}.member>span{width:6.9em}.member small{font-size:.7em}
- .belt section{width:100%}.spellbar{gap:.2em;margin:.28em 0}.spellbar .glyph{width:3.58em}.minor button{padding:.72em 0}.spellbar small{font-size:.85em}.castline{padding:.28em 0}
+ .belt section{width:100%}.cmdbar{gap:.3em}.cmdbar button{padding:.45em .6em}.skillMenu{right:.4em;bottom:11em}.castline{padding:.28em 0}
 }
-@media(max-height:510px) and (orientation:landscape){#fight{font-size:min(1.39vw,2.23vh)}.belt{gap:1em;padding-bottom:.4em}.marked{top:5em}.tag{font-size:1.12em}.minor button{padding:.26em}.spellbar{margin:.18em auto}.spellbar .glyph{width:2.8em}}
+@media(max-height:510px) and (orientation:landscape){#fight{font-size:min(1.39vw,2.23vh)}.belt{gap:1em;padding-bottom:.4em}.marked{top:5em}.tag{font-size:1.12em}.minor button{padding:.26em}.cmdbar{margin:.18em auto}.skillMenu{bottom:7.5em;max-height:44vh}}
 

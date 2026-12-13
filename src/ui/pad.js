@@ -21,7 +21,7 @@ function pad8(pad){
   else if(hit(9))emit('Escape');else if(hit(8))emit('KeyM')
  }else if(mode==='fight'){
   if(hit(0))battleKey('Space');if(hit(1))battleKey('Escape');if(hit(2))battleKey('KeyA');if(hit(3))battleKey('KeyX');if(hit(5))battleKey('Tab');
-  if(arrow>=0)useSlot(arrow);if(hit(4))useSlot(4);if(hit(7))useSlot(5)
+  if(arrow>=0)useCommand(['skill','arts','attack','guard'][arrow]);if(hit(4))useCommand('item');if(hit(7))useCommand('joint')
  }else{
   const buttons=[...$('panel').querySelectorAll('button:enabled')].filter(b=>b.offsetWidth&&b.dataset.do!=='close');
   if(arrow>=0&&buttons.length){

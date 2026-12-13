@@ -38,7 +38,7 @@ const books=[
  ]
 ];
 books.forEach((list,h)=>list.forEach((s,i)=>Object.assign(s,{icon:6*h+i,ult:i===5})));
-// 五行仙术：全队共享的仙术谱（仙剑4式），五系各四阶，每人自选流派领悟后装入出战六式。
+// 五行仙术：全队共享的仙术谱（仙剑4式），五系各四阶，每人自选流派领悟，学了即可在战斗中使用。
 // 在出战页中编码为 25+id（id=系*4+阶），与基础招式 0–5、流派 6–21、心诀 22–24 并列。
 const arts4=[
  [spell('落雷诀',0,10,'单体 125%，25% 几率眩晕',1.25,{bad:'stun',chance:.25}),
@@ -65,6 +65,22 @@ const arts4=[
 const artsList4=arts4.flat();
 artsList4.forEach((s,id)=>Object.assign(s,{icon:100+id,art4:id}));
 const artsCost4=[30,70,140,260],artsLv4=[1,4,7,10];
+// 威力值：招式强弱的标尺（伤害倍率/回复比例×100），威力越大伤害越高，不等于实际伤害。
+const powerVal=s=>s.power?Math.round(s.power*100):s.heal?Math.round(s.heal*100):0;
+// 已学技能池：专属（基础+已学流派+已学心诀）与五行仙术，学了就能在战斗中使用，不再装配六式。
+function learnedSkills(h){
+ const a=trainee(h);
+ return {
+  exclusive:[...books[h],...scrolls9[h].filter((s,i)=>a.known.includes(i)&&!s.passive),...heart22.slice(h*3,h*3+3).filter(s=>learned22().open.includes(s.art22))],
+  arts:state.arts4.known[h].map(id=>artsList4[id])
+ }
+}
+function battlePool(h){
+ if(battle?.o.demo)return books[h];
+ const {exclusive,arts}=learnedSkills(h),pool=[...exclusive,...arts];
+ if(academy22()&&Math.floor(battle.o.class22/3)===h){const s=heart22[battle.o.class22];return [s,...pool.filter(v=>v!==s)]}
+ return pool
+}
 const glyph=i=>i>=100?'<i class="glyph art4" style="background-position:'+artsList4[i-100].el*25+'% '+(i-100)%4*100/3+'%"></i>':i>=24&&i<36?artIcon22(i):'<i class="glyph" style="background-position:'+i%6*20+'% '+(Math.floor(i/6)*100/3)+'%"></i>';
 function rememberLead(){state.loss[state.hero]=[hpMax()-state.hp,mpMax()-state.mp]}
 function vitals(h){
@@ -83,18 +99,20 @@ function teamPanel(h=state.hero){
    +bar4('精',hp,v[2],'#e5484d')+bar4('神',mp,v[3],'#3e8ef7')+bar4('经验',state.xp,need(),'#f5c542')
    +'</span><em class="hcTag">'+(i===state.hero?'领队':state.party.includes(i)?'出战':'候补')+'</em></button>'
  }).join('');
- const spells=page9(h).map((s,slot)=>'<div class="spellCard'+(s.ult?' ult':'')+'">'+glyph(s.icon)+'<span><b>'+s.name+'</b><small>'+elText(s.el)+' · '+s.cost+' 神'+(s.ult?' · 绝技':'')+' · '+(slot+1)+' 式</small><small class="desc">'+s.desc+'</small></span></div>').join('');
+ const pool=learnedSkills(h);
+ const wall=[...pool.exclusive,...pool.arts].map(s=>'<span class="wallIcon" title="'+s.name+' · 威力 '+powerVal(s)+' · '+s.cost+' 神">'+glyph(s.icon)+'<small>'+s.name+'</small></span>').join('');
+ const spells='<div class="skillWall">'+wall+'</div>';
  const flow=trainee(h).known.length,heart=learned22().open.filter(i=>Math.floor(i/3)===h).length;
  const entries='<div class="skillEntries">'
   +'<button data-do="grow9"><b>专属技能</b><small>基础 6 · 流派 '+flow+'/16 · 心诀 '+heart+'/3</small></button>'
   +'<button data-do="arts4_'+h+'"><b>五行仙术</b><small>已领悟 '+state.arts4.known[h].length+'/20 · 自选流派</small></button></div>';
- modal('team','同行 · 队伍与仙术','<div class="teamLayout"><section class="teamCards">'+cards+'</section><section class="teamMain"><div class="spellGrid">'+spells+'</div>'+entries+'</section></div><p class="sub">五灵相克 '+circleText+(bench.length?' · 选择候补替换队友':' · 同行伙伴随主线相遇')+(state.lv<3?' · 三级解锁绝技':'')+'</p><div class="actions">'+(h===state.hero?'':btn('lead'+h,'设为领队'))+(active&&h!==state.hero&&bench.length?btn('swap'+h,'换入'+people[bench[0]]):!active?state.party.slice(1).map(i=>btn('swap'+i,'替换'+people[i])).join(''):'')+btn('jointBook10','合击谱')+btn('showcase','三打五试玩 · 全绝技',true)+btn('close','返回探索')+'</div>')
+ modal('team','同行 · 队伍与仙术','<div class="teamLayout"><section class="teamCards">'+cards+'</section><section class="teamMain">'+spells+entries+'</section></div><p class="sub">五灵相克 '+circleText+(bench.length?' · 选择候补替换队友':' · 同行伙伴随主线相遇')+(state.lv<3?' · 三级解锁绝技':'')+'</p><div class="actions">'+(h===state.hero?'':btn('lead'+h,'设为领队'))+(active&&h!==state.hero&&bench.length?btn('swap'+h,'换入'+people[bench[0]]):!active?state.party.slice(1).map(i=>btn('swap'+i,'替换'+people[i])).join(''):'')+btn('jointBook10','合击谱')+btn('showcase','三打五试玩 · 全绝技',true)+btn('close','返回探索')+'</div>')
 }
-let artsHero=0,artsPick=-1,artsEl=1;
+let artsHero=0,artsEl=1;
 function artsPanel(h=state.hero){
  if(!joinedHeroes().includes(h))h=state.hero;
  artsHero=h;
- const known=state.arts4.known[h],page=trainee(h).page;
+ const known=state.arts4.known[h];
  const tabs=joinedHeroes().map(j=>'<button data-do="arts4_'+j+'" class="'+(j===h?'sel23':'')+'"><img src="'+faces[j]+'">'+people[j]+'<small>'+state.arts4.known[j].length+'/20</small></button>').join('');
  // 仙剑4式五行轮盘：相生序排布（水→风→火→土→雷），星线为相克。
  const order=[2,1,3,4,0],pos=[[50,11],[87,38],[73,82],[27,82],[13,38]];
@@ -109,20 +127,19 @@ function artsPanel(h=state.hero){
   +'<div class="elCenter"><img src="'+faces[h]+'"><b>'+people[h]+'</b><small>仙术 '+known.length+'/20</small></div>'+nodes+'</div>';
  const el=artsEl;
  const rows=arts4[el].map((s,tier)=>{
-  const id=el*4+tier,have=known.includes(id),equipped=page.includes(25+id);
+  const id=el*4+tier,have=known.includes(id);
   const prevOk=tier===0||known.includes(id-1),lvOk=state.lv>=artsLv4[tier];
-  const foot=have?(equipped?'<em class="mint">出战中</em>':btn('equip4_'+id,'装入六式')):prevOk&&lvOk?btn('learn4_'+id,'领悟 · '+artsCost4[tier]+' 星砂'):'<em>'+(!prevOk?'先悟上一阶':artsLv4[tier]+' 级解锁')+'</em>';
-  return '<div class="artRow'+(have?' have':'')+'">'+glyph(s.icon)+'<span><b>'+s.name+' <small>'+['一阶','二阶','三阶','四阶'][tier]+'</small></b><small>'+s.cost+' 神 · '+s.desc+'</small></span>'+foot+'</div>'
+  const foot=have?'<em class="mint">已领悟 · 战斗可用</em>':prevOk&&lvOk?btn('learn4_'+id,'领悟 · '+artsCost4[tier]+' 星砂'):'<em>'+(!prevOk?'先悟上一阶':artsLv4[tier]+' 级解锁')+'</em>';
+  return '<div class="artRow'+(have?' have':'')+'">'+glyph(s.icon)+'<span><b>'+s.name+' <small>'+['一阶','二阶','三阶','四阶'][tier]+'</small></b><small>威力 '+powerVal(s)+' · '+s.cost+' 神 · '+s.desc+'</small></span>'+foot+'</div>'
  }).join('');
- const picker=artsPick>=0?'<div class="artPicker"><b>把「'+artsList4[artsPick].name+'」装入哪一格？</b>'+page.map((idx,slot)=>btn('slot4_'+slot,(slot+1)+' · '+scroll22(h,idx).name)).join('')+btn('slot4_-1','取消')+'</div>':'';
- modal('arts4','五行仙术 · '+people[h],'<div class="artsTabs">'+tabs+'</div><p class="sub">全队共享的仙术谱，每人自选流派领悟（星砂 '+(inLab?'∞':state.dust)+'）。点轮盘选系，领悟后装入出战六式。</p>'+picker
+ modal('arts4','五行仙术 · '+people[h],'<div class="artsTabs">'+tabs+'</div><p class="sub">全队共享的仙术谱，每人自选流派领悟（星砂 '+(inLab?'∞':state.dust)+'）。点轮盘选系，领悟后战斗中直接可用。</p>'
   +'<div class="artsLayout">'+wheel+'<section class="artTiers"><h3 style="color:'+spiritColors[el]+'">'+disciplines[el]+'系仙术</h3>'+rows+'</section></div>'
   +'<div class="actions">'+btn('team','返回队伍')+btn('close','返回探索',true)+'</div>')
 }
 function partyAction(k){
  if(k==='showcase'&&mode==='team'){closePanel();beginFight({demo:true,trial:true,n:3,type:7,size:5});return true}
  if(k==='team'){teamPanel();return true}
- if(k.startsWith('arts4_')){artsPick=-1;artsEl=affinity[+k.slice(6)];artsPanel(+k.slice(6));return true}
+ if(k.startsWith('arts4_')){artsEl=affinity[+k.slice(6)];artsPanel(+k.slice(6));return true}
  if(k.startsWith('el4_')){artsEl=+k.slice(4);artsPanel(artsHero);return true}
  if(mode==='arts4'){
   const h=artsHero;
@@ -134,12 +151,6 @@ function partyAction(k){
    else if(!inLab&&state.dust<artsCost4[tier])flash('星砂不足 · 需 '+artsCost4[tier]);
    else{if(!inLab)state.dust-=artsCost4[tier];state.arts4.known[h].push(id);save();flash('领悟仙术 · '+artsList4[id].name)}
    artsPanel(h);return true
-  }
-  if(k.startsWith('equip4_')){artsPick=+k.slice(7);artsPanel(h);return true}
-  if(k.startsWith('slot4_')){
-   const slot=+k.slice(6);
-   if(slot>=0&&artsPick>=0){trainee(h).page[slot]=25+artsPick;save();flash(artsList4[artsPick].name+' 已装入第 '+(slot+1)+' 式')}
-   artsPick=-1;artsPanel(h);return true
   }
   return true
  }

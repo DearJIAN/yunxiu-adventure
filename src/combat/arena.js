@@ -34,24 +34,56 @@ function fightUI(){
  }).join('');
  const friends=b.allies.map(x=>'<button data-friend="'+x.id+'" class="member '+(x===u?'acting ':'')+(b.pending&&candidates(b.pending).includes(x)?'assist':'')+'"><img src="'+faces[x.id]+'"><span>'+x.name+' '+elText(x.el)+'<small>'+(x.hp?roles[x.id]:'倒下')+'</small><i><i style="width:'+x.hp/x.max*100+'%"></i></i><i class="spirit"><i style="width:'+x.mp/x.cap*100+'%"></i></i><em>'+x.hp+'/'+x.max+'　<span>'+x.mp+'/'+x.cap+'</span></em></span><b>'+badges(x)+'</b></button>').join('');
  const caster=u.foe?order.find(x=>!x.foe)||b.allies[0]:u;
- const button=(s,i)=>{
-  const reason=blocked(s,caster),multi=s.target==='all',mult=s.power?factor(s.el,b.focus.el):1;
-  return '<button data-s="'+i+'" '+(!enabled||reason?'disabled':'')+' class="'+(s.ult?'ult ':'')+(b.pending===s?'casting':'')+'" style="--light:'+spiritColors[s.el]+'"><sup>'+(i+1)+'</sup>'+glyph(s.icon)+'<strong>'+s.name+'</strong><small>'+(reason||elText(s.el)+' '+(state.mana||b.o.demo?'∞':s.cost)+'神')+'</small>'+(mult>1&&!reason&&!multi?'<em>克</em>':'')+'</button>'
+ const pool=learnedSkills(caster.id);
+ const menu=enabled?b.menu:null;
+ const row=(s,ref)=>{
+  const reason=blocked(s,caster),mult=s.power&&s.target!=='all'?factor(s.el,b.focus.el):1;
+  return '<button data-skill="'+ref+'" '+(!enabled||reason?'disabled':'')+' class="skillRow'+(s.ult?' ult':'')+(b.pending===s?' casting':'')+'" style="--light:'+spiritColors[s.el]+'">'+glyph(s.icon)
+   +'<span><b>'+s.name+(s.ult?' <small>绝技</small>':'')+'</b><small>'+s.desc+'</small></span>'
+   +'<em>'+(reason||(powerVal(s)?'威力 '+powerVal(s):'辅助')+'<br>'+elText(s.el)+' '+(state.mana||b.o.demo?'∞':s.cost)+' 神'+(mult>1?' · 克':''))+'</em></button>'
  };
- const basic=[normal,guard,pill].map((s,i)=>'<button data-s="'+(i+6)+'" '+(!enabled||blocked(s,caster)?'disabled':'')+'>'+s.name+' <small>'+['+8神','+18神','×'+(b.herb19??state.herb)][i]+'</small></button>').join('');
- const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先用第 1 式 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>';
+ let menuHtml='';
+ if(menu==='skill'){
+  menuHtml='<div class="skillMenu"><h3>'+people[caster.id]+' · 专属技能</h3>'+pool.exclusive.map((s,i)=>row(s,'x'+i)).join('')+'</div>'
+ }else if(menu==='arts'){
+  const el=b.menuEl??affinity[caster.id];
+  const tabs=disciplines.map((n,i)=>'<button data-el="'+i+'" class="'+(i===el?'sel':'')+'" style="--el:'+spiritColors[i]+'">'+n+'系<small>'+pool.arts.filter(s=>s.el===i).length+'/4</small></button>').join('');
+  const list=pool.arts.filter(s=>s.el===el);
+  menuHtml='<div class="skillMenu"><h3>五行仙术</h3><div class="elTabs">'+tabs+'</div>'
+   +(list.length?list.map(s=>row(s,'a'+s.art4)).join(''):'<p class="sub">尚未领悟'+disciplines[el]+'系仙术 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
+ }
+ const cmd=(k,label,sub,dis)=>'<button data-cmd="'+k+'" '+(!enabled||dis?'disabled':'')+' class="'+(menu===k?'sel':'')+'"><b>'+label+'</b><small>'+sub+'</small></button>';
+ const cmdbar='<div class="cmdbar">'
+  +cmd('attack','普攻','+8 神',blocked(normal,caster))
+  +cmd('skill','专属技能',pool.exclusive.length+' 式')
+  +cmd('arts','五行仙术',pool.arts.length+' 式')
+  +(b.o.demo?'':cmd('joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))))
+  +cmd('item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster))
+  +cmd('guard','防御','+18 神',blocked(guard,caster))
+  +'<button data-ui="retreat"><b>撤离</b><small>Esc 战诀</small></button></div>';
+ const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>';
  el.className=b.fx?.s.ult?'cinematic':'';
  el.innerHTML='<header><div class="bout"><strong>'+(academy22()?"演武 · "+heart22[b.o.class22].name:b.o.stars19?floors19[climb19().floor]+" · 星阙":b.o.sea16!=null?foe16[b.o.sea16]:b.o.outing14!=null?seasons14[b.o.outing14].site:b.route13?stages13[+(b.route13.id>=5)]:b.o.dragon?(b.o.rehearse?'寒渊 · 演练':'寒渊湖'):b.o.ambush&&b.round<=3?'背袭 · 先手':b.o.demo?'三打五 · 试玩':b.o.ascend!=null?'问心劫':b.o.trial?'试炼场':b.o.mirror?'镜像挑战':names[state.area])+'</strong><small>第 '+b.round+' 手　·　敌方 '+b.foes.filter(living).length+' / '+b.foes.length+'</small></div><div class="queue">'+line+'</div><div class="controls"><button data-ui="guide">战诀</button><button data-ui="auto" class="'+(b.auto?'on':'')+'">'+(b.auto?'自动中':'自动')+'</button><button data-ui="speed">'+b.speed+'×</button></div></header>'+
  overlayFight10(b)+status13(b)+'<div class="marked">'+elText(b.focus.el)+' '+b.focus.name+'　'+b.focus.hp+' / '+b.focus.max+'　<span>身法 '+b.focus.spd+'</span></div>'+
- enemies+'<div class="belt"><div class="members">'+friends+'</div><section><div class="castline">'+sideMove14(b,caster,enabled)+summary+'</div><div class="spellbar">'+page9(caster.id).map(button).join('')+'</div><div class="minor">'+basic+(b.o.demo?'':'<button data-ui="joint10" '+(!enabled?'disabled':'')+' class="'+(enabled&&joint10.some(s=>!jointReason(activeJoint10(s)))?'ready10':'')+'">合击 V</button>')+'<button data-ui="retreat">撤离</button></div></section></div>'+
- (b.guide?'<div class="manual"><article><h2>战　诀</h2>'+(b.o.stars19?'<p class="gold">'+[...new Set(b.foes.map(x=>x.name+"　"+starMobs19[x.star19][2]))].join("<br>")+"</p>":"")+(b.o.sea16!=null?'<p class="gold">'+tips16[b.o.sea16]+'</p>':'')+(b.route13?'<p class="gold">'+trials13[b.route13.id][1]+'</p>':'')+(unique14(caster.id)?'<p class="gold">Z · '+unique14(caster.id).name+'　'+unique14(caster.id).desc+'</p>':'')+guideFight10(b)+'<p>'+circleText+'　顺克 +40%　逆克 −25%</p><p>头像从左至右为行动顺序，身法越高，间隔越短。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。</p><p>中毒每次行动前扣精，冰冻和眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。雷击冰冻目标可破冰，火击中毒目标可燃毒，消耗状态使首段伤害提高 65%。普通敌人每三次行动重击，首领有几率抵抗控制。</p><p>数字 1–6 施术，空格普攻，D 防御，R 用药，Tab 切敌，A 自动，X 倍速，Esc 取消选人或查看战诀。</p><div class="guidebook">'+page9(caster.id).map(s=>'<div>'+elText(s.el)+' '+s.name+' · '+s.desc+'</div>').join('')+'</div><button class="primary" data-ui="guide">返回战斗</button></article></div>':'');
+ enemies+menuHtml+'<div class="belt"><div class="members">'+friends+'</div><section><div class="castline">'+sideMove14(b,caster,enabled)+summary+'</div>'+cmdbar+'</section></div>'+
+ (b.guide?'<div class="manual"><article><h2>战　诀</h2>'+(b.o.stars19?'<p class="gold">'+[...new Set(b.foes.map(x=>x.name+"　"+starMobs19[x.star19][2]))].join("<br>")+"</p>":"")+(b.o.sea16!=null?'<p class="gold">'+tips16[b.o.sea16]+'</p>':'')+(b.route13?'<p class="gold">'+trials13[b.route13.id][1]+'</p>':'')+(unique14(caster.id)?'<p class="gold">Z · '+unique14(caster.id).name+'　'+unique14(caster.id).desc+'</p>':'')+guideFight10(b)+'<p>'+circleText+'　顺克 +40%　逆克 −25%</p><p>头像从左至右为行动顺序，身法越高，间隔越短。已学的专属技能与五行仙术全部可用，威力值越大伤害越高。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。</p><p>中毒每次行动前扣精，冰冻和眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。雷击冰冻目标可破冰，火击中毒目标可燃毒，消耗状态使首段伤害提高 65%。普通敌人每三次行动重击，首领有几率抵抗控制。</p><p>数字 1 普攻、2 专属技能、3 五行仙术、4 合击、5 物品、6 防御，空格普攻，D 防御，R 用药，Tab 切敌，A 自动，X 倍速，Esc 关闭菜单或查看战诀。</p><div class="guidebook">'+battlePool(caster.id).map(s=>'<div>'+elText(s.el)+' '+s.name+' · 威力 '+powerVal(s)+' · '+s.desc+'</div>').join('')+'</div><button class="primary" data-ui="guide">返回战斗</button></article></div>':'');
  el.dataset.hero=caster.id
 }
-function useSlot(i){
+function useCommand(k){
  const b=battle;if(!onDuty(b)||b.list10||b.guide||b.interlude)return;
- const s=[...page9(b.actor.id),normal,guard,pill][i];if(!s||blocked(s))return;
+ if(k==='joint')return toggleBattle('joint10');
+ if(k==='skill'||k==='arts'){b.menu=b.menu===k?null:k;if(k==='arts')b.menuEl??=affinity[b.actor.id];fightUI();return}
+ b.menu=null;
+ const s={attack:normal,guard,item:pill}[k];
+ if(s&&!blocked(s))cast(s);else fightUI()
+}
+function useSkill(ref){
+ const b=battle;if(!onDuty(b)||b.list10||b.guide||b.interlude)return;
+ const pool=learnedSkills(b.actor.id);
+ const s=ref[0]==='x'?pool.exclusive[+ref.slice(1)]:artsList4[+ref.slice(1)];
+ if(!s||blocked(s))return;
  if(b.pending===s){b.pending=null;fightUI();return}
- cast(s)
+ b.menu=null;cast(s)
 }
 function storePrefs(){
  try{
@@ -78,27 +110,29 @@ function chooseUnit(id){
 $('fight').onclick=e=>{
  const v=e.target.closest('button')?.dataset;if(!v||!battle)return;
  if(v.joint!=null)useJoint10(+v.joint);else if(v.ui)toggleBattle(v.ui);
- else if(v.s!=null)useSlot(+v.s);
+ else if(v.cmd)useCommand(v.cmd);
+ else if(v.skill)useSkill(v.skill);
+ else if(v.el!=null){battle.menuEl=+v.el;fightUI()}
  else chooseUnit(+(v.friend??v.enemy))
 };
 $('fight').onpointerover=e=>{
  if(!battle||!onDuty(battle)||e.pointerType==='touch')return;
- const code=e.target.closest('[data-s]')?.dataset.s,bar=$('fight').querySelector('.castline');
+ const code=e.target.closest('[data-skill]')?.dataset.skill,bar=$('fight').querySelector('.castline');
  if(code==null){if(bar?.dataset.orig)bar.innerHTML=bar.dataset.orig;return}
- const s=[...page9(battle.actor.id),normal,guard,pill][+code];
- bar.dataset.orig??=bar.innerHTML;bar.innerHTML=s.desc+(s.el===0&&battle.focus.status.ice?' · 可破冰':s.el===3&&battle.focus.status.poison?' · 可燃毒':'')
+ const pool=learnedSkills(battle.actor.id),s=code[0]==='x'?pool.exclusive[+code.slice(1)]:artsList4[+code.slice(1)];if(!s)return;
+ bar.dataset.orig??=bar.innerHTML;bar.innerHTML='威力 '+powerVal(s)+' · '+s.desc+(s.el===0&&battle.focus.status.ice?' · 可破冰':s.el===3&&battle.focus.status.poison?' · 可燃毒':'')
 };
 function battleKey(c){
  const b=battle;if(b.interlude){if(['Space','Enter','Escape'].includes(c))toggleBattle('resume10');return}
  if(c==='KeyV'||b.list10&&c==='Escape'){toggleBattle('joint10');return}
  if(b.list10){if(/^Digit[1-7]$/.test(c))useJoint10(+c.at(-1)-1);return}
- if(c==='Escape'){if(b.pending){b.pending=null;fightUI()}else toggleBattle('guide');return}
+ if(c==='Escape'){if(b.menu){b.menu=null;fightUI()}else if(b.pending){b.pending=null;fightUI()}else toggleBattle('guide');return}
  if(b.guide)return;
  if(c==='KeyZ')return launch14(b);
  if(c==='KeyA'||c==='KeyX')return toggleBattle(c==='KeyA'?'auto':'speed');
  if(c==='Tab'){let list=b.foes.filter(living);if(list.length)chooseUnit(list[(list.indexOf(b.focus)+1)%list.length].id);return}
- if(/^Digit[1-6]$/.test(c))useSlot(+c.at(-1)-1);
- else if(['Space','KeyD','KeyR'].includes(c))useSlot(['Space','KeyD','KeyR'].indexOf(c)+6)
+ if(/^Digit[1-6]$/.test(c))useCommand(['attack','skill','arts','joint','item','guard'][+c.at(-1)-1]);
+ else if(['Space','KeyD','KeyR'].includes(c))useCommand(['attack','guard','item'][['Space','KeyD','KeyR'].indexOf(c)])
 }
 
 
