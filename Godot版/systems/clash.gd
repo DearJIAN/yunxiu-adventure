@@ -356,7 +356,7 @@ func impact(f):
     var chance=minf(1,q.get("chance",1)+(0.0 if u.foe else s.veins[u.id][5]*0.05))
     if randf()<chance*(0.45 if v.king and q.bad!="poison" else 1.0): v.status[q.bad]=LENGTH[q.bad]
  if last and u.foe and not u.has("star") and u.type==5 and u.turns%2==0: shield(u,0.18)
- g.modules.music.chime("strike" if q.power else "confirm",0.88+f.hits*0.05)
+ g.modules.music.impact(q,f.hits)
 
 func after_art(v,f):
  var i=f.skill.get("art22",-1)

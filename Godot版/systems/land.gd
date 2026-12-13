@@ -383,10 +383,10 @@ func move(dt,dir,fast=false):
   if room<0: g.modules.house.walk(v.length())
   trace_step(old,at,fast)
   if last_step<=0:
-   g.modules.music.chime("step",0.95+sin(elapsed*3)*0.06)
+   g.modules.music.foot(0.95+sin(elapsed*3)*0.06)
    footsteps.append([at,elapsed])
    if footsteps.size()>18: footsteps.pop_front()
-   last_step=40
+   last_step+=44 if fast else 36
   last_step-=v.length()
  elif path and planned>0.05: stop()
  if not path and goal!="":
@@ -435,8 +435,7 @@ const FOOT_MARGIN=[
 func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
  var row_index=absi(4-heading)
  var phase=face_time if lead else (face_time+h*1.3 if room<0 else elapsed*8)
- var frame=[1,0,2,0][int(phase)%4] if moving else 0
- var n=row_index*3+frame
+ var n=row_index*3
  var slide=[0.012,0.066,0.105,0.085,0.018][row_index]
  g.draw_set_transform(feet,0,Vector2(1,0.29))
  g.draw_circle(Vector2.ZERO,side*0.3,Color("071c1d62"))
@@ -449,7 +448,12 @@ func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
   lift=4*stride*(1-stride)*side*(0.053 if running else 0.026)
   feet.x+=cos(phase*PI*0.5)*side*0.013
  g.draw_set_transform(feet-Vector2(0,lift),0,Vector2(-1 if heading>4 else 1,1))
- var offset=side*FOOT_MARGIN[h][n]*0.01+1.0-(frame%2*1.5 if moving else sin(elapsed*2))
+ if moving:
+  if row_index==2: g.modules.motion37.sprite(h,int(phase*2)%8,Vector2.ZERO,side*0.92,tint)
+  else: g.modules.motion37.stride(h,row_index,phase,side,tint)
+  g.draw_set_transform(Vector2.ZERO)
+  return
+ var offset=side*FOOT_MARGIN[h][n]*0.01+1.0-sin(elapsed*2)
  part(["steps","girlwalk","hanwalk","zhaowalk"][h],n,3,5,Rect2(-side*(0.5+slide),offset-side,side,side),tint)
  g.draw_set_transform(Vector2.ZERO)
 

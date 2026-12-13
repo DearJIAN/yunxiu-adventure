@@ -281,11 +281,14 @@ func fighter(v,fade):
   body=8
   pose=2
  if v.foe: beast(v,p-Vector2(0,sin(t*3+v.i)*2),size,pose,alpha)
+ elif acting and hurt>=0.25 and (f.skill.name=="普攻" or (f.skill.power and not f.skill.get("ult",false) and not f.skill.has("itemId") and f.time>=f.hit-0.39)):
+  var frame=g.modules.motion37.attack(f.time-f.hit)
+  g.modules.motion37.sprite(v.id,frame,p,size*0.93,Color(1,1,1,alpha))
  else: person(v.id,body,p+Vector2(0,sin(t*2.7+v.i)*1.9),size,alpha)
  if v.status.get("ice",0): tile_fx(7,p-Vector2(0,size*0.45),Vector2(size*1.22,size*1.36),0.8,0,false,true)
  if v.status.get("stun",0): g.draw_arc(p-Vector2(0,size),size*0.25,0,TAU,28,GOLD,3,true)
  if v.status.get("poison",0): cloud.gradient("poisonCloud",Rect2(p-Vector2(size*0.64,size*1.16),Vector2.ONE*size*1.28),[Color("a3fa4773"),Color("a3fa4700")],2)
- if hurt<0.27: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*size*1.53,1-hurt/0.27,0,false,true)
+ if hurt<0.27: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*minf(size,148)*1.06,0.52*(1-hurt/0.27),0,false,true)
 
 func ink(t,p,size,color=GOLD):
  center(t,p.x-230+1,p.y+1,460,size,Color(0.02,0.08,0.11,color.a*0.92))
@@ -310,7 +313,8 @@ func invocation(ult):
   var alpha=window(t,-0.24,0.5,0.2)
   var side=UNIT*(1.65 if ult else 1.24)
   var el=skill.el if skill.power else 5
-  if el<0: tile_fx(0,p,Vector2.ONE*side,alpha,0.25,false,true)
+  if skill.name=="普攻": continue
+  if el<0: tile_fx(0,p,Vector2.ONE*side*0.71,alpha*0.5,0.25,false,true)
   elif el==1 or el==3:
    var at=v.lerp(p,smoothstep(-0.4,0,t))
    tile_fx(el,at,Vector2.ONE*side*1.23,window(t,-0.4,0.4,0.17),0.2*sin(8*t))

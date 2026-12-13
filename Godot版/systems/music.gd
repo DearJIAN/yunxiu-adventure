@@ -1,7 +1,7 @@
 extends "res://systems/page.gd"
-## Score playback uses the original 28 tracks. Short chimes, footfalls, water
+## 28 legacy cues and four chapter themes. Short chimes, footfalls, water
 ## and wind are synthesized separately, with independent volume settings.
-const LEAD=["竹笛","琵琶","二胡","竹笛","古筝","二胡","二胡","琵琶","琵琶","二胡","竹笛","古筝","二胡","琵琶","二胡","琵琶","古筝","竹笛","二胡","竹笛","古筝","二胡","古筝","琵琶","二胡","竹笛","古筝","琵琶"]
+const LEAD=["竹笛","琵琶","二胡","竹笛","古筝","二胡","二胡","琵琶","琵琶","二胡","竹笛","古筝","二胡","琵琶","二胡","琵琶","古筝","竹笛","二胡","竹笛","古筝","二胡","古筝","琵琶","二胡","竹笛","古筝","琵琶","竹笛","弦乐","拨弦","鼓笛"]
 const RATE=22050
 var fx=[]
 var sounds={}
@@ -22,6 +22,42 @@ var custom=-1
 var beats=0.0
 var generator=RandomNumberGenerator.new()
 var volume=0.0
+var tail
+var old_level=0.0
+var voice
+var clips={}
+var spoken=""
+var next_night=0.0
+const ELEMENTS=["thunder","gust","water","ember","stone"]
+
+func sync_line(enabled):
+ var play=g.modules.drama
+ var text_line=""
+ if enabled and g.prefs[7] and g.prefs[5] and g.screen=="dialogue" and not play.complete and play.index<play.lines.size():
+  text_line=play.lines[play.index][1]
+ if text_line!=spoken:
+  spoken=text_line
+  voice.stop()
+  if spoken=="……嘘，嘘——咻。":
+   voice.stream=load("res://assets/sfx/whistle37.mp3")
+   voice.play()
+  elif clips.has(spoken):
+   voice.stream=load("res://assets/sfx/"+clips[spoken]+".wav")
+   voice.play()
+ voice.volume_db=linear_to_db(maxf(0.00001,g.prefs[5]*(0.0026 if spoken=="……嘘，嘘——咻。" else 0.009)))
+
+func toggle_voice():
+ g.modules.records.set_pref(7,1-g.prefs[7])
+
+func foot(pitch):
+ var room=x.story.room
+ chime("wood" if room in [1,2,3,5,6,7,8,10,11,12,13] else "gravel" if room<0 or room in [14,15,16] else "step",pitch)
+
+func impact(q,hits):
+ if q.name=="普攻": chime("sweep",0.9+0.05*hits)
+ elif q.el in range(5) and not q.get("guard",false): chime(ELEMENTS[q.el],0.94+0.04*hits)
+ else: chime("strike" if q.power else "confirm",0.88+hits*0.05)
+
 
 func sample(tone):
  var noise=tone in ["wind","rain","falls30"]
@@ -79,6 +115,13 @@ func layer(stream=null):
 
 func setup():
  generator.seed=2812
+ d.titles12.append_array(["风过青篁","石罅流星","隔水开锣","逆流千节"])
+ d.labels12.append_array(["听风竹径","流萤水洞","回澜水台","逆生竹王"])
+ clips=g.read_data("res://data/voice37.json")
+ tail=layer()
+ voice=layer()
+ for tone in ELEMENTS+["wood","gravel","sweep","cricket","bamboo"]:
+  sounds[tone]=load("res://assets/sfx/"+tone+"37.mp3")
  for name in ["choose","confirm","turn","strike","magic","step","wind","rain","bird","win","bell29","clap29","oar29","tile29"]: sounds[name]=sample(name)
  for j in range(3):
   sounds["call%d"%j]=load("res://assets/sfx/call%d.wav"%j)
@@ -91,7 +134,7 @@ func setup():
  g.audio.volume_db=-80
 
 func shutdown():
- for channel in fx+ambience_channels+[wind,rain,falls,g.audio]:
+ for channel in fx+ambience_channels+[wind,rain,falls,g.audio,tail,voice]:
   if is_instance_valid(channel):
    channel.stop()
    channel.stream=null
@@ -111,9 +154,9 @@ func chime(tone="choose",pitch=1.0):
 func scene_track():
  if g.modules.echoes.active and g.modules.echoes.scene.begins_with("听竹涧"): return 0
  if g.screen=="title": return 12
- if x.story.room==17 and g.screen in ["field","mode"]: return 20
+ if g.screen=="mode" and g.current=="music" and g.chosen_song>=0: return g.chosen_song
+ if x.story.room in [14,16,17] and (g.screen=="field" or (g.screen=="mode" and g.current=="neighbors")): return {14:28,16:29,17:30}[x.story.room]
  if g.screen=="mode":
-  if g.current=="music" and g.chosen_song>=0: return g.chosen_song
   var owner=g.modules[g.current]
   if owner.has_method("track_id"): return owner.track_id()
   if g.current=="chapters" and s.step==35: return 12
@@ -121,25 +164,38 @@ func scene_track():
   var songs={"house":11,"forge":11,"shop":7,"sail":19,"fish":18,"case":22,"spire":25,"feast":26,"album":16,"manuals":25,"theatre":20,"frost":10,"tides":13}
   if songs.has(g.current): return songs[g.current]
  if g.screen=="fight":
+  if g.modules.strokes.bamboo(): return 31
   if g.battle.has("song"): return g.battle.song
   if custom>=0: return custom
   return 9 if g.mobs and g.mobs[0].type==7 else 8
  return 7 if x.story.room>=0 else s.area
 
 func sync(dt):
- var n=clampi(scene_track(),0,27)
+ var n=clampi(scene_track(),0,31)
  if g.song!=n:
+  tail.stop()
+  if g.audio_output and s.music and g.audio.playing and volume>0.01:
+   tail.stream=g.audio.stream
+   old_level=volume
+   tail.volume_db=g.audio.volume_db
+   tail.play(g.audio.get_playback_position())
   g.song=n
   g.audio.stream=load("res://music/%02d.mp3"%n)
   if g.audio_output: g.audio.play()
   volume=0
  var is_on=s.music and g.audio_output
  g.audio.stream_paused=not is_on
+ sync_line(is_on)
+ if tail.playing:
+  old_level=move_toward(old_level,0.0,dt*0.44)
+  if not is_on or old_level<0.001 or not g.prefs[4]: tail.stop()
+  else: tail.volume_db=linear_to_db(old_level)
  var story=g.modules.echoes
  var level=0.36
  if story.active:
   level=0.11
   if story.scene.begins_with("听竹涧"): level=0.0 if elapsed-story.began<1.1 else 0.26
+ if voice.playing: level=minf(level,0.095)
  volume=move_toward(volume,level*g.prefs[4]/100.0,dt*0.74)
  g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
  var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room in [14,17] or g.modules.river.outdoors)
@@ -148,6 +204,9 @@ func sync(dt):
  var wet=g.modules.river.wet and x.story.room!=16
  rain.volume_db=linear_to_db(maxf(0.00001,ambience*(0.73 if wet else 0.0)))
  street_sound(is_on,wet)
+ if outdoors and is_on and g.prefs[6] and not wet and elapsed>next_night and (g.modules.drama.night() or x.story.room==14):
+  next_night=elapsed+generator.randf_range(5,11)
+  atmosphere(0,"bamboo" if x.story.room==14 else "cricket",0.16,0.93)
  if outdoors and elapsed>next_bird:
   next_bird=elapsed+generator.randf_range(8,22)
   if is_on and not wet and s.clock>=320 and s.clock<1100 and g.prefs[6]: atmosphere(0,"bird",0.4,generator.randf_range(0.72,1.21))
@@ -234,7 +293,7 @@ func key(k):
   KEY_PAGEDOWN: turn(1)
   KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN:
    var delta={KEY_LEFT:-1,KEY_RIGHT:1,KEY_UP:-2,KEY_DOWN:2}[k]
-   g.play_song(cycle(g.chosen_song+delta,28))
+   g.play_song(cycle(g.chosen_song+delta,32))
    start=g.chosen_song/12*12
 
 func turn(n):
@@ -293,7 +352,7 @@ func draw():
  meter(218,396,284,4,song_time,length,WHITE)
  center(time_fmt(song_time)+" / "+time_fmt(length) if s.music else "点击曲目试听",177,427,367,15,WHITE)
  choice("静音" if s.music else "开启声音",299,448,121,g.sound,false,36)
- for k in range(start,min(28,start+12)):
+ for k in range(start,min(32,start+12)):
   var r=Rect2(567+k%2*268,148+(k-start)/2*57,261,50)
   var active=k==i
   var tint=Color("2a4252") if not r.has_point(mouse) else Color("375566")
@@ -314,5 +373,6 @@ func draw():
   meter(left,544,206,7,pct,100,Color("f7ce83"))
   g.draw_circle(Vector2(left+pct*2.06,547),7,Color("ebc079"),true,-1,true)
   label(pct,left+220,553,16,WHITE)
- center("音色由程序合成。离开曲集后自动回到当前场景。按 I 打开或关闭。",224,592,831,15,WHITE)
+ center("程序配乐与中文合成试音　·　离开曲集后回到场景音乐",225,592,650,15,WHITE)
+ choice("对白语音 · 开" if g.prefs[7] else "对白语音 · 关",877,567,166,toggle_voice,false,36,16)
  choice("返回游戏",579,614,123,back)

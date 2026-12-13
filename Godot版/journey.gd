@@ -22,7 +22,7 @@ var laboratory=false
 var practicing=false
 var original_root=""
 var temporary={}
-var prefs=[1,2,0,0,58,67,52]
+var prefs=[1,2,0,0,58,67,52,1]
 var return_book=""
 var elapsed=0.0
 var cursor=Vector2.ZERO
@@ -147,6 +147,7 @@ func init_game():
  register("street_art",preload("res://systems/street_art.gd"))
  register("trail30",preload("res://systems/trail.gd"))
  register("cadence",preload("res://systems/cadence.gd"))
+ register("motion37",preload("res://systems/motion37.gd"))
  register("strokes",preload("res://systems/strokes.gd"))
  register("echoes",preload("res://systems/echoes.gd"))
  modules.cadence.install()

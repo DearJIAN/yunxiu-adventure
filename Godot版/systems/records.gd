@@ -17,9 +17,9 @@ func preferences():
  eco=g.read_data(g.original_root+"eco.json")==true
  Engine.max_fps=30 if eco else 0
  var p=g.read_data(g.original_root+"prefs.json")
- if p is Array and p.size()==7:
-  for j in range(7):
-   if p[j] is int: g.prefs[j]=clampi(p[j],0,[3,2,1,1,100,100,100][j])
+ if p is Array and p.size() in [7,8]:
+  for j in range(p.size()):
+   if p[j] is int: g.prefs[j]=clampi(p[j],0,[3,2,1,1,100,100,100,1][j])
 
 func set_pref(j,n):
  g.prefs[j]=n
@@ -576,7 +576,7 @@ func energy():
 
 func settings():
  shell("云 岫 寻 踪",556,670)
- center("竹影惊澜 36.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
+ center("风过青篁 37.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
  choice("舒适设置",500,146,132,enter.bind(2))
  choice("存档与回退",644,146,139,g.open_page.bind(6))
  var hints=[

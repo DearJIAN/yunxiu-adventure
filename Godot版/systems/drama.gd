@@ -114,7 +114,7 @@ func cps():
 func tick(dt):
  if complete: return
  stamp+=dt
- if playing and stamp>1.6+lines[index][1].length()/float(cps()): forward()
+ if playing and not g.modules.music.voice.playing and stamp>1.6+lines[index][1].length()/float(cps()): forward()
 
 func forward(skip=false):
  if complete: return
