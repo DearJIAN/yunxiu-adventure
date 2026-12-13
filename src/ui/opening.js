@@ -7,7 +7,14 @@ const subtitle15=()=>street()?places8[tale().room]:names[state.area];
 function enterWorld15(){
  titleOrigin15=false;startSeen15=true;
  try{sessionStorage.setItem(hint15,'1')}catch{}
- closePanel();dirtyFrame=true;grace=1.6;snap()
+ closePanel();dirtyFrame=true;grace=1.6;snap();
+ if(!inLab&&!hadSave15&&!tale().phase&&!tale().history.length){
+  dialog8(2,[
+   [0,'……又是那个梦。桥断在水雾里，总有人唤我别回头。',true],
+   [0,'天刚蒙蒙亮，先回云桥镇的临水客栈向沈婆婆报个平安吧。'],
+   [1,'谷口新长了不少月露草，岩边也有青晶矿。若想先逛逛，按 C 随时回镇便是。']
+  ],i=>{if(i===0)guide8('follow8');else flash('按 C 进云桥镇 · 按 N 查看行记')},['回临水客栈（开启序章）','先在听泉谷游历'])
+ }
 }
 function welcome15(){
  if(inLab||guide15||battle)return;

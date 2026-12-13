@@ -27,10 +27,18 @@ function gather(o){
 }
 function resourceDraw(o){
  const {x,y,type}=o;
- ctx.save();halo(x,y-13,32,colors[type]+'8a');shadow(x,y,16);
- if(type===19){for(let i=-2;i<=2;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*.47);ellipse(ctx,0,-12,4,14,i%2?'#39834f':'#84dc67','#e7f293');ctx.restore()}ellipse(ctx,x,y-25,4,4,'#fff4d0')}
- else sprite(9,x,y,34);
- if(dist(o,state.p)<190)tag(material(o),x,y-44,colors[type]);ctx.restore()
+ ctx.save();halo(x,y-18,34,(type===20?'#5ee8ff':'#a4ff8f')+'66');shadow(x,y,18);
+ const sheet=images.gather;
+ if(sheet){
+  const row=type===19?0:1;
+  const seq=[0,1,2,3,2,1];
+  const frame=type===19?Math.floor(t*4.2+o.index*1.3)%4:seq[Math.floor(t*3.6+o.index*1.1)%6];
+  const size=type===19?58:62;
+  ctx.drawImage(sheet,frame*256,row*256,256,256,x-size/2,y-size+6,size,size);
+ }else if(type===19){
+  ellipse(ctx,x,y-16,12,16,'#54b56a');
+ }else sprite(9,x,y,34);
+ if(dist(o,state.p)<190)tag(material(o),x,y-54,colors[type]);ctx.restore()
 }
 const wallet=()=>'<div class="wallet"><b>铜钱 '+stock().cash+'</b><span>月露草 '+stock().leaf+'</span><span>青晶矿 '+stock().ore+'</span><span>凝露丹 '+state.herb+'</span><span>星砂 '+state.dust+'</span></div>';
 const townNames=['临水客栈','镇务堂','铁匠铺','桥头市集','回春药铺'];

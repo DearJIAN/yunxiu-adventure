@@ -15,23 +15,34 @@ const flora12=levels.map((l,area)=>{
  }
  return patches
 });
+const grassTintCache12={};
+function grassSheet12(area){
+ if(grassTintCache12[area])return grassTintCache12[area];
+ const src=images.grass;if(!src)return null;
+ if(area===0||area===3)return grassTintCache12[area]=src;
+ const cv=document.createElement('canvas');cv.width=src.naturalWidth||768;cv.height=src.naturalHeight||384;
+ const g=cv.getContext('2d');
+ g.filter=['none','hue-rotate(-72deg) saturate(1.2) brightness(.96)','hue-rotate(155deg) saturate(.75) brightness(.86)','none','hue-rotate(60deg) saturate(.85) brightness(.9)','saturate(.38) brightness(1.24)','hue-rotate(24deg) saturate(.7) brightness(.88)'][area]||'none';
+ g.drawImage(src,0,0);
+ return grassTintCache12[area]=cv;
+}
 function grass12(o){
  const {x,y,seed}=o,c=ctx,p=state.p,reach=Math.max(0,1-dist(p,o)/45);
- const breeze=4*Math.sin(t*2.8+x*.009)+Math.sin(6*t+y*.03)*1.7;
- const push=clamp((x-p.x)*.1,-1,1)*reach*30;
- const pal=['#397843','#cc692b','#745086','#387643','#377979','#a0cedc','#426779'][state.area];
+ const push=clamp((x-p.x)*.1,-1,1)*reach*.48;
  const bright=['#a0cf5a','#ffd165','#b78fc5','#86c56a','#86cceb','#ebfcff','#b5d18d'][state.area];
  c.save();c.translate(x,y);
- ellipse(c,0,0,17,3.7,'#0c35272f');
- for(let i=0;i<14;i++){
-  const z=Math.sin(i*14+seed),s=Math.cos(i*34+seed),j=z*15;
-  const height=(16+6*s+4*Math.sin(seed))*(1-.38*reach),x1=j*(1.3+.22*s)+breeze+push;
-  c.beginPath();c.moveTo(j-1.8,2*s);c.quadraticCurveTo(j,-height*.6,x1,-height);c.quadraticCurveTo(j+2,-height*.48,j+1.5,2*s);c.fillStyle=i%3?pal:bright;c.fill();
-  if(i===6&&seed%4===0)ellipse(c,x1,-height,2.9,2.4,seed%3?'#ffe7da':'#fed375')
+ ellipse(c,0,0,16,3.6,'#0c35272f');
+ const sheet=grassSheet12(state.area);
+ if(sheet){
+  const row=seed%2,frame=Math.floor(t*3.8+(seed%13)*.37+x*.012)%4;
+  const size=44+(seed%5)*4,flip=seed%3===0?-1:1;
+  c.save();c.transform(flip,0,push,1-reach*.14,0,0);
+  c.drawImage(sheet,frame*192,row*192,192,192,-size/2,-size+5,size,size);
+  c.restore();
  }
  if(reach&&walking)for(let a=0;a<3;a++){
   const f=(t*2+a/3)%1;c.globalAlpha=(1-f)*reach;
-  c.save();c.translate(push*f*1.8+Math.cos(seed+a)*16,-16-Math.sin(f*Math.PI)*27);c.rotate(f*4+a);ellipse(c,0,0,4,1.7,bright);c.restore()
+  c.save();c.translate(push*f*42+Math.cos(seed+a)*16,-16-Math.sin(f*Math.PI)*27);c.rotate(f*4+a);ellipse(c,0,0,4,1.7,bright);c.restore()
  }
  c.restore()
 }

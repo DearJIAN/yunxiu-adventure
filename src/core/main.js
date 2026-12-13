@@ -11,13 +11,13 @@ addEventListener('keydown',e=>{
  if(!e.repeat&&c==='KeyF'&&['field','house11','pets11','forge11'].includes(mode)){mode==='field'?cottage11():closePanel();return}
  if(!e.repeat&&c==='KeyR'&&['field','frost10'].includes(mode)){mode==='field'?frostHall10():closePanel();return}
  if(!e.repeat&&c==='KeyY'&&mode==='field'){showBook9();return}
+ if(c==='F2'&&mode!=='fight'&&!e.repeat){e.preventDefault();if(mode==='lab')closePanel();else if(['field','bag','settings','chat8'].includes(mode)){if(mode==='chat8')chat8=null;labPanel()}return}
  if(mode==='chat8'){
   if(['Space','Enter','Escape'].includes(c)){e.preventDefault();if(!e.repeat){if(chat8.done){if(e.target.closest('[data-do^=pick8]'))e.target.click()}else next8(c==='Escape')}}
   return
  }
  if(!e.repeat&&c==='KeyU'&&['field','grow9'].includes(mode)){mode==='field'?growAction('grow9'):closePanel();return}
  if(!e.repeat&&c==='KeyN'&&['field','log8'].includes(mode)){if(mode==='log8')closePanel();else log8();return}
- if(c==='F2'&&mode!=='fight'&&!e.repeat){e.preventDefault();if(mode==='lab')closePanel();else if(['field','bag','settings'].includes(mode))labPanel();return}
  if(mode==='lab'){if(c==='Escape')closePanel();return}
  if(['bag','field'].includes(mode)&&c==='KeyQ'&&!e.repeat){const joined=joinedHeroes();if(joined.length<2){flash('尚无同行伙伴');return}changeLead(joined[(joined.indexOf(state.hero)+1)%joined.length]);if(mode==='bag')bag();else flash('出战 · '+people[state.hero]);return}
  if(mode==='bag'&&['Space','Enter'].includes(c)){e.preventDefault();if(!e.repeat)(document.activeElement.closest('#panel button')||$('don'))?.click();return}
