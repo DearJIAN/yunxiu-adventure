@@ -65,38 +65,39 @@ let tab=0;
 function settings(){
  modal('settings','云岫寻踪','<div class="sub">灯影拾年 25.0　·　'+(saveOK?'探索进度自动保存在本机浏览器':'浏览器存储不可用，本次进度仅在当前页保留')+'</div><div class="actions">'+btn('comfort24','舒适设置',true)+btn('slots','存档与回退')+'</div><div class="help"><p><b>音律</b>　I 试听场景曲，调节乐曲、音效和环境声。右上角音符可一键静音。</p><p><b>栖云</b>　F 回洞府。点灵兽谱追踪灵兽，备一枚凝露丹。B 选装备，琢玉阁可洗练与觉醒。</p><p><b>寒渊</b>　R 进入蛟龙挑战。合击按 V，战诀内查看弱点与连锁。演练不消耗正式进度。</p><p><b>问道</b>　序章后按 Y 查看章节。按 U 管理境界、经脉及流派。新式领悟后需配置进六个出战位。突破大境前请先将该角色编入队伍。</p><p><b>云桥</b>　C 入镇，N 开始序章或追踪委托。点击地名行走进门，空格交谈。点时辰候时。</p><p><b>探路</b>　WASD 或方向键移动，Shift 加速。点击道路自动行走，靠近目标按空格互动，也可直接走到目标上。</p><p><b>秘境</b>　J 进出四层秘境，G 寻路，M 查看地图与迷雾，＋/− 缩放雷达。点亮两座机关，进入密道取印。绕后接敌可抢先行动。</p><p><b>寻灵</b>　在听泉谷和丹枫渡各点亮两座灵台，从北侧山门进入下一境。在望月台击败玄霄麟。</p><p><b>修行</b>　按 T 编队，身法越高出手越快。点选敌人后施术，单体治疗先选技能再点队友。点亮灵台、升级和返回入口都能回满状态。</p><p><b>装备</b>　点击选中，双击穿戴，或拖至对应部位。星砂可用于打造和强化，战胜幻境镜像可反复赚取。套装以穿在同一人身上的件数为准。</p><p><b>标准手柄</b>　左摇杆移动，RB 加速，A 互动，B 返回，X 行记，Y 城镇。战斗中方向键出前四式，LB / RT 出五六式，A 普攻，X 自动，Y 倍速，RB 换目标。</p><p><b>快捷键</b>　M 地图　B 装备　Q 换人　F2 开发者　Esc 返回　T 队伍　1–6 仙术　空格普攻　A 自动　X 倍速</p></div><div class="actions">'+btn('listen12','栖云曲集 · I')+btn('eco75',eco75?'省电 · 30 帧':'画质 · 流畅')+btn('manual','操作手册')+(inLab?'':btn('teach15','实景教学')+btn('home15','回到封面'))+btn('slots','存档管理')+btn('team','队伍与仙术')+btn('dev','开发者模式')+btn('camp','回本境入口')+btn('export','导出存档')+btn('import','导入存档')+btn('reset','重新开始')+btn('close','继续探索',true)+'</div>')
 }
-function systemMenu(){
+function systemMenu(view=state.hero){
  menuOrigin=false;rememberLead();syncParty();
- const joined=joinedHeroes(),place=street()?(places8[tale().room]||'云桥镇'):names[state.area];
- const nav=[
-  ['sys_team','队伍 · 编队',true],
-  ['sys_items','物品 · 行囊',true],
-  ['sys_bag','装备 · 换装',true],
-  ['sys_arts','仙术 · 技能',true],
-  ['sys_grow','修行 · 心诀',gateOpen('grow')],
-  ['sys_log','行记 · 任务',true],
-  ['sys_map','山河 · 地图',true],
-  ['sys_town','云桥 · 城镇',!street()],
-  ['sys_house','栖云 · 洞府',gateOpen('house')],
-  ['sys_music','音律 · 曲集',true],
-  ['sys_settings','系统 · 设置',true],
-  ['sys_slots','存档 · 读档',true],
-  ['sys_home','回到封面',!inLab]
- ].filter(([,on])=>on).map(([k,label])=>'<button data-do="'+k+'">'+label+'</button>').join('');
- const cards=joined.map(i=>{
-  const [hp,mp]=vitals(i),v=totals(state.builds[i]),w=state.builds[i][0],a=state.builds[i][1];
-  const tag=i===state.hero?'领队':state.party.includes(i)?'出战':'候补';
-  const bench=joined.filter(j=>!state.party.includes(j));
-  const swapBtn=state.party.includes(i)?(i!==state.hero&&bench.length?'<button class="miniBtn" data-do="sysSwap_'+i+'">换下</button>':''):'<button class="miniBtn" data-do="sysSwapIn_'+i+'">出战</button>';
-  return '<div class="sysHero'+(i===state.hero?' lead':'')+'"><img src="'+faces[i]+'" alt="'+people[i]+'"><div class="sysHeroInfo"><div class="sysHeroHead"><b>'+people[i]+'</b><small>'+roles[i]+' · '+elText(affinity[i])+'</small><em>'+tag+'</em></div>'
-   +bar4('精',hp,v[2],'#e5484d')+bar4('神',mp,v[3],'#3e8ef7')+bar4('经验',state.xp,need(),'#f5c542')
-   +'<div class="sysAttrs"><span>攻 '+v[0]+'</span><span>防 '+v[1]+'</span><span>身法 '+speedOf(i)+'</span><span>'+gear[w][0]+' · '+gear[a][0]+'</span></div>'
-   +'<div class="sysHeroOps">'+(i===state.hero?'':'<button class="miniBtn" data-do="sysLead_'+i+'">领队</button>')+swapBtn+'<button class="miniBtn" data-do="sysBag_'+i+'">换装</button><button class="miniBtn" data-do="sysArts_'+i+'">仙术</button></div></div></div>'
- }).join('');
- const head='<div class="lead14"><span>'+place+'　·　'+time8()+' '+skies8[weather8()]+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'　凝露丹 '+state.herb+'</span></div>';
- modal('sysMenu','云岫寻踪 · 系统',head+'<div class="sysGrid"><aside class="sysNav">'+nav+'</aside><section class="sysCards">'+cards+'</section></div><div class="actions">'+btn('sys_drawer','百事一览')+btn('close','返回旅途',true)+'</div>')
+ const joined=joinedHeroes(),i=joined.includes(view)?view:state.hero;
+ const place=street()?(places8[tale().room]||'云桥镇'):names[state.area];
+ const [hp,mp]=vitals(i),build=state.builds[i],v=totals(build);
+ const active=state.party.includes(i),lead=state.hero===i;
+ const action=(key,label)=>'<button data-do="'+key+'">'+label+'</button>';
+ const nav=[['sys_team','队伍'],['sys_items','物品'],['sysBag_'+i,'装备'],['sysArts_'+i,'仙术'],
+  ['sys_grow','修行',gateOpen('grow')],['sys_log','行记'],['sys_map','地图'],['sys_slots','存档']]
+  .filter(([,,show=true])=>show).map(([key,label])=>action(key,label)).join('');
+ const more=[['sys_town','云桥镇',!street()],['sys_house','洞府',gateOpen('house')],['sys_music','曲集'],
+  ['sys_drawer','百事一览'],['sys_settings','设置'],['sys_home','回到封面',!inLab]]
+  .filter(([,,show=true])=>show).map(([key,label])=>action(key,label)).join('');
+ const party=joined.map(j=>'<button data-do="sysView_'+j+'" aria-pressed="'+(i===j)+'"><img src="'+faces[j]+'" alt="">'+people[j]+'</button>').join('');
+ const ops=(lead?'':action('sysLead_'+i,'领队'))+(!active?action('sysSwapIn_'+i,'出战'):!lead&&joined.length>state.party.length?action('sysSwap_'+i,'换下'):'');
+ const gearRows=build.map((id,j)=>'<button data-do="sysWear'+i+'_'+j+'">'+gearIcon(id)+'<span><small>'+slots[j]+'</small>'+plusName(id)+'</span></button>').join('');
+ const art=['outfits','lin','pair','pair'][i];
+ modal('sysMenu','人物',
+  '<div role="navigation" aria-label="旅途菜单" class="mistNav">'+nav+'<details><summary>更多</summary><div>'+more+'</div></details></div>'+
+  '<section class="mistBody"><div class="mistArt"><img alt="'+people[i]+'" class="pose'+i+'" src="'+assets[art]+'"></div>'+
+  '<div class="mistInfo"><header><strong>'+people[i]+'</strong><span>'+roles[i]+' · '+disciplines[affinity[i]]+'　'+(lead?'领队':active?'出战':'候补')+'</span><b>等级 '+state.lv+'</b></header>'+
+  bar4('精',hp,v[2],'#e89379')+bar4('神',mp,v[3],'#71cfd0')+bar4('经验',state.xp,need(),'#e4c488')+
+  '<div class="mistStats">攻击 <b>'+v[0]+'</b>防御 <b>'+v[1]+'</b>身法 <b>'+speedOf(i)+'</b></div>'+
+  '<div class="mistKit">'+gearRows+'</div></div>'+
+  '<div class="mistParty">'+(joined.length>1?party+ops:'')+'</div></section>'+
+  '<footer class="mistFoot"><span>'+place+'　'+time8()+' · '+skies8[weather8()]+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'　凝露丹 '+state.herb+'</span>'+action('close','返回旅途')+'</footer>')
 }
 function sysAction(key){
+ if(key.startsWith('sysView_')){systemMenu(+key.slice(8));return true}
+ if(key.startsWith('sysWear')){
+  const [id,slot]=key.slice(7).split('_').map(Number);
+  menuOrigin=true;changeLead(id);bag(slot);return true
+ }
  if(key==='sys_team'){menuOrigin=true;teamPanel();return true}
  if(key==='sys_items'){menuOrigin=true;itemBag();return true}
  if(key==='sys_bag'){menuOrigin=true;bag();return true}

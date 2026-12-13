@@ -59,6 +59,15 @@ def check_game(page, url, downloads):
     }""")
     click(page, "continue15")
     page.evaluate("save()")
+    page.evaluate("systemMenu()")
+    assert page.locator(".mistKit button").count() == 6
+    assert not page.locator('[data-do="sys_grow"]').count()
+    assert page.evaluate("""[...document.querySelectorAll('.mistNav > button, .mistNav summary')]
+        .every(b=>b.getBoundingClientRect().bottom<=document.querySelector('.mistBody').getBoundingClientRect().top+1)""")
+    click(page, "sysWear0_0")
+    page.keyboard.press("Escape")
+    assert page.evaluate("mode === 'sysMenu'")
+    page.keyboard.press("Escape")
     page.evaluate("bag(0)")
     assert page.locator("#worn4 .socket").count() == 6
     assert page.locator("#figure").count() == 0
