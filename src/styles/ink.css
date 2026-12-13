@@ -84,17 +84,18 @@ kbd{border-radius:0;border-color:#8a6f3e}
 .wheelBtn:hover:not(:disabled) i{border-color:#ffe2aa;color:#fff3c8;box-shadow:0 0 20px #d9b97788,inset 0 0 0 3px #050f14}
 .wheelBtn.sel{background:none;box-shadow:none}
 .wheelBtn.sel i{border-color:#ffe2aa;color:#ffe9a8;background:radial-gradient(circle at 35% 30%,#4a5a34,#16261c 72%);box-shadow:0 0 24px #d9b977aa,inset 0 0 0 3px #050f14}
-.skillMenu{right:19em;bottom:7.8em;max-height:56vh}
-@media(max-width:900px){.wheel{width:14em;height:14em}.skillMenu{right:.4em;bottom:15.5em}}
-.wheel{position:absolute;right:1.3em;bottom:1.2em;width:16.8em;height:16.8em;margin:0;z-index:3}
-.wheelFace{width:4.4em;height:4.4em}
-.wheelBtn{gap:.08em}
-.wheelBtn i{width:2.55em;height:2.55em;font-size:1.15em}
-.wheelBtn b{font-size:.82em;line-height:1.1;letter-spacing:.1em;text-indent:.1em;white-space:nowrap}
-.wheelBtn small{font-size:.66em;line-height:1;margin-top:0;white-space:nowrap}
-.belt{padding-right:19.5em}
+.wheel{position:absolute;right:1.1em;bottom:.9em;width:13.4em;height:13.4em;margin:0;z-index:3}
+.wheelRing{inset:4%;border:1px solid #c9a45c44;background:radial-gradient(circle,transparent 56%,#050f1436 57%,#050f144d 75%,transparent 76%);box-shadow:none}
+.wheelFace{width:3.8em;height:3.8em;border-width:1.5px;box-shadow:0 0 0 2px #050f1488,0 0 18px #d9b97744}
+.wheelBtn{gap:.06em;transform:translate(-50%,-50%)}
+.wheelBtn:enabled:hover,.wheelBtn:active{transform:translate(-50%,-50%);filter:brightness(1.15)}
+.wheelBtn i{width:2.2em;height:2.2em;font-size:1.05em;background:radial-gradient(circle at 35% 30%,#1e3a33aa,#08161aa8 72%);border:1px solid #c9a45caa;box-shadow:0 2px 8px #0006,inset 0 0 0 2px #050f1466}
+.wheelBtn b{font-size:.76em;line-height:1.08;letter-spacing:.08em;text-indent:.08em;white-space:nowrap}
+.wheelBtn small{display:none}
+.belt{padding-right:15.5em}
+.skillMenu{right:15.5em;bottom:7.2em;max-height:56vh}
 .castline{position:absolute;left:1.4em;right:auto;bottom:6.4em;max-width:none;padding:.28em 1.2em;background:linear-gradient(90deg,#0a2426d9,#0a2426cc 75%,transparent);color:#ffeec2;text-shadow:0 1px 4px #000;clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);z-index:3}
-@media(max-width:900px){.belt{padding-right:.5em}.castline{display:none}}
+@media(max-width:900px){.wheel{width:12em;height:12em;right:.5em;bottom:.5em}.belt{padding-right:.5em}.skillMenu{right:.4em;bottom:13.5em}.castline{display:none}}
 /* 战斗页去框：只留文字、头像、血条 */
 #fight header{background:linear-gradient(#02090d99,transparent);height:5.4em}
 .bout{border:none;background:none;min-width:0;padding:.2em 0;text-shadow:0 2px 8px #000}
