@@ -52,15 +52,16 @@ function fightUI(){
   menuHtml='<div class="skillMenu"><h3>五行仙术</h3><div class="elTabs">'+tabs+'</div>'
    +(list.length?list.map(s=>row(s,'a'+s.art4)).join(''):'<p class="sub">尚未领悟'+disciplines[el]+'系仙术 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
  }
- const cmd=(k,label,sub,dis)=>'<button data-cmd="'+k+'" '+(!enabled||dis?'disabled':'')+' class="'+(menu===k?'sel':'')+'"><b>'+label+'</b><small>'+sub+'</small></button>';
- const cmdbar='<div class="cmdbar">'
-  +cmd('attack','普攻','+8 神',blocked(normal,caster))
-  +cmd('skill','专属技能',pool.exclusive.length+' 式')
-  +cmd('arts','五行仙术',pool.arts.length+' 式')
-  +(b.o.demo?'':cmd('joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))))
-  +cmd('item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster))
-  +cmd('guard','防御','+18 神',blocked(guard,caster))
-  +'<button data-ui="retreat"><b>撤离</b><small>Esc 战诀</small></button></div>';
+ const items=[['attack','普攻','+8 神',blocked(normal,caster)],['skill','专属技能',pool.exclusive.length+' 式',0],['arts','五行仙术',pool.arts.length+' 式',0],
+  ...(b.o.demo?[]:[['joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))]]),
+  ['item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster)],['guard','防御','+18 神',blocked(guard,caster)],['retreat','撤离','Esc 战诀',0]];
+ const cmdbar='<div class="wheel"><div class="wheelRing"></div><img class="wheelFace" src="'+faces[caster.id]+'">'
+  +items.map(([k,label,sub,dis],i)=>{
+    const a=(-90+i*360/items.length)*Math.PI/180;
+    const x=50+35*Math.cos(a),y=50+35*Math.sin(a);
+    const attr=k==='retreat'?'data-ui="retreat"':'data-cmd="'+k+'"';
+    return '<button '+attr+' '+(!enabled||dis?'disabled':'')+' class="wheelBtn '+(menu===k?'sel':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+label+'</b><small>'+sub+'</small></button>'
+  }).join('')+'</div>';
  const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>'+(['','　·　雨天水系 +15%','　·　雪天水系 +10% 火系 −10%','　·　雷暴雷系 +35%','　·　雾'][weather8()]||'');
  el.className=b.fx?.s.ult?'cinematic':'';
  el.innerHTML='<header><div class="bout"><strong>'+(academy22()?"演武 · "+heart22[b.o.class22].name:b.o.stars19?floors19[climb19().floor]+" · 星阙":b.o.sea16!=null?foe16[b.o.sea16]:b.o.outing14!=null?seasons14[b.o.outing14].site:b.route13?stages13[+(b.route13.id>=5)]:b.o.dragon?(b.o.rehearse?'寒渊 · 演练':'寒渊湖'):b.o.ambush&&b.round<=3?'背袭 · 先手':b.o.demo?'三打五 · 试玩':b.o.ascend!=null?'问心劫':b.o.trial?'试炼场':b.o.mirror?'镜像挑战':names[state.area])+'</strong><small>第 '+b.round+' 手　·　敌方 '+b.foes.filter(living).length+' / '+b.foes.length+'</small></div><div class="queue">'+line+'</div><div class="controls"><button data-ui="guide">战诀</button><button data-ui="auto" class="'+(b.auto?'on':'')+'">'+(b.auto?'自动中':'自动')+'</button><button data-ui="speed">'+b.speed+'×</button></div></header>'+
