@@ -146,6 +146,8 @@ func init_game():
  register("neighbors",preload("res://systems/neighbors.gd"))
  register("street_art",preload("res://systems/street_art.gd"))
  register("trail30",preload("res://systems/trail.gd"))
+ register("cadence",preload("res://systems/cadence.gd"))
+ modules.cadence.install()
  modules.river.install()
  modules.trail30.install()
  var items=[3,2,1,0,1,1,0,1,1,0,0,0]

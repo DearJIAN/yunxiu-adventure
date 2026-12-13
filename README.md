@@ -1,13 +1,19 @@
 <div align="center">
   <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>30.0 · 竹径归舟</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><strong>31.0 · 竹下同心</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
   <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
 清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
 ![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
+
+## 31.0 竹下同心
+
+敌人蓄力时可用流风诀破势，或留神防御、等月棠驱毒。战斗中按 S 略过当前演出，剧情战落败后按 R 直接再战。[战斗笔记](Godot版/docs/notes/2026-12-14-cadence31.md)
+
+![流风诀](Godot版/docs/shots/2026-12-14/31_sword.webp)
 
 ## 30.0 出镇走一趟
 

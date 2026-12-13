@@ -8,6 +8,7 @@
 
 | 玩家现象 | 第一处检查 | 再往下看 |
 | --- | --- | --- |
+| 破势、净化、转灵、代挡与竹王阶段 | [cadence.gd](../systems/cadence.gd) 的 cast、contact、bamboo、flourish | clash.gd 结算，arena.gd 绘制，outcome.gd 再战。专项 battle、cadence、tactics |
 | 山路入口、拾取、近路和战斗 | [trail.gd](../systems/trail.gd) 的 `install`、`places`、`act`、`talk` 和 `scenery` | [town.gd](../systems/town.gd) 共用道路、键鼠、镜头与交互，跑 `trail` 和 `street_sound` |
 | 游戏没进封面 | [启动器](../启动游戏.cmd)、[主场景](../valley.tscn)、[valley.gd](../valley.gd) 的 `_ready()` | [journey.gd](../journey.gd) 的 `init_game()` 读取表、构造模块、恢复自动档 |
 | 鼠标点偏或按键无响应 | [valley.gd](../valley.gd) 的 `_input()`、`_draw()` | [album.gd](../album.gd) 的 `hit()` 与 [page.gd](../systems/page.gd) 的 `click()`、`key()`，跑 `desktop`、`controls` |

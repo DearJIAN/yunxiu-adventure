@@ -80,6 +80,7 @@ func begin(kind,n,count,key,params={}):
  timer=0
  fight_key=key
  battle=params.duplicate(true)
+ if key=="plot": battle.original31=params.duplicate(true)
  battle.merge({"type":kind,"n":n,"size":count,"title":db.names[s.area],"trial":key=="trial","demo":key=="guide","ambush":false,"fog":false,"rehearse":false})
  var demo=battle.demo
  var gentle=battle.trial or key=="mirror"
@@ -277,7 +278,9 @@ func tick_fight(dt):
  if not fx.skip:
   if not fx.rush and fx.time>=fx.hit-0.2:
    fx.rush=true
-   modules.music.chime("strike" if fx.skill.el<0 else "magic",0.98+0.04*fx.skill.el)
+   var element=fx.skill.el
+   if element<0: modules.music.chime("strike")
+   else: modules.music.chime(["clap29","turn","tile29","magic","bell29"][element%5],1.0+0.06*element)
   while fx.hits<fx.skill.hits and fx.time>=fx.hit+fx.hits*0.16: modules.clash.impact(fx)
  if fx.time<fx.len: return
  var u=actor

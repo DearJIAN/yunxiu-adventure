@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪 · Godot 版</h1>
-  <p><strong>30.0 竹径归舟 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
+  <p><strong>31.0 竹下同心 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
   <p><a href="#快速启动">快速启动</a> · <a href="#游戏操作">游戏操作</a> · <a href="#存档与迁移">存档与迁移</a> · <a href="docs/shots/README.md">实机画面</a> · <a href="docs/CODE-MAP.md">代码地图</a></p>
 </div>
 
@@ -23,6 +23,10 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 ```
 
 游戏资源和逻辑完整保存在本目录。单独运行无需 HTML 服务、浏览器、Node.js、Python 或外部 MCP 服务。两版工程的关系见[仓库首页](https://github.com/DearJIAN/yunxiu-adventure/tree/main)。
+
+## 31.0 竹下同心
+
+战斗时看敌人头顶的蓄力招名。沈听澜可用流风诀破势，林月棠净化能回神，谢寒川轮换五行增伤，陆昭宁以沧海珠护住同伴。竹林相约后按 V 查看青莲渡世。[打法与验收](docs/notes/2026-12-14-cadence31.md)
 
 ## 30.0 竹径归舟
 
@@ -56,7 +60,7 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 | 云海仙册 | Esc 开启队列，点底部图标翻卷。T 队列，B 装备，P 存读档。直接用快捷键进入时 Esc 返回场景，从仙册翻入的子页先返回队列 |
 | 换人换装 | 队列中 Q 更换领队，装备、仙术和修行中 Q 切换查看对象。点六个部位切换，选中后先看属性变化，再决定是否装备 |
 | 行囊与仙术 | 上下选条目，左右换分类，滚轮或 PageUp / PageDown 翻阅，Tab 切到操作按钮，回车确认。「观招」只演示，平时单体药食作用于领队 |
-| 战斗 | 空格普攻，D 防御，Tab 选敌，R 物品，V 合击，Z 同游招式，A 自动，X 调整速度，Esc 查战诀或退回 |
+| 战斗 | 空格普攻，D 防御，Tab 选敌，R 物品，V 合击，Z 同游招式，A 自动，X 调整速度，S 略过本招，Esc 查战诀或退回。剧情战落败后按 R 再战 |
 | 修行与活动 | O 百事一览，0 山河长卷，L 万物志，U 修行，F 洞府，R 寒渊，K 归潮，E 四时，V 航海，Z 垂钓，X 探案 |
 | 其他游历 | 5 灯影戏，6 心诀，7 留影，8 春宴，9 星阙。玩法随正传进度开启，条件见[解锁表](docs/ARCHITECTURE.md#入队和解锁) |
 | 声音与设置 | I 栖云曲集。仙册 → 系统 → 系统设置可调整阅读速度、字号、镜头、动效及 30 帧模式 |
@@ -83,7 +87,7 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 
 | 文档 | 用途 |
 | --- | --- |
-| [版本变更](CHANGELOG.md) | 试行工程到 30.0 各阶段的内容与兼容性 |
+| [版本变更](CHANGELOG.md) | 试行工程到 31.0 各阶段的内容与兼容性 |
 | [工程结构](docs/ARCHITECTURE.md) | 运行顺序、场景切换、进度与存档 |
 | [代码地图](docs/CODE-MAP.md) | 查找入口函数、界面、战斗、玩法、数据表与对应测试 |
 | [模块开发与解耦](docs/MODULE-DEVELOPMENT.md) | 如何接入界面、临时挑战、资源和存档 |

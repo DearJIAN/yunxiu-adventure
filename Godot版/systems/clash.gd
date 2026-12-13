@@ -17,11 +17,19 @@ var target: Dictionary:
 
 func intent(v,preview=false):
  var turn=v.turns+int(preview)
+ if v.get("broken",false):
+  var weak=d.normal.duplicate()
+  weak.name="失势"
+  weak.power=0.45
+  return weak
  var sealed=v.status.get("seal",0)>0
  if not sealed or v.get("dragon",false):
   var special=g.rule("intent",[v,turn])
   if special!=null: return special
   if v.trait!="":
+   if v.trait=="逆生竹王" and not b.trial:
+    var bamboo=g.modules.cadence.bamboo(v,turn)
+    if bamboo!=null: return bamboo
    var skill=d.bossCards10[v.trait][1]
    if v.trait=="天痕之主" and v.hp*2<=v.max:
     skill=skill.duplicate()
@@ -156,6 +164,7 @@ func cast(q,chosen=null):
  elif not u.foe and not b.demo and not g.free_magic(): u.mp-=q.cost
  var hit=1.38 if q.get("ult",false) else (0.62 if q.cost else 0.78 if q.get("heavy",false) else 0.39)
  g.fx={"skill":q,"targets":options if multi else [chosen],"time":0.0,"len":hit+(q.hits-1)*0.16+0.58,"hit":hit,"hits":0,"skip":false,"rush":false}
+ g.modules.cadence.cast(g.fx,u)
  g.combo=0
  g.last_hit=u.name+"　·　"+q.name
  if not u.foe:
@@ -191,6 +200,10 @@ func hurt(v,n):
  if not v.hp:
   if not v.foe: score.outs+=1
   v.status={}
+  v.erase("ward")
+  if not v.foe:
+   for member in a:
+    if member.get("ward",-1)==v.id: member.erase("ward")
   v.shield=0
   g.rule("down",[v])
  return n
@@ -285,6 +298,7 @@ func impact(f):
    for v in g.live(a): shield(v,q.teamShield)
   if q.get("drain",0): heal(u,q.drain*u.max)
  for v in f.targets:
+  if first: g.modules.cadence.contact(f,u,v)
   if not q.power:
    assist_target(v,q)
    continue
@@ -316,11 +330,14 @@ func impact(f):
   var raw=maxf(3,u.atk-v.def*(0.45 if v.pierce else 1))*q.power+q.get("flatDmg",0)
   raw*=edge*weather_factor(q.el)*(1.65 if link else 1)*(1.35 if u.status.get("atkUp",0) else 1)*mult*bonus
   raw*=(1.6 if crit else 1)*(0.15 if v.block else 1)*(2 if q.get("execute",false) and v.hp*2<=v.max else 1)
+  if f.has("shift"): raw*=1.25
+  if f.has("protected"): raw*=0.45
   var damage=maxi(1,roundi(raw/q.hits))
   damage=roundi(g.rule("damage",[u,v,f,damage],damage))
   var absorb=mini(damage,v.shield)
   v.shield-=absorb
   var taken=hurt(v,damage-absorb)
+  if v.foe and not b.trial: g.modules.cadence.phase(v)
   if not u.foe:
    g.combo+=1
    u.hp=mini(u.max,u.hp+roundi(taken*u.v[6]/100.0))
@@ -329,7 +346,7 @@ func impact(f):
   g.pop(v,prefix+("−"+str(taken) if taken else "格挡"),color,crit or mult>1 or not link.is_empty())
   v.hurt=g.clock
   g.shake=g.clock
-  if not v.foe and v.counter and v.hp and (taken or absorb) and last:
+  if not v.foe and (v.counter or f.has("protected")) and v.hp and (taken or absorb) and last:
    var counter=hurt(u,ceili(v.atk*0.85))
    g.pop(u,"反击 −"+str(counter),"ffda7a")
   if not v.hp: continue

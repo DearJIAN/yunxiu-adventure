@@ -359,10 +359,11 @@ func promise(i):
  a.choice=i==0
  var bonus=3 if i==0 else 1
  a.bond+=bonus
+ x.union.bond[0]=maxi(x.union.bond[0],2)
  # Award the gift now so that a save during the join card is safe.
  s.cash+=60
  s.dust+=25
- join_card(1,show_gift.bind(["竹下初逢","月棠好感 +%d。启动两座机关，循密道取青龙印。"%bonus,60,25,-1]))
+ join_card(1,show_gift.bind(["竹下初逢","月棠好感 +%d。合击「青莲渡世」已领悟。循密道取青龙印。"%bonus,60,25,-1]))
 
 func show_gift(value):
  gift=value

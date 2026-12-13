@@ -101,7 +101,13 @@ func choose(v):
  elif not v.foe and pending!=null and on_duty:
   q.cast(pending,v)
 
+func shorten():
+ if f and not f.skip and not paused and g.pause_left<=0:
+  # 仍由 tick_fight 逐段结算伤害与状态。
+  f.time=f.len
+
 func key(k):
+ if k==KEY_S: return shorten()
  if g.pause_left>0:
   if k in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]: g.pause_left=0
   return
@@ -137,9 +143,13 @@ func point(v):
   if v.get("dragon",false): return Vector2(934,462)
   return Vector2(698 if v.i==1 else 1139,525)
  var coords=GROUPS[g.mobs.size()][v.i] if v.foe else FRIENDS[v.i]
- return Vector2(coords[0]*1280,136.8+392.4*coords[1])
+ var p=Vector2(coords[0]*1280,136.8+392.4*coords[1])
+ if f and f.has("protected") and v.id==f.targets[0].id:
+  p=p.lerp(point(f.protected)+Vector2(74,10),window(f.time-f.hit,-0.38,0.54,0.26))
+ return p
 
 func height(v):
+ if v.trait=="逆生竹王": return UNIT*1.37
  if b.get("dragon",false) and v.foe: return 286.5 if v.get("dragon",false) else 94
  if not v.foe: return UNIT*1.04
  var n=g.mobs.size()
@@ -225,6 +235,13 @@ func fighter(v,fade):
   var w=size*(1.46 if active else 1.22)
   tile_fx(v.el,p,Vector2(w,w*0.32),0.95 if active else 0.68,t*(0.35 if active else -0.3),true)
  if v.shield or v.block: tile_fx(v.el,p-Vector2(0,size*0.48),Vector2.ONE*size*1.15,0.62,t*0.45,true)
+ if v.trait=="逆生竹王" and v.hp:
+  var late=v.hp*2<=v.max
+  var crown=Color("ffc483" if late else "a2ffc0")
+  for i in range(9):
+   var angle=i*TAU/9+t*0.65
+   var leaf=p+Vector2(113*cos(angle),-78+92*sin(angle))
+   g.draw_line(leaf,leaf+Vector2(-sin(angle),cos(angle))*16,crown,3,true)
  if acting:
   var when=f.time-f.hit
   var skill=f.skill
@@ -299,7 +316,10 @@ func scene():
  if x.house.follows>=0 and not b.trial and not b.demo:
   var dx=window(g.clock-g.pet_time,0,0.8,0.35)
   part("pets",x.house.follows,3,2,Rect2(275+dx*108,443,72,72))
- if f and not f.skip: invocation(ult)
+ if f and not f.skip:
+  invocation(ult)
+  g.modules.cadence.flourish(f,u)
+ if ult and f.time<1: return
  for pop in g.pops:
   var time=g.clock-pop.at
   var pos=point(pop.u)
@@ -377,6 +397,7 @@ func banner():
  var line="%s %s　%d / %d　身法 %d"%[d.disciplines[target.el],target.name,target.hp,target.max,target.spd]
  cloud.gradient("queue",Rect2(442,80,396,29),[])
  center(line,448,101,384,15,GOLD)
+ if f and not f.skip: tab("略过 S",Rect2(931,16,86,29),shorten)
  tab("战诀",Rect2(1025,16,71,29),key.bind(KEY_ESCAPE) if guide else advice)
  tab("自动中" if g.auto else "自动",Rect2(1103,16,74,29),g.toggle_auto,g.auto)
  tab("%d ×"%g.pace,Rect2(1183,16,65,29),g.change_speed)
@@ -384,6 +405,8 @@ func banner():
 func badges(v):
  var list=[]
  if v.mark>=0: list.append(["雷","风","水","火","土","冰"][v.mark]+"印")
+ if v.has("ward"): list.append("灵护")
+ if v.get("broken",false): list.append("失势")
  if v.block: list.append("守")
  if v.pierce: list.append("破甲")
  if v.counter: list.append("反击")
@@ -402,7 +425,7 @@ func opponents():
   var left=p.x-w*0.5
   var active=v.i==g.focus
   var heavy=q.intent(v,v.id!=u.id or not not f).get("heavy",false)
-  var badge=("蓄力 " if heavy else "")+badges(v)
+  var badge=("蓄力 · "+q.intent(v,v.id!=u.id or not not f).name+" " if heavy else "")+badges(v)
   var r=Rect2(p.x-maxf(w,h*0.94)/2,top-26,maxf(w,h*0.94),h+28)
   if r.has_point(mouse) and not f: hover=v.name+"　"+q.intent(v,v.id!=u.id).name+(" · "+badge if badge else "")
   g.draw_rect(Rect2(left,top-26,w,22),Color("142123da" if not active else "283532ee"))
@@ -411,7 +434,10 @@ func opponents():
    g.draw_line(Vector2(left,top-27),Vector2(left+w,top-27),GOLD,1)
    g.draw_colored_polygon(PackedVector2Array([Vector2(p.x-9,top+2),Vector2(p.x+9,top+2),Vector2(p.x,top+11)]),GOLD)
   meter(left+1,top-5,w-2,4,v.hp,v.max,Color("ff664f"))
-  if badge: ink(badge,Vector2(p.x,top-33),14,Color("ffcb9d") if heavy else WHITE)
+  if badge:
+   var width=g.font.get_string_size(badge,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+18
+   g.draw_rect(Rect2(p.x-width/2,top-51,width,23),Color("612715ed" if heavy else "102427cc"))
+   center(badge,p.x-width/2,top-34,width,15,GOLD if heavy else WHITE)
   g.hit(r,choose.bind(v))
 
 func friends():
@@ -553,9 +579,10 @@ func overlay():
    label(words[c[0]]+" + "+words[c[1]]+"　"+c[2]+" · "+c[3],262+i%2*380,331+i/2*33,15,GOLD)
   var desc=g.rule("hint",[],"")
   if not desc and target.trait: desc=d.bossCards10[target.trait][0]
+  if target.trait=="逆生竹王": desc="半血后穿云与群毒交替。流风诀能打断蓄力，磐石心可反击，净泉雨能驱毒。"
   if not desc: desc="护盾挡伤，封印可净化。合击要求同伴同时在场，且好感和神足够。每场每式限用一次。"
   text(desc,261,445,756,17,Color("98eacd"))
-  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,WHITE)
+  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　S 略过演出　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,WHITE)
  choice("返回战斗",550,606,180,key.bind(KEY_ESCAPE),true,42,18)
  if not joint: choice("撤离",855,606,150,g.retreat)
 
@@ -565,7 +592,7 @@ func draw():
  cloud.gradient("fightSky",Rect2(0,0,1280,147),[Color("05121bc4"),Color("16212b00")],1)
  cloud.gradient("fightFloor",Rect2(0,554,1280,166),[Color("02090d00"),Color("02090dd9")],1,[0,0.91])
  banner()
- opponents()
+ if not (f and f.skill.get("ult",false) and f.time<1): opponents()
  friends()
  wheel()
  if menu>=0 and on_duty: skill_menu()
@@ -575,6 +602,8 @@ func draw():
   line=u.name+"　·　"+d.roles[u.id]+"　身法 "+str(u.spd)
   line+=["","　·　雨天水系 +15%","　·　雪天水系 +10% 火系 −10%","　·　雷暴雷系 +35%","　·　雾"][g.modules.land.weather()]
   if b.has("lesson") and not g.score.arts: line="先施展心诀 · "+d.tests22[b.lesson]
+  if not b.demo and not b.trial and not b.has("lesson") and u.id in range(4):
+   line+="　"+["流风诀破势","净化回神","换系增伤","沧海珠代挡"][u.id]
   if hover: line=hover
  var w=clampf(g.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+48,200,540)
  cloud.gradient("castline",Rect2(20,598,w,28),[Color("071a22d4"),Color("071a22d4"),Color("071a2200")],0,[0,0.82,1])
