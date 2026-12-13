@@ -1,0 +1,45 @@
+.activities17{grid-template-columns:repeat(4,minmax(0,1fr))}
+.activities17 .fourth19{background:linear-gradient(#02143835,#07162ec9),var(--tower19) center 8%/cover}
+#veil:has(:is(.spire19,.steps19,.pick19,.shop19,.dream19,.retry19,.info19,.ended19,.leave19,.log19)){background:linear-gradient(#06142b4a,#05071b88),var(--tower19) center top/cover}
+#panel:is(.spire19,.steps19,.pick19,.shop19,.dream19,.retry19,.info19,.ended19,.leave19,.log19){width:min(51em,96vw);background:linear-gradient(130deg,#101930f7,#0b2948fa 66%,#25203cf8);border-color:#f9dca185;box-shadow:0 0 0 4px #0a143294,0 18px 80px #0306199e,inset 0 0 60px #4673b522}
+.banner19{display:flex;align-items:center;justify-content:flex-end;text-align:center;flex-direction:column;min-height:12em;padding:1em;color:#ffdc95;background:linear-gradient(transparent 25%,#02142dea 90%),var(--tower19) center 4%/cover;border-radius:.65em;border:1px solid #fcd48d54}
+.banner19 p{font-size:1.15em;color:#fff6de;margin:.5em 0;text-shadow:1px 2px 4px #001021}
+.banner19 span{font-size:.88em;line-height:1.8}
+.ranks19,.fork19,.party19,.lineup19{display:flex;justify-content:center;gap:.8em;margin:1em 0}
+.ranks19 button,.fork19 button{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.6em;min-width:0;background:linear-gradient(145deg,#466f9845,#1921435c);border:1px solid #9edbf365;min-height:8em;padding:1em .35em;white-space:normal}
+.ranks19 button:hover,.fork19 button:hover{border-color:#ffe2a9;background:linear-gradient(125deg,#2d688498,#5c4678a6)}
+.ranks19 b,.fork19 strong{font-size:1.3em;letter-spacing:.12em;color:#ffe7a7}
+.ranks19 span,.fork19 p{color:#deedfc;font-size:.88em;line-height:1.65;margin:0 .45em;letter-spacing:.04em}
+.ranks19 small,.fork19 small{font-size:.77em;color:#95e8db}
+.lineup19 span,.party19>div{display:flex;align-items:center;gap:.55em}
+.lineup19 img,.party19 img{width:3em;height:3em;object-fit:cover;border:1px solid #dfc385a3;border-radius:50%}
+.party19>div{flex:1;min-width:0}.party19 span{flex:1;font-size:.92em}
+.party19 i{display:block;margin-top:.32em;height:.34em;border-radius:.3em;background:#0006;overflow:hidden}
+.party19 b{display:block;height:100%;background:#e28271}.party19 i+i b{background:#6fcef9}
+.trail19{display:flex;justify-content:space-around;position:relative;margin:1.2em 0}
+.trail19:before{content:"";display:block;height:1px;position:absolute;top:1em;width:89%;background:#86eaff66}
+.trail19>div{text-align:center;color:#a3bfdf;position:relative}
+.trail19 i{margin:auto auto .2em;font-style:normal;font-weight:bold;width:2em;height:2em;display:grid;place-items:center;background:#132848;border:1px solid #77d2f353;border-radius:50%}
+.trail19 .here19 i{background:#ffdc91;color:#271c40;box-shadow:0 0 20px #f9ae4e75}.trail19 .here19{color:#ffe2a6}
+.trail19 .done19 i{color:#87efd6;border-color:#62dabb}
+.mob19{display:inline-block;background:var(--guard19) no-repeat 0 0/300% 200%;width:3em;height:3em;flex:none;vertical-align:middle}
+.crew19{display:flex;justify-content:center}.crew19 .mob19{width:4.8em;height:4.8em}
+.fork19 button{max-width:30em;padding:.85em .4em}
+.symbol19{font:2.3em/2.1 KaiTi,serif;width:2.1em;color:#fff4ce;border-radius:50%;background:radial-gradient(#ffdca831,#25477d44);border:1px solid #eee5c575}
+.relics19 .glyph,.atlas19 .glyph{display:block;width:3.8em;height:3.8em;flex:none}
+.atlas19{display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;margin-top:.8em}
+.atlas19>div{display:flex;align-items:center;gap:.7em;padding:.7em;border-radius:.4em;background:#5a99e51c;border:1px solid #8bd9fe38}
+.atlas19 b{color:#ffe4b4}.atlas19 span{font-size:.87em;line-height:1.6}.atlas19 .worn19{background:#efc36c29;border-color:#e5c186ad}
+.atlas19 .faint19{opacity:.74}.atlas19 .faint19 i{filter:grayscale(1)}
+@media(max-width:760px){
+ .activities17,.atlas19{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}
+ #panel:is(.spire19,.steps19,.pick19,.shop19,.dream19,.retry19,.info19,.ended19,.leave19,.log19){font-size:clamp(13px,3.38vw,16px);padding:1.4em .85em}
+ .ranks19,.party19,.lineup19,.fork19{gap:.4em}
+ .ranks19 button{padding:.85em .2em}
+ .relics19{display:grid;grid-template-columns:1fr 1fr}
+ .relics19 button:last-child:nth-child(odd){grid-column:1/-1}
+ .atlas19{grid-template-columns:1fr}
+ .party19>div{flex-direction:column;gap:.3em}.party19 span{width:95%;text-align:center}
+ .crew19 .mob19{width:2.82em;height:2.82em}
+ .trail19 small{font-size:.82em}.banner19{min-height:10em}
+}

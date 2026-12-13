@@ -1,0 +1,27 @@
+#progress{display:block;color:#a4e7d5;font:.76em "Microsoft YaHei";margin-top:.5em}
+#trails{display:flex;gap:.52em;position:absolute;left:1.55em;top:16.3em}
+#trails button,#scale button{background:linear-gradient(#265453f7,#0a2c30fa);border:1px solid #e3c289;box-shadow:0 3px 9px #09222b69,inset 0 0 0 2px #183638;color:#ffe9b3;font-weight:700;padding:.52em .79em;border-radius:4px}
+#trails small{color:#a8eedd;font:normal .78em Georgia}
+#scale{position:absolute;right:13.45em;bottom:5em;display:grid;gap:.6em}
+#scale button{width:1.95em;height:1.95em;border-radius:50%;padding:0;font:700 1.14em Georgia}
+#panel.realm{font-size:min(1.42vw,2.32vh,23px);width:59em;background:linear-gradient(#082b2cea 5%,#0a262ecc,#051c22f7),var(--hall) center/cover}
+.realmCards{display:grid;grid-template-columns:repeat(4,1fr);gap:.88em;margin:1em .3em}
+.realmLead,.realmHelp{font-size:.95em;color:#c5e6d9;line-height:1.7}
+.realmCard{display:flex;flex-direction:column;align-items:center;position:relative;height:20.8em;background-size:cover;background-position:center;color:#fff5d2;border:1px solid #e4c286;outline:1px solid #ffe5ab75;outline-offset:-5px;padding:1.3em .35em;text-shadow:0 2px 5px #02151f,0 0 10px #031527;box-shadow:0 6px 12px #04151c}
+.realmCard:disabled{opacity:1;filter:saturate(.62) brightness(.85)}
+.realmCard strong{font-size:1.85em;letter-spacing:.09em;margin:.2em auto}
+.realmCard span{font-size:.88em;color:#ffe8a3;letter-spacing:.22em}
+.realmCard em{margin-top:.4em;padding:.39em .75em;font:normal .82em var(--kai);background:#682421db;box-shadow:0 0 0 1px #e4c286}
+.realmCard div{margin-top:auto;font-weight:700;font-size:1.15em}.realmCard small{color:#b7f7e4;margin-top:.5em}
+#panel.map{font-size:min(1.43vw,2.04vh,21px);width:min(92vw,103vh);padding:1.2em 1.4em}
+#panel.map .legend{margin:.58em 0}.hint6{font:.82em "Microsoft YaHei";color:#bfe5dd}#panel.map .actions{margin-top:.7em}
+.wrapAreas{flex-wrap:wrap;gap:.35em}.wrapAreas button{font-size:.87em}
+@media(max-width:900px),(max-height:580px){#trails{top:15em;left:1em}#scale{font-size:.85em}}
+@media(max-width:760px) and (orientation:portrait){
+ #panel.realm,#panel.map{font-size:clamp(12px,3.27vw,17px);width:96vw;padding:1.3em 1.1em}
+ .realmCards{grid-template-columns:repeat(2,1fr);gap:.54em}.realmCard{height:13.3em;padding:.78em .3em}.realmCard strong{font-size:1.51em}
+ #scale{right:11.7em;bottom:4em;font-size:1em}.realmHelp{font-size:.9em;text-align:left}
+ #trails{top:15.3em}#trails button{padding:.55em}#panel.map .legend{flex-wrap:wrap}
+}
+@media(max-height:510px) and (orientation:landscape){#quest{font-size:.79em}#trails{top:13.6em;font-size:.87em}#scale{font-size:.79em}#panel.map{width:94vh;font-size:2.15vh}#mini{right:1.25em}}
+

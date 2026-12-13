@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>云岫寻踪 · 灯影拾年 25.0</title>
+  <link rel="stylesheet" href="src/styles/style.css">
+  <link rel="stylesheet" href="src/styles/ward.css">
+  <link rel="stylesheet" href="src/styles/combat.css">
+  <link rel="stylesheet" href="src/styles/wild.css">
+  <link rel="stylesheet" href="src/styles/life.css">
+  <link rel="stylesheet" href="src/styles/workshop.css">
+  <link rel="stylesheet" href="src/styles/village.css">
+  <link rel="stylesheet" href="src/styles/growth.css">
+  <link rel="stylesheet" href="src/styles/ice.css">
+  <link rel="stylesheet" href="src/styles/estate.css">
+  <link rel="stylesheet" href="src/styles/score.css">
+  <link rel="stylesheet" href="src/styles/tides.css">
+  <link rel="stylesheet" href="src/styles/seasons.css">
+  <link rel="stylesheet" href="src/styles/opening.css">
+  <link rel="stylesheet" href="src/styles/ocean.css">
+  <link rel="stylesheet" href="src/styles/angler.css">
+  <link rel="stylesheet" href="src/styles/mystery.css">
+  <link rel="stylesheet" href="src/styles/spire.css">
+  <link rel="stylesheet" href="src/styles/festival.css">
+  <link rel="stylesheet" href="src/styles/wildlife.css">
+  <link rel="stylesheet" href="src/styles/manuals.css">
+  <link rel="stylesheet" href="src/styles/atlas.css">
+  <link rel="stylesheet" href="src/styles/safe.css">
+  <link rel="stylesheet" href="src/styles/shadow.css">
+</head>
+<body>
+<canvas id="field" aria-label="云岫寻踪，点击石路移动"></canvas><div id="shade"></div>
+<div id="hud">
+<button class="status" id="profile" aria-label="角色属性与装备">
+<div class="portrait"><img id="portrait" alt="沈听澜"><b id="lv"></b></div>
+<div class="stats"><div class="name"><span id="whoName">沈听澜</span> <span id="exp"></span></div>
+<div class="bar"><i id="hp"></i><span id="hpText"></span><em>精</em></div>
+<div class="bar blue"><i id="mp"></i><span id="mpText"></span><em>神</em></div>
+<div class="xp"><i id="xp"></i></div></div>
+</button>
+<div id="explore">
+<div class="location"><div class="place" id="place"></div><button id="hour8"></button></div>
+<button id="quest"><strong><span class="diamond"></span><span id="mission"></span></strong><span id="goal"></span><span id="progress"></span></button>
+<button id="partyBtn" title="队伍与仙术 (T)">◇ 队伍 · 仙术</button><div id="trails"><button id="realmBtn" title="四象秘境 (J)">四象秘境 <small>J</small></button><button id="guideBtn" title="追踪当前目标 (G)">追踪 <small>G</small></button></div><nav>
+<button id="bagBtn" title="行囊与装备 (B)"><svg viewBox="0 0 32 32"><path d="M12 9 8 3q4 3 8 0 4 3 8 0l-4 6m-9 2C-2 22 5 29 16 29s18-7 5-18zm-1-2h12m-2 2q7 0 8 4M16 15l4 5-4 5-4-5z"/></svg>装备</button>
+<button id="mapBtn" title="打开大地图 (M)"><svg viewBox="0 0 32 32"><path d="m3 7 9-4 9 4 8-4v22l-8 4-9-4-9 4zM12 3v22m9-18v22M6 20l4-6 5 4 4-6 4 6 3-3"/></svg>大地图</button>
+<button id="sound" title="点击开关声音 · 按 I 试听或调节音量"><svg viewBox="0 0 32 32"><path d="M14 23V7l13-3v16M14 11l13-3M14 23a5 4 0 1 1-10 0 5 4 0 1 1 10 0M27 20a5 4 0 1 1-10 0 5 4 0 1 1 10 0"/><path id="mute" d="M4 3l24 26"/></svg>音律 I</button>
+<button id="settings" title="设置与玩法 (Esc)"><svg viewBox="0 0 32 32"><path d="m13 3 6 0 1 4 3 1 4-1 3 5-3 3v3l3 3-3 5-4-2-3 2-1 4h-6l-1-4-3-2-4 2-3-5 3-3v-3l-3-3 3-5 4 1 3-1z"/><circle cx="16" cy="16.5" r="5"/></svg>设置</button>
+</nav><button id="devBtn" title="开发者模式 (F2)">开发者模式</button>
+<button id="mini" title="打开大地图" aria-label="小地图"><canvas id="radar" width="392" height="392"></canvas><b>北</b><i id="coords"></i></button>
+<div id="quickbar15">
+<button id="main15" title="主线行记 · N"><strong>主线</strong><span id="quick15"></span><i>›</i></button>
+<div><button id="more15"><b>☷</b> <span id="alert15">行囊百事</span> <small>O</small></button><button id="guide15" title="操作手册 H">手册 <small>H</small></button></div><button id="quickTown15">云桥镇 <small>C</small></button></div>
+<div id="lifeNav"><button id="how">操作手册 <small>H</small></button><button id="city">云桥镇 <small>C</small></button><button id="journal">图鉴 <small>L</small></button><button id="archives">存档 <small>P</small></button><button id="growBtn">修行 <small>U</small></button><button id="story8">云桥旧梦 · 行记 <small>N</small></button><button id="raid10">寒渊 <small>R</small></button><button id="estate11">洞府 <small>F</small></button><button id="loop13">归潮 <small>K</small></button><button id="listen13">曲集 <small>I</small></button><button id="companions14">四时同游 <small>E</small></button></div><div id="scale"><button id="larger" title="放大小地图">＋</button><button id="smaller" title="缩小小地图">−</button></div><div id="tips"><kbd>W A S D</kbd> 移动　<kbd>空格</kbd> 互动　<kbd>B</kbd> 换装　<kbd>Q</kbd> 换人　<kbd>T</kbd> 编队</div>
+<button id="action" class="primary" hidden><kbd>空格</kbd> <span id="actName"></span></button>
+</div></div>
+<div id="street8" hidden><header><button id="menuTown15">百事</button><button id="day8"></button><strong id="place8"></strong><button id="tasks8">行记 N</button></header><button id="touch8" hidden></button><footer><button id="back8">返回</button><button id="atlas8">街巷图</button><button id="shops8">商铺速览</button><button id="leave8">出城探索</button></footer></div><div id="fight" hidden></div>
+<div id="coach15" hidden></div><button id="mark15" hidden></button>
+<div id="veil" hidden><article id="panel" role="dialog" aria-modal="true"></article></div>
+<output hidden id="perf75"></output><div id="toast" role="status" hidden></div>
+<div id="loading"><div>云 岫 寻 踪</div><small>山色入画，静候片刻</small></div>
+<script defer src="src/core/media.js"></script>
+<script defer src="src/world/levels.js"></script>
+<script defer src="src/world/mazes.js"></script>
+<script defer src="src/core/game.js"></script>
+<script defer src="src/progression/forge.js"></script>
+<script defer src="src/render/draw.js"></script>
+<script defer src="src/ui/ui.js"></script>
+<script defer src="src/render/model.js"></script>
+<script defer src="src/ui/ward.js"></script>
+<script defer src="src/combat/battle.js"></script>
+<script defer src="src/combat/party.js"></script>
+<script defer src="src/combat/combat.js"></script>
+<script defer src="src/combat/arena.js"></script>
+<script defer src="src/world/trail.js"></script>
+<script defer src="src/world/journey.js"></script>
+<script defer src="src/render/scenery.js"></script>
+<script defer src="src/progression/life.js"></script>
+<script defer src="src/ui/guide.js"></script>
+<script defer src="src/developer/workshop.js"></script>
+<script defer src="src/story/village.js"></script>
+<script defer src="src/story/story.js"></script>
+<script defer src="src/world/weather.js"></script>
+<script defer src="src/ui/pad.js"></script>
+<script defer src="src/progression/growth.js"></script>
+<script defer src="src/progression/scrolls.js"></script>
+<script defer src="src/story/chapters.js"></script>
+<script defer src="src/story/chronicle.js"></script>
+<script defer src="src/combat/resonance.js"></script>
+<script defer src="src/combat/frost.js"></script>
+<script defer src="src/combat/hall.js"></script>
+<script defer src="src/combat/frostfx.js"></script>
+<script defer src="src/progression/heirloom.js"></script>
+<script defer src="src/progression/pets.js"></script>
+<script defer src="src/progression/retreat.js"></script>
+<script defer src="src/story/letters.js"></script>
+<script defer src="src/render/motion.js"></script>
+<script defer src="src/world/environment.js"></script>
+<script defer src="src/render/audio.js"></script>
+<script defer src="src/progression/cycles.js"></script>
+<script defer src="src/story/swallows.js"></script>
+<script defer src="src/combat/trials.js"></script>
+<script defer src="src/combat/tidehall.js"></script>
+<script defer src="src/story/seasons.js"></script>
+<script defer src="src/story/outing.js"></script>
+<script defer src="src/story/pastimes.js"></script>
+<script defer src="src/story/friendship.js"></script>
+<script defer src="src/ui/opening.js"></script>
+<script defer src="src/story/mentor.js"></script>
+<script defer src="src/activities/ocean.js"></script>
+<script defer src="src/activities/ports.js"></script>
+<script defer src="src/activities/voyage.js"></script>
+<script defer src="src/activities/marine.js"></script>
+<script defer src="src/activities/pond.js"></script>
+<script defer src="src/activities/angler.js"></script>
+<script defer src="src/activities/shoal.js"></script>
+<script defer src="src/story/mystery.js"></script>
+<script defer src="src/story/inquest.js"></script>
+<script defer src="src/combat/spire.js"></script>
+<script defer src="src/combat/stars.js"></script>
+<script defer src="src/combat/summit.js"></script>
+<script defer src="src/story/lantern.js"></script>
+<script defer src="src/story/loom.js"></script>
+<script defer src="src/story/invitations.js"></script>
+<script defer src="src/world/wildlife.js"></script>
+<script defer src="src/world/lens.js"></script>
+<script defer src="src/combat/manuals.js"></script>
+<script defer src="src/ui/atlas.js"></script>
+<script defer src="src/core/safe.js"></script>
+<script defer src="src/story/shadow.js"></script>
+<script defer src="src/developer/lab.js"></script>
+<script defer src="src/core/main.js"></script>
+</body></html>

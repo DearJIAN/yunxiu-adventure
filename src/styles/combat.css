@@ -1,0 +1,84 @@
+#partyBtn{position:absolute;right:12em;top:8.1em;padding:.51em 1em;color:#fff0bf;font-size:.89em;background:linear-gradient(120deg,#215756,#103135);border:1px solid #f4d088;border-radius:2em}
+.generator{color:#ffe5af;margin-top:.8em}
+.generator input,.generator select{background:#102d30;color:white;border:1px solid #baa16d;width:4em;padding:.3em;font:inherit}
+#panel.team{width:min(94vw,59em);background:linear-gradient(90deg,#061e20de,#0d2c2cf5),var(--hall) center/cover}
+.teamLayout{display:grid;grid-template-columns:45% 1fr;gap:1em;text-align:left}
+.teamLayout section{display:grid;gap:.5em}
+.teamLayout section>div,.teamLayout section>button{display:flex;align-items:center;gap:.8em;text-align:left;background:#071e23a8;padding:.38em .65em;border:1px solid #f0d99c38}
+.teamLayout section>button.chosen{background:#36554b;border-color:var(--gold)}
+.teamLayout img{width:3.74em;border-radius:50%;border:1px solid var(--gold)}
+.teamLayout em{margin-left:auto;font-size:.8em;color:var(--pale)}
+.teamLayout small{color:#b9dcd6;font:.78em "Microsoft YaHei",sans-serif}
+.teamLayout small:last-child{display:block;margin-top:.35em}
+.glyph{display:block;background:var(--tactics) center/600% 400%;width:3em;aspect-ratio:1;border-radius:12%;box-shadow:0 0 0 1px #d9be83;flex-shrink:0}
+#fight{font-size:min(1.36vw,2.06vh,22px);--dark:#061c24;--edge:#debf80;text-shadow:0 2px 3px #051520}
+#fight header{position:absolute;top:0;left:0;right:0;height:6.5em;padding:1em 2em 0;display:flex;align-items:flex-start;justify-content:space-between;background:linear-gradient(#071b25e6,transparent);color:#ffedc4}
+.bout{padding:.25em 1.2em .56em;border-left:3px solid var(--edge);background:linear-gradient(90deg,#09242be6,transparent);min-width:13em}
+.bout strong{font-size:1.5em;letter-spacing:.12em}
+.bout small{display:block;margin-top:.2em}
+.queue{display:flex;position:absolute;left:50%;transform:translateX(-50%);align-items:center;gap:.75em;padding:.15em 1em;background:linear-gradient(90deg,transparent,#112c32cc 20%,#09202ba8 84%,transparent) center/100% 45% no-repeat}
+.queue span{height:2.75em;width:2.75em;position:relative;border:2px solid #7adfcc;background:radial-gradient(#769b98,#102e3a);border-radius:50%;box-shadow:0 0 0 2px #10232a,0 2px 9px #061820}
+.queue span+span:before{position:absolute;content:"›";left:-.59em;top:50%;transform:translateY(-50%);color:#fff3cf}
+.queue span:first-child{font-size:1.35em;border-color:#ffe7a2;box-shadow:0 0 0 2px #72542e,0 0 0 3px #ffe6a6,0 0 20px #ffde94}
+.queue span:first-child:after{content:"◆";font-size:.55em;position:absolute;left:50%;top:91%;transform:translateX(-50%)}
+.queue .hostile{border-color:#f18e70;background:radial-gradient(#9a634c,#381826)}
+.queue img,.mobFace{display:block;width:100%;height:100%;border-radius:50%}
+.mobFace{background:var(--sprites) center/400% 300%}
+.controls,.minor{display:flex;gap:.52em}
+.controls button,.minor button{background:linear-gradient(#21454b,#0b242c);border:1px solid #d3b97b;border-radius:.35em;box-shadow:inset 0 0 0 2px #102a31,0 3px 5px #09202b59;padding:.53em .9em;min-width:3.2em}
+.controls .on{background:#326c54;color:#bcffd6}
+.marked,.castline{padding:.35em 2em;background:linear-gradient(90deg,transparent,#061f28ed 16%,#061f28ed 84%,transparent);color:#ffeac2;text-align:center}
+.marked{position:absolute;top:5.74em;left:50%;transform:translateX(-50%);font-size:.97em;white-space:nowrap}
+.marked span,.castline span,.minor small{color:#ade5dd;font-size:.87em}
+.target{position:absolute;transform:translateX(-50%);text-align:center}
+#fight .target:hover{transform:translateX(-50%);filter:drop-shadow(0 0 6px #ffecac)}
+.tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.92em;color:#fff2cd;min-width:6.5em;padding:.15em .55em .22em;background:linear-gradient(110deg,#241522eb,#451e29dc);border:1px solid #c47d65;border-radius:3px;line-height:1.12}
+.tag em{position:absolute;bottom:106%;left:50%;transform:translateX(-50%);font:bold .88em "Microsoft YaHei";background:#521d21d9;color:#ffdf96}
+.aim .tag{border-color:#fff3b9;box-shadow:0 0 0 2px #98622c,0 0 12px #ffca58}
+.aim .tag:after{content:"";position:absolute;top:102%;left:50%;transform:translateX(-50%);border:solid transparent .4em;border-top-color:#ffe09a}
+.tag>i,.member span>i{display:block;height:.32em;background:#070e14;margin-top:.18em;transform:skew(-14deg)}
+.tag i i,.member i i{display:block;height:100%;background:linear-gradient(#ffbd91,#ef624e)}
+.belt{position:absolute;bottom:0;width:100%;display:flex;align-items:end;justify-content:center;gap:3em;padding:0 1.2em .85em;background:linear-gradient(transparent 0,#081f28b3 26%,#061820f7 100%);color:#ffedc9}
+.members{display:flex;gap:.39em;margin-bottom:.1em}
+.member{display:flex;gap:.5em;align-items:center;background:linear-gradient(140deg,#10353ce6,#0a202bd9);padding:.65em .7em;border:1px solid #8da6958a;border-radius:.4em;text-align:left;position:relative}
+.member img{width:3.28em;border-radius:50%;border:1px solid #e7c883}
+.member>span{width:7.4em}
+.member small{float:right;font-size:.76em;color:#c7e5df}
+.member span>i{height:.39em}
+.member i i{background:linear-gradient(#a7fabc,#2eb78e)}
+.member .spirit i{background:linear-gradient(#b6e3ff,#569eff)}
+.member em{display:block;margin-top:.26em;font:700 .78em Georgia}
+.member em span{color:#9cdaff;float:right}
+.member>b{position:absolute;bottom:102%;left:50%;transform:translateX(-50%);background:#10272ed9;color:#fff1ba;white-space:nowrap;font-size:.87em}
+.acting,.assist,.casting{box-shadow:0 0 16px #ffcb685e,inset 0 0 1em #efc8792e;border-color:#ffe3a0}
+.assist{border-color:#90ffd9;background:#205947}
+.belt section{width:31em;text-align:center}
+.spellbar{display:grid;grid-template-columns:repeat(6,1fr);gap:.4em;margin:.34em auto .5em}
+.spellbar button{position:relative;display:grid;justify-items:center;gap:.1em;padding:.22em 0 .17em;color:#ffedcb}
+.spellbar .glyph{width:3.24em;margin-bottom:.16em;box-shadow:0 0 0 1px var(--light),0 3px 8px #031820}
+.spellbar small{font-size:.77em}
+.spellbar button:hover .glyph,.spellbar button.ult .glyph{box-shadow:0 0 0 2px #ffe2aa,0 0 14px var(--light)}
+.spellbar sup,.spellbar em{position:absolute;top:.22em;left:.3em;font:bold .77em Georgia;color:#ffe9aa;width:1.4em;line-height:1.4em;border-radius:50%;background:#09252d;border:1px solid var(--edge)}
+.spellbar em{top:3.3em;left:auto;right:.35em;background:#913820}
+.minor button{flex:1;padding:.4em .25em}
+.castline{height:1.8em;font-size:1em;white-space:nowrap}
+.cinematic>*:not(header,#fight .manual){opacity:0;pointer-events:none}
+.cinematic .target,.cinematic .belt button{visibility:hidden}
+#fight .manual{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#031319aa}
+#fight .manual article{width:min(41em,94vw);font-size:max(13px,1em)}
+#fight .manual p,.guidebook{text-align:left;line-height:1.55}
+.guidebook{color:#d1eee0;font-size:.93em;margin-bottom:1em}
+@media(max-width:760px) and (orientation:portrait){
+ #partyBtn{right:1.2em;top:11em}
+ .teamLayout{grid-template-columns:1fr}.teamLayout section>button{padding:.35em}.teamLayout img{width:3em}
+ #panel.team{font-size:13px;padding:1.5em 1.1em}
+}
+@media(max-width:679px) and (orientation:portrait){
+ #fight{font-size:clamp(10px,min(3.1vw,1.54vh),16px)}
+ #fight header{padding:.6em 1em;height:8em}.bout{padding:.19em .5em}.bout strong{font-size:1.18em}.queue{top:3.8em;gap:.56em;font-size:.92em}
+ .marked{top:7.5em}.tag{font-size:min(2.5vw,.94em);min-width:5.7em;padding:.14em .19em}
+ .belt{flex-direction:column;gap:.45em;align-items:center;padding:0 .5em .65em}.members{width:100%}.member{flex:1;padding:.45em .21em;justify-content:center;gap:.22em}.member img{width:2.5em}.member>span{width:6.9em}.member small{font-size:.7em}
+ .belt section{width:100%}.spellbar{gap:.2em;margin:.28em 0}.spellbar .glyph{width:3.58em}.minor button{padding:.72em 0}.spellbar small{font-size:.85em}.castline{padding:.28em 0}
+}
+@media(max-height:510px) and (orientation:landscape){#fight{font-size:min(1.39vw,2.23vh)}.belt{gap:1em;padding-bottom:.4em}.marked{top:5em}.tag{font-size:1.12em}.minor button{padding:.26em}.spellbar{margin:.18em auto}.spellbar .glyph{width:2.8em}}
+

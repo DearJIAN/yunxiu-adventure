@@ -1,0 +1,26 @@
+.twins21{display:flex;gap:.5em}.twins21 .post20{flex:1;gap:.6em;padding:.65em .25em;white-space:normal}.post20.snapshot21{background:linear-gradient(#122e26aa,#0c342ea1),var(--forest21) 0 100%/200% auto;color:#ffe5ac}
+#veil:has(:is(.lens21,.taken21,.page21,.depart21,.album21,.albumEnd21)){background:linear-gradient(#061e1ebe,#07151ec1),var(--ruin21) 100% 100%/200% 200%}
+#panel:is(.lens21,.taken21,.page21,.depart21,.album21,.albumEnd21){width:min(49em,95vw);background:linear-gradient(125deg,#0b2828fa,#183737fa 64%,#183032fc);border-color:#f7d39393}
+#panel:is(.lens21,.taken21,.page21){width:min(44em,96vw)}
+#lens21,#still21{display:block;margin:.6em auto;border:1px solid #e6cf85ad;box-shadow:0 0 0 3px #22190a85;width:min(100%,80vh);aspect-ratio:1.6;border-radius:.45em}
+#lens21{touch-action:none;cursor:crosshair}
+.wildIcon21{display:block;width:8.8em;aspect-ratio:1;background:var(--wild21) center/300% 200% no-repeat;filter:drop-shadow(0 .45em .33em #0005)}
+.regions21{display:flex;gap:.35em;flex-wrap:wrap;margin:.9em 0}
+.regions21 button{font-size:.82em;padding:.6em .45em;flex:1;white-space:nowrap}
+button.green21{color:#0c413b!important;background:#a0e6c9!important;border-color:#e8f6b7!important}
+.scrap21{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+.scrap21 section{display:flex;flex-direction:column;gap:.6em;min-width:0;padding:.65em .65em .1em;border:1px solid #c4dc9a55;border-radius:.5em;background:#4e93791f}
+.scrap21 p{font-size:.88em;line-height:1.75;margin:.45em .2em}.scrap21 .actions{margin-top:auto}
+.scrap21 b{color:#ffe1a3}.scrap21 small{color:#b0ead7}
+.card21{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;place-items:center;aspect-ratio:1.6;width:100%;padding:0;background:radial-gradient(#668978c7,#11322a);overflow:hidden;border-radius:.4em}
+.card21 canvas{width:100%;height:auto}.card21 .wildIcon21{width:57%}
+.species21{display:flex;align-items:center;gap:1.5em;justify-content:center}.species21 i{flex:none}
+.eval21{display:flex;justify-content:space-around;gap:.3em;flex-wrap:wrap;padding:.35em;font-size:.9em;color:#c4efd3}
+@media(max-width:690px){
+ #panel:is(.lens21,.taken21,.page21,.depart21,.album21,.albumEnd21){padding:1.3em .92em;font-size:clamp(13px,3.36vw,16px)}
+ .scrap21{gap:.38em}.scrap21 section{padding:.36em}
+ .twins21 .post20{display:flex;flex-direction:column;font-size:.91em;gap:.2em}
+ .regions21 button{font-size:.92em}.species21 i{width:7em}.species21{gap:.7em}
+ .scrap21 .actions button{font-size:.93em;padding:.55em .74em}
+ #lens21,#still21{width:100%}
+}

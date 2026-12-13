@@ -1,0 +1,20 @@
+#panel:is(.archive24,.comfort24,.restoreSave){width:min(94vw,51em);background:linear-gradient(135deg,#0a343aee,#071820fa);border:1px solid #dabb79}
+.frieze24{background:linear-gradient(90deg,#0f282fd9,#0a19293d),var(--scroll23) center 45%/cover;padding:1.2em 1.4em;text-align:left;border:1px solid #c9a459a1;text-shadow:0 2px 3px #112328}
+.frieze24 strong{display:block;color:#ffe3a0;font-size:1.45em;letter-spacing:.18em;margin-bottom:.32em}
+.frieze24 span,.folio24 small,.pair24 small{display:block;color:#e6f5e7;font-size:.88em;line-height:1.6}
+.folio24{display:grid;grid-template-columns:3.4em 1fr auto;gap:1em;align-items:center;padding:.68em .5em;border-bottom:1px solid #dfcc8d44;text-align:left}
+.folio24 img,.pair24 img{width:100%;border-radius:50%;border:1px solid #b99e62}
+.folio24 b,.pair24 b,.options24 b{color:#fae0a2}
+.folio24 small{color:#a2c9bf}.blank24{padding:2em 1em;line-height:2}
+.pair24{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1.2em auto}
+.pair24 section{background:#03182477;padding:1.2em .3em;border:1px solid #779a9d55;display:grid;justify-items:center;gap:.55em}
+.pair24 img{width:5em}.pair24 section:last-child{border-color:#ecc979;background:#2e626644}
+.options24>div,.options24 .radio24{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.options24>div{padding:.75em;border-bottom:1px solid #d3b57933}
+.options24 .radio24{width:74%;padding:3px;background:#051e27;border-radius:4px}
+.options24 button{flex:1;padding:.65em .2em;color:#bee0d6;border:1px solid transparent}
+.options24 button[aria-pressed=true]{background:linear-gradient(120deg,#fcebbc,#ceac6d);color:#172e31;text-shadow:none;font-weight:700}
+.sample24{padding:.9em .7em;line-height:1.7;min-height:4em;color:#fff1cc}
+[data-words24=large] :is(#words8 p,.sample24){font-size:1.24em}
+[data-calm24=yes] #panel *,[data-calm24=yes] #panel{transition-duration:0s!important;animation-duration:.001s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+@media(max-width:600px){.options24>div{padding:.54em 0;gap:.1em}.options24 .radio24{gap:.1em;width:71%}.folio24{grid-template-columns:2.5em 1fr auto;gap:.4em;padding:.7em 0}.folio24 b{display:block}.folio24 button{padding:.65em}.frieze24{padding:1em}.folio24 small{font-size:.8em}.slots7 .actions,.comfort24 .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.4em}}

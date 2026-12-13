@@ -1,0 +1,116 @@
+#lifeNav #raid10,#lifeNav #estate11{grid-column:auto;letter-spacing:0;padding-inline:.62em}#lifeNav #estate11{color:#f7ddaa;background:linear-gradient(#806048,#382527)}
+#panel.house11,#panel.pets11,#panel.forge11{width:min(96vw,62em);padding:1.25em 1.8em;background:linear-gradient(135deg,#1a373af7,#0b212bf7),var(--home) center/cover}
+#panel.house11{width:min(96vw,61em,113vh);padding:1em 1.55em}
+#panel.house11 h2,#panel.pets11 h2,#panel.forge11 h2{margin:.1em 0 .56em}
+#panel .tabs11,#panel .gems11,#panel .petList11,#panel .decos11{display:grid;grid-template-columns:repeat(7,1fr);gap:.42em}
+#panel .tabs11 button,#panel .gems11 button,#panel .petList11 button,#panel .decos11 button{color:#ebdbb8;padding:.5em .2em;background:#09202bc7;border:1px solid #d2a96466;border-radius:.2em}
+#panel .tabs11 button:hover,#panel .gems11 button:enabled:hover,#panel .petList11 button:hover,#panel .decos11 button:hover{border-color:#f7dea3;background:#345c5b}
+#panel button.in11{background:linear-gradient(#f7e9c1,#dba75a);color:#302120;text-shadow:none;border-color:#fff9d3}
+#panel button.in11 small{color:#47352b}
+#panel .gems11{grid-template-columns:repeat(5,1fr)}
+#panel .petList11,#panel .decos11{grid-template-columns:repeat(6,1fr)}
+#panel .petList11{margin:1em auto}
+#panel .gems11 small,#panel .petList11 small,#panel .decos11 small{font:normal .78em/1.7 'Microsoft YaHei';color:#abe0d7;display:block}
+#panel .gems11 .in11 small,#panel .petList11 .in11 small,#panel .decos11 .in11 small{color:#4a3727}
+.room11{position:relative;isolation:isolate;overflow:hidden;margin-top:.67em;aspect-ratio:1.99;background:var(--home) center 49%/cover;border:1px solid #e7ba81}
+#panel .room11 button{position:absolute;transform:translate(-50%,-50%);color:#fff5c9;background:none;border:0;outline-offset:0;margin:0;padding:0}
+#panel .room11 .label11,.rest11 b,.tenant11 b{font-size:.91em;padding:.42em .8em;border:1px solid #edd59899;border-radius:3em;background:#2d1b17d9;box-shadow:0 3px 8px #2e181575;white-space:nowrap}
+#panel .room11 button:hover{filter:brightness(1.18)}
+#panel .room11 button:focus-visible{outline:2px solid white}
+.a11{top:82%;left:10%}.b11{top:40%;left:89%}.c11{top:20%;left:14%}.d11{top:14%;left:50%}
+.rest11{width:20%;aspect-ratio:1;display:grid;place-items:center}
+.room11 .s0{top:67%;left:29%}.room11 .s1{top:71%;left:51%}.room11 .s2{top:67%;left:75%}
+.rest11 b{font-size:1.4em;padding:.1em .36em}
+#panel .chosen11:before{content:'';position:absolute;bottom:13%;width:85%;height:20%;border:2px solid #fff7ac;border-radius:100%;box-shadow:0 0 14px gold,inset 0 0 18px gold}
+.prop11,.petIcon11{display:block;width:100%;aspect-ratio:1;background:var(--furniture) no-repeat 0 0/300% 200%;filter:drop-shadow(0 4px 4px #1c170d80);pointer-events:none}
+.kind0,.kind1,.kind2{clip-path:inset(0 0 10% 0)}
+.kind3{background-position:0 98%!important;clip-path:inset(0 6% 0 0)}
+.kind4{background-position:49% 100%!important}
+.decos11 .prop11{width:3em;margin:0 auto}
+.petIcon11{background-image:var(--pets)}
+.petList11 .petIcon11{margin:0 auto;width:min(9vw,5.1em)}
+.petFrame11,.temple11{display:grid;grid-template-columns:40% 1fr;gap:1.3em;padding:1em;background:linear-gradient(90deg,#0f292bee,#0c252ee3),var(--home) center/cover;border-block:1px solid #d4b66666;align-items:center}
+.petArt11,.tame11{position:relative;background:radial-gradient(ellipse at center,#a2e4e658,transparent 68%)}
+.petArt11.f1{background:radial-gradient(ellipse at center,#53cdf5ae,transparent 70%)}
+.petArt11.f2{background:radial-gradient(ellipse at center,#ffecc8cf,#ffc84863 50%,transparent 70%)}
+.petArt11 .petIcon11,.tame11 .petIcon11{animation:breathe11 4s ease-in-out infinite}
+.petFrame11 meter{width:72%;height:1em}
+.tame11{margin:0 auto;width:min(16em,60vw)}
+.sun11{position:absolute;inset:0;background:linear-gradient(108deg,transparent 30%,#fff4b729,transparent 70%);pointer-events:none;animation:sun11 7s ease-in-out infinite}
+@keyframes sun11{0%,100%{transform:translateX(12%);opacity:.1}50%{opacity:1;transform:translateX(-8%)}}
+@keyframes breathe11{0%,100%{transform:translateY(-1.2%)}50%{transform:translateY(1.2%)}}
+.tenant11{top:40%;width:12%;filter:drop-shadow(1px 3px 3px #59371099)}
+.at0{left:34%}.at1{left:68%}.tenant11 img{display:block;width:100%;pointer-events:none}.tenant11 b{position:absolute;left:50%;top:0;transform:translate(-50%,-82%);font-size:.73em}
+.pals11{top:90%;width:9%;left:27%}.p1{left:37%}.p2{left:47%}.p3{left:57%}.p4{left:67%}.p5{left:77%}
+#panel .wall11{position:absolute;display:flex;left:6%;top:24%;width:18%}
+#panel .wall11 button{position:relative;transform:none;font-size:.57em}
+.foot11{display:flex;justify-content:space-between;align-items:center;gap:.7em;text-align:left}
+#panel .console11{margin:.72em 0}
+#panel .console11 .actions,#panel .console11 .sub{margin:.42em 0}
+#panel.house11 .wallet{margin:0}
+#panel .actions{flex-wrap:wrap}
+#panel .temple11{grid-template-columns:36% 1fr;align-items:stretch}
+.forgeSide11{padding:1em;background:#051c25cc}
+.forgeBody11{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.forgeSide11 p,.forgeBody11 p{font-size:.92em;margin:.65em 0}
+.forgeBody11 h3{letter-spacing:.2em;color:#eed6a4}
+.forgeBody11 .gems11{align-self:stretch}
+.preview11{background:#142f36;padding:.5em .8em;line-height:1.8;font-size:.87em}
+.jewel11{display:block;margin:.65em auto;width:1.48em;height:1.48em;transform:rotate(45deg);background:conic-gradient(white,var(--stone),#1d2741,var(--stone),white);box-shadow:0 0 9px var(--stone);border:1px solid var(--stone);border-radius:.2em}
+.show11{font-size:2em;margin:.55em auto}
+.divine11{filter:drop-shadow(0 2px 9px #fdd485af);animation:breathe11 2.6s ease infinite}
+#panel .forgeOps .opRow button{font-size:.84em}
+.sigil .locked11{position:absolute;left:0;top:0;color:#ffeba2;text-shadow:0 1px 2px #231612;font-size:.9em}
+@media(max-width:750px){
+ #panel.house11,#panel.pets11,#panel.forge11{padding:1.1em}
+ #panel .temple11,.petFrame11{grid-template-columns:1fr;padding:.72em;gap:.5em}
+ .petArt11{width:min(36vw,12em);margin:auto}
+ #panel .tabs11{gap:.12em}
+ #panel .tabs11 button{font-size:.91em}
+ #panel .petList11,#panel .decos11{grid-template-columns:repeat(3,1fr)}
+ #panel .petList11 .petIcon11,#panel .decos11 .prop11{float:left;width:2.8em}
+ .foot11{display:block;text-align:center}
+ #panel .foot11 .actions{justify-content:center}
+ #panel .room11 .label11,.rest11 b,.tenant11 b{font-size:.77em;padding:.28em .46em}
+ #panel .gems11 small{font-size:.7em}
+ #panel .gems11{gap:.18em}
+ #panel .gems11 button{padding:.4em 0;font-size:.89em}
+}
+#panel .show11 .sigil{margin:auto}
+#panel.letters11{width:min(92vw,47em);background:linear-gradient(105deg,#182c2fee,#0e2229f7),var(--home) center/cover}
+.teaRow11,.paper11,.letterTile11{display:flex;align-items:center;gap:1.32em;text-align:left}
+.teaRow11{justify-content:center;padding:1em 0}
+.teaRow11 img,.paper11 img{width:6.25em;aspect-ratio:1;border:2px solid #dab677;border-radius:50%;box-shadow:0 4px 18px #0d0f1c98}
+.album11{display:grid;grid-template-columns:repeat(2,1fr);gap:.8em;margin:1.2em 0}
+#panel .letterTile11{border:1px solid #e5cda577;padding:1em;background:linear-gradient(90deg,#3e3934,#1e2528);color:#f7e5bd}
+#panel .letterTile11 b{border:1px solid #e3bc76;color:#ffe0a0;padding:.5em}
+#panel .letterTile11:enabled:hover{background:#543f34;border-color:#f7de86}
+.letterTile11 small,.teaRow11 small{display:block;color:#c3dbd6;font-size:.8em;margin:.35em auto}
+.paper11{margin:1em 0 1.5em;background:linear-gradient(100deg,#291e1ad4,#171c20ee),var(--home) center/cover;padding:2em;border-block:1px solid #ffeab5a1}
+.paper11 p{font:1.16em/1.88 KaiTi,serif;color:#fff7d6}
+.paper11 .past11{font-size:.92em;color:#edba9f}
+.paper11 h3{letter-spacing:.22em;color:#ffdea1}
+.paper11 .actions button{padding:.7em;font-size:.9em}
+#panel .room11 .pals11 .petIcon11{animation:amble11 11s ease-in-out infinite}
+#panel .room11 .p1 .petIcon11{animation-delay:-7s}
+#panel .room11 .p2 .petIcon11{animation-delay:-2s;animation-duration:17s}
+#panel .room11 .p3 .petIcon11{animation-delay:-5s}
+#panel .room11 .p4 .petIcon11{animation-delay:-3s}
+#panel .room11 .p5 .petIcon11{animation-delay:-9s}
+#panel .room11 .pals11:hover .petIcon11{animation-play-state:paused}
+@keyframes amble11{
+ 0%,100%{transform:translate(-9%,1%)}
+ 23%{transform:translate(-6%,-2%)}
+ 29%{transform:translate(1%,-8%)}
+ 34%,48%{transform:translate(9%,1%)}
+ 52%{transform:translate(9%,0) scaleX(-1)}
+ 75%{transform:translate(-5%,-5%) scaleX(-1)}
+ 81%,95%{transform:translate(-9%,1%) scaleX(-1)}
+}
+@media(max-width:680px){
+ .paper11{display:block;padding:1em}
+ .paper11 img{float:right;width:4em;margin:.6em}
+ .album11{grid-template-columns:1fr}
+ #panel .letterTile11{padding:.6em}
+}
+@media(prefers-reduced-motion:reduce){#panel .room11 .pals11 .petIcon11,.petArt11 .petIcon11,.tame11 .petIcon11,.sun11,.divine11{animation:none}}

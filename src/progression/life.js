@@ -1,0 +1,157 @@
+'use strict';
+const lifeNum=(n,f=0)=>Number.isSafeInteger(n)&&n>=0?n:f;
+function initLife(s){
+ const a=s.life||{},kills=[4,5,6,7].map((k,j)=>lifeNum(a.kills?.[j],levels.reduce((sum,l,i)=>sum+l.things.filter(o=>o.type===k&&s.done[i].includes(o.id)).length,0)));
+ s.life={cash:lifeNum(a.cash,180),leaf:lifeNum(a.leaf),ore:lifeNum(a.ore),fights:lifeNum(a.fights,kills.reduce((x,y)=>x+y,0)),kills,
+  brewed:lifeNum(a.brewed),made:lifeNum(a.made),picked:lifeNum(a.picked),sold:lifeNum(a.sold),
+  collection:[...new Set([...surveyed(a.collection,120),...s.owned])],quests:Array.from({length:7},(_,i)=>[1,2].includes(a.quests?.[i])?a.quests[i]:0),
+  awards:surveyed(a.awards,12),timers:Array.from({length:28},(_,i)=>Math.min(lifeNum(a.timers?.[i]),Math.ceil(s.elapsed)+60))}
+}
+const stock=()=>state.life;
+const matSites=levels.map((l,i)=>{
+ const available=l.nodes.filter(p=>dist(p,point(l.start))>85&&dist(p,point(l.end))>95&&l.things.every(o=>dist(p,o)>79)&&(!l.door||dist(p,l.door)>85));
+ const sites=[];
+ for(let j=0;j<4;j++){
+  available.sort((a,b)=>dist(a,point(l.start))-dist(b,point(l.start)));
+  const v=available.find(p=>sites.every(o=>dist(o,p)>155))||available[0];
+  sites.push({x:v.x,y:v.y,id:1000+j,type:19+j%2,index:i*4+j})
+ }
+ return sites
+});
+const resources=()=>matSites[state.area].filter(o=>stock().timers[o.index]<=state.elapsed);
+const material=o=>o.type===19?'月露草':'青晶矿';
+function gather(o){
+ if(!resources().includes(o))return;
+ const l=stock();const amount=weather8()===1&&o.type===19?3:2;l[o.type===19?'leaf':'ore']+=amount;if(tale().phase===2&&l.leaf>=2)tale().phase=3;l.picked++;
+ l.timers[o.index]=Math.ceil(state.elapsed)+60;save();hud();chime();flash(material(o)+' +'+amount+'　·　按 C 进镇制作')
+}
+function resourceDraw(o){
+ const {x,y,type}=o;
+ ctx.save();halo(x,y-13,32,colors[type]+'8a');shadow(x,y,16);
+ if(type===19){for(let i=-2;i<=2;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*.47);ellipse(ctx,0,-12,4,14,i%2?'#39834f':'#84dc67','#e7f293');ctx.restore()}ellipse(ctx,x,y-25,4,4,'#fff4d0')}
+ else sprite(9,x,y,34);
+ if(dist(o,state.p)<190)tag(material(o),x,y-44,colors[type]);ctx.restore()
+}
+const wallet=()=>'<div class="wallet"><b>铜钱 '+stock().cash+'</b><span>月露草 '+stock().leaf+'</span><span>青晶矿 '+stock().ore+'</span><span>凝露丹 '+state.herb+'</span><span>星砂 '+state.dust+'</span></div>';
+const townNames=['临水客栈','镇务堂','铁匠铺','桥头市集','回春药铺'];
+const control=(k,text,off=false)=>'<button class="secondary" data-do="'+k+'" '+(off?'disabled':'')+'>'+text+'</button>';
+const backTown=()=>'<div class="actions">'+btn('town','返回镇上')+btn('exit8','出城探索')+'</div>';
+function town(){
+ modal('town','云 桥 镇',wallet()+'<div class="village">'+townNames.map((n,i)=>'<button data-do="visit'+i+'" style="left:'+ [19,54,83,17,82][i]+'%;top:'+ [32,24,38,68,67][i]+'%">'+n+'<small>'+['休息','委托','锻造','买卖','炼药'][i]+'</small></button>').join('')+'</div><div class="actions">'+btn('walk8','步行逛街')+btn('book','图鉴成就')+btn('hunt19','寻草')+btn('hunt20','采矿')+btn('exit8','出城探索',true)+'</div>')
+}
+const npcNames=['掌柜 · 沈婆婆','守灯人 · 顾伯','铁匠 · 石九','行商 · 阿锦','药师 · 苏禾'];
+const voices=['夜里山风凉。住上一晚，明早我再替你们添壶热茶。','河上每盏灯都照着一条回家的路。最近山门沉寂，怕是灵台的火灭了。','矿脉藏在石道边，认准青色的晶簇。带两块来，我替你落锤。','穿在任何一位伙伴身上的衣裳我都不收，免得你回头找我。','月露草要趁新鲜入炉。带两株来，够熬两份凝露丹。'];
+let shopIndex=0,gearPage=0;
+function talk(i){
+ shopIndex=i;
+ modal('talk',townNames[i],'<div class="speaker" style="--pos:'+['8% 20%','56% 10%','99% 25%','1% 86%','95% 83%'][i]+'"><p><strong>'+npcNames[i]+'</strong><br>'+voices[i]+'</p></div><div class="actions">'+btn('town','再逛逛')+btn('visitNext',['住店休整','看看委托','查看炉火','看看行情','配药问诊'][i],true)+'</div>')
+}
+const fee=i=>price(i)*3+up(i)*4;
+const saleable=i=>state.owned.includes(i)&&!sealed11(i)&&!piece11(i)?.star&&!baseWear.includes(i)&&!state.builds.some(ids=>ids.includes(i))&&!suits[6].ids.includes(i)&&!suits[7].ids.includes(i)&&!Object.values(extraDrops).includes(i);
+function shop(i=shopIndex){
+ shopIndex=i;if(i===1)return ledger();
+ const l=stock(),row=(icon,name,desc,button)=>'<div class="line7">'+icon+'<div>'+name+'<small>'+desc+'</small></div>'+button+'</div>';
+ let html='';
+ if(i===0)html=row(glyph(7),'客栈歇息','全队精、神回满',control('rest7','20 铜钱',l.cash<20));
+ if(i===2){
+  const ids=[3,4,5,6,7,8,9,54,60,78,84,96,108,114];
+  html='<p class="sub">每件消耗青晶矿 × 2，另付工钱。其他装备可在行囊用星砂打造。</p>'+ids.map(j=>row(gearIcon(j),gear[j][0],statText(gear[j][1],value(j)),control('make7_'+j,owned(j)?'已持有':price(j)*2+' 铜钱',owned(j)||l.ore<2||l.cash<price(j)*2))).join('')
+ }
+ if(i===4)html=row(glyph(6),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))+row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))+row(glyph(11),'炼制回春散','月露草 × 3 · 当场恢复全队',control('tonic','12 铜钱',l.cash<12||l.leaf<3));
+ if(i===3){
+  html=row(glyph(7),'月露草 × 1','炼药材料',control('leaf','18 铜钱',l.cash<18))+row(glyph(12),'青晶矿 × 1','打造材料',control('ore','25 铜钱',l.cash<25));
+  html+='<h3>闲置装备 · 出售</h3><p class="sub">保留初始装备、补发装备和四人穿戴中的物品。收藏与觉醒装备不可出售，强化和随机词条清零，宝石退回。</p>';
+  const free=state.owned.filter(saleable);
+  html+=free.length?free.map(j=>row(gearIcon(j),gear[j][0]+' +'+up(j),'出售所得 '+fee(j)+' 铜钱',control('sell7_'+j,'出售'))).join(''):'<p>暂无可出售装备</p>'
+ }
+ modal('shop',townNames[i],wallet()+'<div class="list7">'+html+'</div>'+backTown())
+}
+function payment(cost,leaf=0,ore=0){
+ const s=stock();if(s.cash<cost||s.leaf<leaf||s.ore<ore)return false;
+ s.cash-=cost;s.leaf-=leaf;s.ore-=ore;return true
+}
+const commissions=()=>[
+ ['灯火初明','点亮听泉谷的两座灵台',levels[0].things.filter(x=>x.type===9&&state.done[0].includes(x.id)).length,2,90,'河灯亮了两盏。沿北门继续走，去看看丹枫渡。'],
+ ['枫渡来信','点亮丹枫渡的两座灵台',levels[1].things.filter(x=>x.type===9&&state.done[1].includes(x.id)).length,2,150,'红枫下的渡口终于通了。最后一盏灯，在望月台。'],
+ ['长灯照归途','击败望月台的玄霄麟',+!!state.won,1,300,'今夜的灯会，终于等到了归人。'],
+ ['山野拾遗','在野外采集三次',stock().picked,3,80,'这几株药，够街坊们过冬了。'],
+ ['炉边旧约','在铁匠铺打造一件装备',stock().made,1,75,'手艺有人传下去，炉火就不会熄。'],
+ ['杏林春暖','在药铺炼药两次',stock().brewed,2,55,'这一路，别忘了照顾自己的伙伴。'],
+ ['四印同辉','完成双龙祭坛仪式',+state.cleared,1,380,'四方灵印相聚，镇上的灯再也不怕风雨。']
+];
+function ledger(){
+ const html=commissions().map(([name,desc,n,max,pay],i)=>{
+  const status=stock().quests[i],lock=i>0&&i<3&&stock().quests[i-1]!==2;
+  return '<div class="line7">'+glyph([0,4,5,7,2,6,23][i])+'<div>'+(i<3?'主线':'支线')+' · '+name+'<small>'+desc+'　'+Math.min(max,n)+'/'+max+'　赏 '+pay+' 钱</small></div>'+control('quest7_'+i,lock?'前章未结':['接取',n>=max?'交付':'进行中','已完成'][status],lock||status===2||status===1&&n<max)+'</div>'
+ }).join('');
+ modal('ledger','镇务堂 · 灯下委托',wallet()+'<div class="list7">'+html+'</div><p class="sub">以本存档累计进度为准，已完成的目标可直接交付。</p>'+backTown())
+}
+const medals=()=>[['初战告捷',stock().fights,1],['久经沙场',stock().fights,20],['锦衣藏阁',stock().collection.length,30],['神工',Math.max(0,...Object.values(state.forge)),15],['山野行家',stock().picked,6],['药香',stock().brewed,3],['锤炼',stock().made,2],['货通南北',stock().sold,1],['踏遍一境',Math.max(...levels.map((_,i)=>percent(i))),100],['四象归位',+state.cleared,1],['三境归晴',+!!state.won,1],['万家灯火',stock().quests.filter(x=>x===2).length,7]];
+function codexBook(section=0,k=0){
+ gearPage=k;
+ let body='';
+ if(section===0)body=stock().kills.map((n,i)=>'<div class="line7"><div class="mobFace" style="background-position:'+i*100/3+'% 50%"></div><div>'+titles[4+i]+'<small>'+['寒息 · 冰冻　推荐雷系','毒藤 · 中毒　推荐净化','封羽 · 封印　推荐水系','落雷 · 眩晕　推荐土系'][i]+'</small></div><b>'+(n?'主怪讨伐 '+n:'尚未讨伐')+'</b></div>').join('');
+ if(section===1){
+  const s=suits[k];
+  body='<div class="actions">'+btn('set7_'+(k+19)%20,'‹')+'<b>'+s.name+'　'+(k+1)+' / 20</b>'+btn('set7_'+(k+1)%20,'›')+'</div>'+s.ids.map(i=>'<div class="line7">'+gearIcon(i)+'<div style="color:'+quality(i)+'">'+gear[i][0]+'<small>'+slots[gear[i][1]]+'　'+statText(gear[i][1],value(i))+'　'+relic[i].fx.map(([j,n])=>statText(j,n)).join(' ')+'</small></div>'+control('inspect7_'+i,owned(i)?'已持有':stock().collection.includes(i)?'曾收集':'查看打造')+'</div>').join('')
+ }
+ if(section===2)body=medals().map(([name,n,m],i)=>'<div class="line7">'+glyph(i*2)+'<div>'+name+'<small>'+Math.min(n,m)+' / '+m+'　'+['胜利','胜利','装备种类','强化等级','采集','炼药','锻造','出售','探索率','秘境','主线首领','交付委托'][i]+'</small></div>'+control('medal7_'+i,stock().awards.includes(i)?'已领取':'领 20 星砂',stock().awards.includes(i)||n<m)+'</div>').join('');
+ modal('codex7','云岫万物志','<div class="actions">'+['怪物图鉴','装备 '+stock().collection.length+'/120','成就 '+stock().awards.length+'/12'].map((n,i)=>btn('book7_'+i,n,i===section)).join('')+'</div><div class="list7">'+body+'</div>'+backTown())
+}
+const slotKey=i=>(inLab?labKey:saveKey)+'-slot'+i;
+function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)))}catch{return null}}
+function slotsMenu(){
+ modal('slots7',inLab?'测试档 · 行旅留影':'行旅留影 · 存档','<div class="sub">自动进度独立保存。手动记录可长期保留，合卷备份包含当前进度、已存手卷与上个周目。</div>'+[1,2,3].map(i=>{
+ const a=readSlot(i),s=a?.data;
+ return '<div class="line7">'+(s?'<img src="'+faces[s.hero]+'">':glyph(16))+'<div>卷 '+i+'　'+(s?people[s.hero]+' Lv.'+s.lv+' · '+names[s.area]:'空白卷轴')+'<small>'+(s?new Date(a.time).toLocaleString():'尚未记录')+'</small></div>'+control('write7_'+i,'保存')+control('read7_'+i,'读取',!s)+'</div>'
+ }).join('')+'<div class="actions">'+btn('undo24','回退记录')+btn('bundle24','合卷备份')+btn('export7','导出当前')+btn('import7','导入文件')+btn('close','返回探索',true)+'</div>')
+}
+function lifeAction(k){
+ const l=stock(),i=Number(k.split('_')[1]);
+ if(k.startsWith('tip7_')||k.startsWith('page7_')||k==='manual'||k==='practice7'){teach(k,i);return true}
+ if(k==='town')town();
+ else if(k==='book')codexBook();
+ else if(k==='slots')slotsMenu();
+ else if(k==='export7')downloadSave();
+ else if(k==='import7')uploadSave();
+ else if(k.startsWith('write7_')||k.startsWith('read7_')){
+  const write=k.startsWith('write');
+  modal('slotConfirm',write?'保存卷 '+i:'读取卷 '+i,'<p>'+(write?readSlot(i)?'确认覆盖这份记录？':'将当前进度保存为独立记录。':'读取会替换当前自动进度。需要保留时请先存入另一卷。')+'</p>'+btn('slots','取消')+btn((write?'store7_':'load7_')+i,'确认',true))
+ }else if(k.startsWith('store7_')){
+  try{const old=readSlot(i);if(old?.data)snap24('覆盖卷 '+i+' 前',old.data);save();localStorage.setItem(slotKey(i),JSON.stringify({data:state,time:Date.now()}));slotsMenu();flash('已记录 · 卷 '+i)}catch{flash('保存失败，请导出文件')}
+ }else if(k.startsWith('load7_')){
+  const a=readSlot(i);if(!a)return true;
+  snap24('读卷 '+i+' 前',state);state=migrate(a.data);setupField();state.p=confine(state.p);save();closePanel();snap();grace=2;flash('已读取卷 '+i)
+ }else if(k.startsWith('visit')&&k!=='visitNext')talk(+k.at(-1));
+ else if(k==='visitNext')shop();
+ else if(k.startsWith('hunt')){
+  const target=resources().filter(x=>x.type===+k.slice(4)).sort((a,b)=>dist(a,state.p)-dist(b,state.p))[0];
+  if(target){closePanel();if(street())enter8(-1);track(target);flash('前往采集 · '+material(target))}else flash('本境已采完，野外等待约一分钟或去其他场景')
+ }else if(k.startsWith('book7_'))codexBook(i);
+ else if(k.startsWith('set7_'))codexBook(1,i);
+ else if(k.startsWith('inspect7_'))bag(gear[i][1],i);
+ else if(k.startsWith('medal7_')){
+  const [,n,m]=medals()[i];if(n>=m&&!l.awards.includes(i)){l.awards.push(i);state.dust+=20;save();codexBook(2);flash('星砂 +20')}
+ }else if(k.startsWith('quest7_')){
+  const [name,desc,n,m,cash,reply]=commissions()[i];
+  if(!l.quests[i]){l.quests[i]=1;save();ledger();flash('已接取 · '+name)}
+  else if(l.quests[i]===1&&n>=m){l.quests[i]=2;l.cash+=cash;save();chime();modal('talk','顾伯 · '+name,'<p>'+reply+'</p><h3 class="gold">铜钱 +'+cash+'</h3>'+btn('visitNext','查看委托',true)+btn('town','返回镇上'))}
+ }else if(k.startsWith('sell7_')&&saleable(i)){
+  modal('confirmSale','出售装备','<div class="newDrop">'+gearIcon(i)+'</div><p>'+gear[i][0]+' +'+up(i)+'　换取 '+fee(i)+' 铜钱，强化将清零。</p>'+btn('visitNext','取消')+btn('sold7_'+i,'确认出售',true))
+ }else{
+  let msg='';
+  if(k==='rest7'&&payment(20)){workshop().hour=390;tale().day++;restore();msg='全队已恢复'}
+  if(k==='medicine'&&payment(25)){state.herb++;msg='凝露丹 +1'}
+  if(k==='brew'&&payment(8,2)){state.herb+=2;l.brewed++;msg='凝露丹 +2'}
+  if(k==='tonic'&&payment(12,3)){restore();l.brewed++;msg='回春散生效 · 全队已恢复'}
+  if(['leaf','ore'].includes(k)&&payment(k==='leaf'?18:25)){l[k]++;msg='材料已入袋'}
+  if(k.startsWith('make7_')&&!owned(i)&&payment(price(i)*2,0,2)){gainGear(i);l.made++;msg='锻造完成 · '+gear[i][0]}
+  if(k.startsWith('sold7_')&&saleable(i)){l.cash+=fee(i);l.sold++;discard11(i);msg='已售出 · '+gear[i][0]}
+  if(!msg)return false;
+  save();hud();chime();shop();flash(msg)
+ }
+ return true
+}
+$('city').onclick=()=>enter8();$('journal').onclick=()=>codexBook();$('archives').onclick=slotsMenu;
+let lastTune=-1;
+

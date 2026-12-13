@@ -1,0 +1,27 @@
+.glyph.mark22{background-image:var(--arts22)!important;background-size:400% 300%!important}
+#veil:has(:is(.study22,.plans22,.replace22,.reward22)){background:linear-gradient(145deg,#1e2c439a,#300e34bd),var(--court22) center/cover}
+#panel:is(.study22,.plans22,.replace22,.reward22){width:min(52em,96vw);background:linear-gradient(135deg,#182d42fc,#18353efa 60%,#43343dfc);border-color:#f8d590ae}
+.heads22,.arts22,.scrolls22{display:grid;gap:.5em;margin:.9em 0}
+.heads22{grid-template-columns:repeat(4,minmax(0,1fr))}
+.heads22 button,.arts22 button{display:flex;gap:.6em;align-items:center;justify-content:center;padding:.6em .3em;white-space:normal;background:#0e273787;border-color:#a0bcdb66}
+.heads22 img{width:3.1em;aspect-ratio:1;border-radius:50%;border:1px solid #f8db91}
+.heads22 small,.arts22 small{display:block;color:#addcd9;font-size:.8em;margin-top:.32em}
+.heads22 button.on22,.arts22 button.on22{color:#ffe8a5;background:#4b4741b8;border-color:#edc673}
+.arts22 .glyph,.scrolls22 .glyph{width:3.4em;height:3.4em;flex:none}
+.arts22 button{justify-content:flex-start;padding:.65em;gap:.74em}.arts22 small{margin-left:auto}
+.session22{display:grid;grid-template-columns:1fr 1.52fr;gap:1em;align-items:center}
+.sheet22{background:#122430b8;border:1px solid #68958c6b;border-radius:.5em;padding:1.2em}
+.sheet22 h3{margin:.1em 0;font-size:1.27em;color:#ffe9b1}
+.ladder22{display:flex;gap:.2em;margin:.6em 0}.ladder22 i{height:.64em;border-radius:.2em;background:#7585876b;flex:1}.ladder22 .lit22{background:#ffc979}
+.reward22{text-align:center}.reward22 .glyph{width:7em;height:7em}
+.scrolls22{grid-template-columns:repeat(6,minmax(0,1fr))}.scrolls22 span{display:grid;gap:.28em;justify-items:center;text-align:center}
+.slots22{display:grid;gap:.54em}.slots22 section{padding:.6em .85em;background:#14273585;border:1px solid #edd4914f;border-radius:.35em}
+.slots22 section>div:first-child{display:flex;align-items:center;gap:.6em}.slots22 section>div:first-child b{margin-right:auto;color:#ffdc98}
+.slots22 p{margin:.2em 0}
+@media(max-width:700px){
+ #panel:is(.study22,.plans22,.replace22,.reward22){padding:1.3em .85em;font-size:clamp(13px,3.3vw,16px)}
+ .session22{grid-template-columns:1fr;gap:.5em}.heads22 button,.arts22 button{flex-direction:column;gap:.28em}
+ .heads22 small{font-size:.75em}.arts22{grid-template-columns:repeat(3,1fr);margin:.1em 0}
+ .arts22 button{padding:.5em .2em}.arts22 small{margin:.2em auto}
+ .sheet22{padding:.9em}.scrolls22 .glyph{width:2.7em;height:2.7em}.scrolls22 small{font-size:.78em}
+}
