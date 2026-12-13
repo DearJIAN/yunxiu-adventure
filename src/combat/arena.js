@@ -318,6 +318,28 @@ function combatDraw(){
   lettering(pop.text,clamp(p.x+Math.sin(pop.offset*4)*unit*.075,fs*1.87,W-fs*1.87),p.y-p.h*(.54+phase(time,0,.77)*.26)-pop.offset*Math.max(small?20:26,unit*.305),fs,pop.color);ctx.restore()
  }
  if(b.combo>=2&&f)lettering(b.combo+' 连击',W*.44,H*.32,unit*.26,'#ffde95');
+ if(f&&!f.skip&&s&&s!==normal&&!s.ult&&s.name&&s.name!=='停顿'){
+  const a=windowFx(f.time,0,Math.min(f.len,1.05),.16);
+  if(a>0){
+   ctx.save();ctx.globalAlpha=a;
+   const bw=Math.min(W*.46,unit*3.9),bx=W/2,by=H*.21,slide=(1-phase(f.time,0,.22))*unit*.5;
+   const g=ctx.createLinearGradient(bx-bw/2,0,bx+bw/2,0);
+   g.addColorStop(0,'transparent');g.addColorStop(.18,actor.foe?'#3a0f14d9':'#0a2a30d9');g.addColorStop(.82,actor.foe?'#3a0f14d9':'#0a2a30d9');g.addColorStop(1,'transparent');
+   ctx.fillStyle=g;ctx.fillRect(bx-bw/2+slide,by-unit*.34,bw,unit*.68);
+   ctx.strokeStyle=spiritColors[s.el]||'#d9be83';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.moveTo(bx-bw/2+slide,by-unit*.34);ctx.lineTo(bx+bw/2+slide,by-unit*.34);ctx.moveTo(bx-bw/2+slide,by+unit*.34);ctx.lineTo(bx+bw/2+slide,by+unit*.34);ctx.stroke();
+   lettering(actor.name+' · '+s.name+(powerVal(s)?'　威力 '+powerVal(s):''),bx+slide,by,unit*.185,actor.foe?'#ffb3a0':'#ffeec2');
+   ctx.restore()
+  }
+ }
+ if(b.banner&&c<2.4){
+  const a=windowFx(c,0,2.4,.5);
+  ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle='#050f16b3';ctx.fillRect(0,H*.36,W,H*.2);
+  lettering(b.banner.split('').join(' '),W/2,H*.44,unit*.52,'#ffe2aa');
+  lettering('镇 守 现 身',W/2,H*.44+unit*.55,unit*.2,'#d9be83');
+  ctx.restore()
+ }
  ctx.restore()
 }
 

@@ -38,7 +38,17 @@ function victory(){
  const reward=o.type===4||o.type===6;if(reward)state.herb++;
  
  endBattle();chime();if(o.rescue)return rescue8();if(o.chapter9)return finish9()
- modal('win',boss?state.area===2?'天门重开':'镇守已破':'战斗胜利',grade+'<p>'+(o.ambush?'背袭先手 · ':'')+(o.fog?'雾灵星砂 +20 · ':'')+(story.hunt===3&&!story.paid?(story.paid=true,'悬赏达成 +125 钱 · '):'')+'击败 '+titles[o.type]+(foes.length>1?'等 '+foes.length+' 只':'')+'　·　铜钱 +'+(boss?180:18+o.n*4)+'　·　星砂 +'+(boss?120:30)+'　·　<span class="gold">经验 +'+xp+'</span>'+(reward?'　凝露丹 × 1':'')+'</p>'+(prev<state.lv?'<h3 class="mint">境界提升　Lv. '+prev+' → Lv. '+state.lv+'</h3><div class="sub">精、神已回满　·　攻击 '+atk()+'　防御 '+def()+'</div>':'<div class="sub">距离升级还需 '+(need()-state.xp)+' 点经验</div>')+(!boss?'<div class="sub">普通怪物将在野外探索 75 秒后重现</div>':'')+(prev<3&&state.lv>=3?'<p class="gold">全员领悟绝技 · 天河落等</p>':'')+'<div class="actions">'+btn(boss&&state.area===2?'finish':'close',boss&&state.area===2?'查看结局':'继续探索',true)+'</div>')
+ const rows=[['经验','+'+xp],['铜钱','+'+(boss?180:18+o.n*4)],['星砂','+'+(boss?120:30)]];
+ if(o.fog)rows.push(['雾灵星砂','+20']);
+ if(story.hunt===3&&!story.paid){story.paid=true;rows.push(['悬赏达成','+125 钱'])}
+ if(reward)rows.push(['凝露丹','× 1']);
+ modal('win',boss?state.area===2?'天门重开':'镇守已破':'战斗胜利',grade
+  +'<p>'+(o.ambush?'背袭先手 · ':'')+'击败 '+titles[o.type]+(foes.length>1?'等 '+foes.length+' 只':'')+'</p>'
+  +'<div class="settle4">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'
+  +(prev<state.lv?'<h3 class="mint">境界提升　Lv. '+prev+' → Lv. '+state.lv+'</h3><div class="sub">精、神已回满　·　攻击 '+atk()+'　防御 '+def()+'</div>':'<div class="sub">距离升级还需 '+(need()-state.xp)+' 点经验</div>')
+  +(!boss?'<div class="sub">普通怪物将在野外探索 75 秒后重现</div>':'')
+  +(prev<3&&state.lv>=3?'<p class="gold">全员领悟绝技 · 天河落等</p>':'')
+  +'<div class="actions">'+btn(boss&&state.area===2?'finish':'close',boss&&state.area===2?'查看结局':'继续探索',true)+'</div>')
 }
 function rushSound(low=false){
  if(!musicOn||!ac||ac.state!=='running')return;

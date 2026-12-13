@@ -155,3 +155,7 @@
 }
 @media(max-height:510px) and (orientation:landscape){#fight{font-size:min(1.39vw,2.23vh)}.belt{gap:1em;padding-bottom:.4em}.marked{top:5em}.tag{font-size:1.12em}.minor button{padding:.26em}.cmdbar{margin:.18em auto}.skillMenu{bottom:7.5em;max-height:44vh}}
 
+
+.settle4{display:grid;gap:.35em;margin:.7em auto;max-width:22em;text-align:left}
+.settle4 div{display:flex;justify-content:space-between;background:#071e23a8;border:1px solid #f0d99c38;border-radius:.4em;padding:.45em .8em}
+.settle4 b{color:#ffe9b0}

@@ -42,7 +42,7 @@ function beginFight(o){
  for(const u of units)Object.assign(u,{next:period(u),turns:0,shield:0,status:{},block:false});
  if(o.ambush)for(const u of allies)u.next*=.38;
  battle={o,boss,allies,foes,units,now:0,round:0,clock:0,auto:o.demo?false:state.auto,speed:o.demo?1:state.speed,focus:foes[0],fx:null,pops:[],combo:0,wait:0,
-  before:{hp:state.hp,mp:state.mp,herb:state.herb}};
+  before:{hp:state.hp,mp:state.mp,herb:state.herb},banner:boss?foes[0].name:null};
  begin10(battle);prepare13(battle);initDuel14(battle);initRaid16(battle);initStar19(battle);teaching22(battle);hud();nextTurn();note(220,1,.1);note(330,.5,.08,.12)
 }
 function forecast(b,n=8){
@@ -166,7 +166,7 @@ function impact(f){
   const damage=Math.round(damage13(b,u,x,f,dragonDamage10(x,s,Math.max(1,Math.round(raw/s.hits))))),absorb=Math.min(damage,x.shield),taken=Math.min(x.hp,damage-absorb);
   x.shield-=absorb;hurt10(x,taken);
   if(!u.foe){b.combo++;const n=Math.round(taken*u.v[6]/100);if(n)u.hp=Math.min(u.max,u.hp+n)}
-  pop(x,(link?link+' ':crit?'暴击 ':!first?'':mult>1?'克制 ':mult<1?'抵抗 ':'')+(taken?'−'+taken:'格挡'),crit?'#ffe27d':x.foe?'#fff9d9':'#ffab93',crit);
+  pop(x,(link?link+' ':crit?'暴击 ':!first?'':mult>1?'克制 ':mult<1?'抵抗 ':'')+(taken?'−'+taken:'格挡'),crit?'#ffe27d':link?'#ffd166':mult>1?'#ffe9a8':x.foe?'#fff9d9':'#ffab93',crit||mult>1||!!link);
   x.hurt=b.clock;b.shake=b.clock;
   if(!x.foe&&x.counter&&x.hp&&(taken||absorb)&&last){let d=Math.min(u.hp,Math.ceil(x.atk*.85));hurt10(u,d);pop(u,'反击 −'+d,'#ffda7a')}
   if(!x.hp){x.status={};x.shield=0;continue}
