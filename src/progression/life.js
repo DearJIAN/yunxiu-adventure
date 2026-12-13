@@ -21,7 +21,7 @@ const bagItems=[
  {id:10,name:'冰魄针',cat:'throw',el:2,price:55,desc:'投掷单体造成水系伤害并有几率冰冻'},
  {id:11,name:'烈焰镖',cat:'throw',el:3,price:50,desc:'投掷单体造成火系伤害，可燃毒'}
 ];
-const itemGlyphs4=[-1,7,8,11,4,2,20,6,22,0,12,13];
+// 消耗品图集按物品 ID 排列，每行四格。
 const itemCats4={all:'全部',heal:'回复',buff:'辅助',throw:'投掷',mat:'材料'};
 function ensureItems4(s=state){
  if(!Array.isArray(s.items)||s.items.length<12){
@@ -43,7 +43,7 @@ function addItem4(id,n=1){
   state.items[0]=state.herb;
  }else state.items[id]=Math.max(0,(state.items[id]||0)+n);
 }
-const itemIcon4=id=>id===0?icon(7,'potion'):glyph(itemGlyphs4[id]);
+const itemIcon4=id=>`<span aria-hidden="true" class="tile cons4" style="background-position:${id%4/3*100}% ${Math.floor(id/4)*50}%"></span>`;
 let bagCat4='all';
 function itemBag(cat=bagCat4){
  bagCat4=cat;ensureItems4();

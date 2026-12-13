@@ -148,5 +148,6 @@ article.sysMenu{width:min(94vw,66em);max-height:90vh;overflow:auto;padding:1.4em
 .miniBtn:hover{border-color:#ffe2aa;color:#fff3c8;background:#1a2c22cc}
 .itemTabs4{flex-wrap:nowrap!important;gap:.35em}
 .itemTabs4 button{padding:.38em .9em;white-space:nowrap}
+.tile.cons4{background-image:var(--consumables);background-size:400% 300%;border-radius:0}
 .skillRow .tile{width:2.5em;height:2.5em;flex:0 0 2.5em}
 @media(max-width:760px){.sysGrid{grid-template-columns:1fr}.sysNav{display:grid;grid-template-columns:repeat(3,1fr)}.sysHero{grid-template-columns:4em 1fr}.sysHero img{width:4em;height:4.6em}}

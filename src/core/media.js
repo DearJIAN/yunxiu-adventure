@@ -78,6 +78,7 @@ const imageFiles = {
   "stage18": "assets/stage18.webp",
   "steps": "assets/steps.webp",
   "street18": "assets/street18.webp",
+  "consumables": "assets/consumables.webp",
   "tactics": "assets/tactics.webp",
   "tides": "assets/tides.webp",
   "tower19": "assets/tower19.webp",

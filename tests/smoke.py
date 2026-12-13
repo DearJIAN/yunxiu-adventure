@@ -37,7 +37,19 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 87")
+    assert page.evaluate("Object.keys(images).length === 88")
+    assert page.evaluate("""() => {
+        const grid = document.createElement('div');
+        grid.innerHTML = bagItems.map(it => itemIcon4(it.id)).join('');
+        document.body.append(grid);
+        const icons = [...grid.querySelectorAll('.cons4')].map(el => getComputedStyle(el));
+        const ok = icons.length === 12 && icons.every((s, i) =>
+            s.backgroundImage.includes('consumables.webp') &&
+            Math.abs(parseFloat(s.backgroundPositionX) - i % 4 * 100 / 3) < .01 &&
+            parseFloat(s.backgroundPositionY) === Math.floor(i / 4) * 50);
+        grid.remove();
+        return ok;
+    }""")
     click(page, "continue15")
     page.evaluate("save()")
     # 新档进度门：主线未推进时各系统未开启。

@@ -44,7 +44,8 @@ const itemTile=[0,4,8,1,5,9,2,6,3,10,7,11];
 const itemStory=['青竹为鞘，初行山野时的随身佩剑。','白衣青缘，绣着山间竹叶。','一缕青丝编成的平安结。','剑身如一泓清溪，出鞘时水光随行。','银丝织出千层清浪，袖底凉风不散。','金枫凝露，封住了丹枫渡的一叶秋色。','剑鸣似凤啼，余焰将暮云染成赤金。','以赤羽缀肩，金线勾出浴火的凤凰。','孤月藏锋，挥剑时有流星相随。','玲珑玉中自有明月，照彻心神。'];
 function icon(n,kind='items'){
  if(kind==='items')return gearIcon(n);
- if(kind==='potion')return '<span class="tile items" style="background-position:100% 50%"></span>';let idx=kind==='items'?itemTile[n]:n,cols=kind==='items'?4:3;
+ if(kind==='potion')return itemIcon4(0);
+ let idx=kind==='items'?itemTile[n]:n,cols=kind==='items'?4:3;
  return '<span aria-hidden="true" class="tile '+kind+'" style="background-position:'+idx%(cols)/(cols-1)*100+'% '+Math.floor(idx/cols)/(cols-2)*100+'%"></span>'
 }
 function loot(i){
