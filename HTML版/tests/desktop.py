@@ -12,6 +12,7 @@ ROOT = HERE.parent
 
 
 def main():
+    subprocess.run(["node", "--test", str(HERE / "launcher.cjs")], cwd=ROOT, check=True)
     smoke.main()
     sys.stdout.flush()
     command = ["node", str(ROOT / "start.cjs"), "--no-open", "--port=0"]
@@ -26,7 +27,7 @@ def main():
                                cwd=ROOT, check=True)
         finally:
             server.terminate()
-    print("PASS HTML desktop (smoke, album27, market28)")
+    print("PASS HTML desktop (launcher, smoke, album27, market28)")
 
 
 if __name__ == "__main__":

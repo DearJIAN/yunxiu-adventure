@@ -19,7 +19,7 @@
 | 开发 | [代码地图](Godot版/docs/CODE-MAP.md) · [工程结构](Godot版/docs/ARCHITECTURE.md) · [模块开发](Godot版/docs/MODULE-DEVELOPMENT.md) | [代码地图](HTML版/docs/CODE-MAP.md) · [工程结构](HTML版/docs/ARCHITECTURE.md) · [模块开发](HTML版/docs/MODULE-DEVELOPMENT.md) |
 | 验收 | [维护手册](Godot版/docs/MAINTENANCE.md) · [同档对照](Godot版/docs/notes/2026-12-13-html28-parity.md) | [维护手册](HTML版/docs/MAINTENANCE.md) · [浏览器回归](HTML版/tests/desktop.py) |
 
-每个版本都可以单独复制整个文件夹运行。Godot 初次启动需要等待本地资源导入。HTML 默认地址为 <http://127.0.0.1:25325/>。如果旧目录中的服务还占用该端口，先关闭旧服务窗口，再从新版目录启动。保持浏览器配置与地址相同可以沿用网页进度。
+每个版本都可以单独复制整个文件夹运行。Godot 初次启动需要等待本地资源导入。HTML 默认地址为 <http://127.0.0.1:25325/>。重复启动时会核对已运行的首页、脚本和样式，内容一致时直接打开原地址。保持浏览器配置与地址相同可以沿用网页进度。
 
 ## 两版画面
 

@@ -8,7 +8,7 @@
 
 | 从哪里进入 | 顺着哪里读 |
 | --- | --- |
-| 启动游戏 | [启动脚本](../启动游戏.cmd) → [start.cjs](../start.cjs) → [index.html](../index.html) → [main.js](../src/core/main.js) 的媒体加载、输入事件与 `loop()` |
+| 启动游戏 | [启动脚本](../启动游戏.cmd) → [start.cjs](../start.cjs)（端口已用时由 `sameClient()` 核对网页，见[启动回归](../tests/launcher.cjs)）→ [index.html](../index.html) → [main.js](../src/core/main.js) 的媒体加载、输入事件与 `loop()` |
 | 鼠标与键盘 | [main.js](../src/core/main.js) 处理键盘与画布 → [ui.js](../src/ui/ui.js) 处理面板按钮 `data-do`、`modal()` 和 HUD → [pad.js](../src/ui/pad.js) 保留历史兼容层 |
 | 系统入口与进度门 | [progress.js](../src/core/progress.js) 的 `gateOpen()` 按序章 `phase` 与正传 `step` 判定开启；百事抽屉、快捷键、面板按钮与 HUD 按钮在入口处拦截。老存档标记 `legacy` 全部开启 |
 | 伙伴入队 | `joinedHeroes()` 按 `phase`/`step` 判定已入队伙伴，`syncParty()` 过滤出战队伍；章节高潮战用 `beginFight` 的 `guest` 客将助战，章后正式入队 |

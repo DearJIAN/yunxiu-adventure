@@ -26,7 +26,9 @@ node start.cjs --no-open
 
 使用 Node.js 22+，默认打开或手动访问 `http://127.0.0.1:25325/`。浏览器刷新会重读源码；页内存档会保留。临时测试可改用 `node start.cjs --port=0 --no-open`，终端会打印独立地址。
 
-仅执行测试时需要 Python 3、Playwright 和已安装的桌面 Chrome。电脑端完整回归由 [desktop.py](../tests/desktop.py) 统一启动。本机 Windows 使用以下解释器。
+双击启动器时，如端口已有服务，`start.cjs` 会比对首页及该页引用的全部脚本和样式，忽略 LF 和 CRLF 的差异。检查超时、重定向、内容不符时均保留冲突提示。调试本目录的新素材、音乐或服务逻辑时，请单独使用空闲端口。可用 `node --test tests/launcher.cjs` 验证重复启动行为。
+
+执行完整测试时需要 Python 3、Playwright 和已安装的桌面 Chrome。电脑端完整回归由 [desktop.py](../tests/desktop.py) 统一启动。本机 Windows 使用以下解释器。
 
 ```powershell
 $yunxiuPython = 'D:\TOOLS\miniconda_envs\newyolo\python.exe'

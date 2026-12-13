@@ -2,7 +2,7 @@
 
 const {createServer} = require('node:http');
 const {createReadStream} = require('node:fs');
-const {stat} = require('node:fs/promises');
+const {stat, readFile} = require('node:fs/promises');
 const {join, extname} = require('node:path');
 const {execFile} = require('node:child_process');
 
@@ -63,8 +63,50 @@ const server = createServer(async (req, res) => {
  res.once('close', () => stream.destroy());
  stream.pipe(res);
 });
-server.on('error', error => {
+
+// Preserve the browser's save origin when the game is already open. The old
+// 28.0 server has no version endpoint, so check the page and all JS/CSS files.
+async function sameClient(url) {
+ const signal = AbortSignal.timeout(5000);
+ try {
+  const page = await readFile(join(__dirname, 'index.html'), 'utf8');
+  const files = [...page.matchAll(/(?:href|src)="(src\/[a-z]+\/[\w-]+\.(?:css|js))"/g)];
+  if (!files.length) return false;
+  for (const file of ['', ...files.map(match => match[1])]) {
+   const local = file ? await readFile(join(__dirname, file), 'utf8') : page;
+   const response = await fetch(url + file, {signal, redirect:'error'});
+   if (response.status !== 200 ||
+       response.headers.get('content-type') !== types[extname(file || 'index.html')] ||
+       !response.headers.has('content-length') ||
+       Number(response.headers.get('content-length')) > Buffer.byteLength(local) * 2) {
+    await response.body?.cancel();
+    return false;
+   }
+   if ((await response.text()).replaceAll('\r\n','\n') !== local.replaceAll('\r\n','\n')) return false;
+  }
+  return true;
+ } catch {
+  return false;
+ }
+}
+
+function openGame(url) {
+ const [command, args] = process.platform === 'win32'
+  ? ['rundll32.exe', ['url.dll,FileProtocolHandler',url]]
+  : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
+ execFile(command, args, error => {
+  if (error) console.error('Open the URL above in your browser.');
+ });
+}
+
+server.on('error', async error => {
  if (error.code === 'EADDRINUSE') {
+  const url = 'http://' + host + ':' + port + '/';
+  if (autoOpen && await sameClient(url)) {
+   console.log('Game already running at ' + url);
+   openGame(url);
+   return;
+  }
   console.error('Port ' + port + ' is already in use. Check for a running copy of this game.');
  } else {
   console.error(error.message);
@@ -74,11 +116,5 @@ server.on('error', error => {
 server.listen(port, host, () => {
  const url = 'http://' + host + ':' + server.address().port + '/';
  console.log(url);
- if (!autoOpen) return;
- const [command, args] = process.platform === 'win32'
-  ? ['rundll32.exe', ['url.dll,FileProtocolHandler',url]]
-  : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
- execFile(command, args, error => {
-  if (error) console.error('Open the URL above in your browser.');
- });
+ if (autoOpen) openGame(url);
 });
