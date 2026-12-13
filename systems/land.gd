@@ -313,6 +313,7 @@ func move(dt,dir,fast=false):
   var v=at-old
   g.heading=posmod(roundi(atan2(v.x,-v.y)*4/PI),8)
   set_pos(at)
+  if room<0: g.modules.house.walk(v.length())
   face_time+=dt*(15 if fast else 10)
   if last_step<=0:
    g.modules.music.chime("step",0.95+sin(elapsed*3)*0.06)

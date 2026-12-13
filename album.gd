@@ -18,7 +18,16 @@ var song=0
 var chosen_song=-1
 
 func picture(key):
- if not textures.has(key): textures[key]=load("res://assets/"+key+".webp")
+ if not textures.has(key):
+  textures[key]=load("res://assets/"+key+".webp")
+  # Same alpha cutoff as petAtlas11. Keep source atlases untouched.
+  if key=="pets":
+   var img=textures[key].get_image()
+   if img.is_compressed(): img.decompress()
+   img.convert(Image.FORMAT_RGBA8)
+   var pixels=img.get_data()
+   for index in range(3,pixels.size(),4): pixels[index]=clampi(roundi((pixels[index]-166)*5.6),0,255)
+   textures[key]=ImageTexture.create_from_image(Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_RGBA8,pixels))
  return textures[key]
 
 func tile(key,n,cols,rows,center,side):

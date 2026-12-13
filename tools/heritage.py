@@ -10,7 +10,7 @@ folkGoods goods28 stock matSites resources townNames npcNames voices extraDrops
 heroRects ladyRects monsterRects mageRects12 emberRects12 spellRects fxRects4 auraRects4 badges auras spiritColors
 pairs10 chains10 joint10 namesFx normal guard bossCards10 phases10 clues10 tests22 ranks22 trials13 stages13 chapterStart13 vows13 arc13 tales13 finalEcho13 follow13 paths13
 season14 role14 acts14 seasons14 notes14 skills14 clues14 sprites14 orders14 cookLabels14 scents14 bells14 riders14
-bays16 hulls16 bottles16 cargo16 story16 seaVoices16 finds16 tips16 foe16 breeds17 rods17 trophies17
+bays16 hulls16 bottles16 cargo16 mail16 fav16 price16 guest16 grid16 story16 seaVoices16 finds16 tips16 foe16 breeds17 rods17 trophies17
 actors18 acts18 namesGate18 tales18 starMobs19 stars19 floors19 paths19 pathInfo19 skyModes19
 tales20 doors20 switches20 paths20 species21 crops21 mile21 homes21 regions23 cards23 cardGates23 titles23
 scripts25 shapes25 scenes25 tails25 colors25 target25 seed25 labels12 guide13 lessons short15 tales26
