@@ -1,0 +1,70 @@
+# Godot 版代码地图
+
+[首页](../README.md) · [工程结构](ARCHITECTURE.md) · [模块开发](MODULE-DEVELOPMENT.md) · [维护手册](MAINTENANCE.md)
+
+以下路径从 `Godot版/` 开始。游戏主入口是 [project.godot](../project.godot)，运行脚本使用 `res://` 指向本目录。测试名对应 [tests/](../tests) 下同名 `.gd` 文件。
+
+## 先找入口
+
+| 玩家现象 | 第一处检查 | 再往下看 |
+| --- | --- | --- |
+| 游戏没进封面 | [启动器](../启动游戏.cmd)、[主场景](../valley.tscn)、[valley.gd](../valley.gd) 的 `_ready()` | [journey.gd](../journey.gd) 的 `init_game()` 读取表、构造模块、恢复自动档 |
+| 鼠标点偏或按键无响应 | [valley.gd](../valley.gd) 的 `_input()`、`_draw()` | [album.gd](../album.gd) 的 `hit()` 与 [page.gd](../systems/page.gd) 的 `click()`、`key()`，跑 `desktop`、`controls` |
+| 返回层级不对 | [journey.gd](../journey.gd) 的 `open_mode()`、`leave_mode()`、`resume_field()` | 仙册自有 `open_page()`、`back_page()`、`close_book()`，活动面板自有 `back()` |
+| 人物未出现或活动未开启 | [journey.gd](../journey.gd) 的 `gate()`、`party_size()`、`recruit()` | [drama.gd](../systems/drama.gd) 的 `finish_scene()`，查 [gateTable](../data/heritage.json) |
+| 旧卷显示空白 | [records.gd](../systems/records.gd) 的 `read_pack()`、`decode()`、`native()` | [journey.gd](../journey.gd) 的 `decode_html()`，核对普通或测试模式、存档键、文件位置，跑 `archive` |
+| 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan` 和 `-CompareHtml` |
+
+## 画面与旅程
+
+| 代码 | 负责内容和关键函数 | 回归 |
+| --- | --- | --- |
+| [valley.gd](../valley.gd) | 主循环、触发物、采集、接敌、快捷键，`prepare()`、`interact()` | play、land |
+| [land.gd](../systems/land.gd) | 七境道路、寻路、雷达、天气、迷雾、怪物追击，`prepare()`、`route()`、`reveal()`、`tick()` | land、verify |
+| [town.gd](../systems/town.gd) 与 [village.gd](../systems/village.gd) | 云桥街道与室内行走、房间地图、居民和门，`populate()`、`activate()` | town、story |
+| [drama.gd](../systems/drama.gd) | 封面、序章、对白、支线、入队、35 幕选择与结局，`start()`、`chat()`、`perform()`、`guide()` | story、play、verify |
+| [chapters.gd](../systems/chapters.gd) | 行记、追踪、往事和终章，`follow()`、`recap()` | screens、play |
+| [cartography.gd](../systems/cartography.gd) | 地图和秘境共用此脚本，注册为两个实例 `map` 与 `realm` | land、screens |
+| [hub.gd](../systems/hub.gd) | 百事一览、山河长卷、推荐和称号，`recount()`、`pin()`、`go()` | hub |
+| [guide.gd](../systems/guide.gd) 与 [manual.gd](../systems/manual.gd) | 实景教学的临时进度与操作手册，`demo()`、`end()`、`practice()` | manual |
+| [music.gd](../systems/music.gd) | 场景曲、试听、音量、环境声与动作音，`scene_track()`、`sync()` | screens、desktop |
+
+## 仙册、城镇服务与成长
+
+| 代码 | 负责内容和关键函数 | 回归 |
+| --- | --- | --- |
+| [album.gd](../album.gd) 与 [cloud.gd](../systems/cloud.gd) | 七卷、人物切换、列表选择、预览、物品与档案。实际绘制在 `team()`、`browse()`、`notes()` 和 `archives()` | cloud、screens、desktop、controls |
+| [records.gd](../systems/records.gd) | 个人偏好、读写、覆盖确认、合卷和回退，`request_slot()`、`commit_slot()`、`replace_journey()` | archive、screens |
+| [shop.gd](../systems/shop.gd) | 城镇服务、买卖、委托入口、散件与宝箱，`describe()`、`brew()`、`folk()`、`loot()` | market |
+| [craft.gd](../systems/craft.gd) 与 [forge.gd](../systems/forge.gd) | 收取装备、词条、洗练、镶嵌、觉醒、回收、属性比较与琢玉阁 | artisan |
+| [practice.gd](../systems/practice.gd) | 境界、心魔、经脉、流派、委托，`rise()`、`learn()`、`board()` | practice |
+| [journal.gd](../systems/journal.gd) | 妖物、装备图鉴与成就领奖 | verify |
+| [lab.gd](../systems/lab.gd) | F2 观星台、测试档和定制模板，`enter()`、`bind_templates()`、`finish_lab()` | lab、archive |
+
+注意根目录的 `album.gd` 管理菜单。下表中的 `systems/album.gd` 专门负责灵兽留影。
+
+## 战斗与活动
+
+| 代码 | 负责内容和关键函数 | 回归 |
+| --- | --- | --- |
+| [duel.gd](../duel.gd) | 遭遇、时间轴、胜负、试战快照。查 `begin()`、`next_actor()`、`tick_fight()`、`victory()`、`finish_trial()` | battle、play、challenges |
+| [clash.gd](../systems/clash.gd) | 选招、目标、消耗、五行连锁、治疗、合击与自动战斗，`blocked()`、`cast()`、`impact()`、`ai()` | tactics |
+| [arena.gd](../systems/arena.gd) 与 [outcome.gd](../systems/outcome.gd) | 战斗舞台、轮盘、技能与物品选择、镜头特效、结算 | battle |
+| [frost.gd](../systems/frost.gd) 与 [manuals.gd](../systems/manuals.gd) | 寒渊分阶段战斗、合击谱与十二心诀演武 | frost、manuals、challenges |
+| [house.gd](../systems/house.gd) | 栖云小筑、陈设、栽种、来信、邀茶与灵宠 | house |
+| [fish.gd](../systems/fish.gd) | 选钓场、鱼讯、起竿、图鉴、鱼池和委托 | fish |
+| [sail.gd](../systems/sail.gd) | 航路、停靠、买卖、船只、漂瓶、海战与分支回放 | sail |
+| [tides.gd](../systems/tides.gd) | 归潮双难度、七燕、前尘卷、新周目和归来结局 | tides、challenges |
+| [spire.gd](../systems/spire.gd) | 三难度九层、星印、商店、层间保存与继续 | spire、challenges |
+| [seasons.gd](../systems/seasons.gd) | 四人同游、小游戏、专属战斗和招式 | seasons |
+| [case.gd](../systems/case.gd) | 雨夜探案、调查、证词、推理和提示 | case |
+| [feast.gd](../systems/feast.gd) | 春宴请帖、访客选择、桌席与落款 | feast |
+| [album.gd](../systems/album.gd) | 取景、镜头、评分、相册和 PNG，`shoot()`、`export_picture()` | photos |
+| [theatre.gd](../systems/theatre.gd) | 四折皮影戏、摆影、助演、尾声和称号 | theatre |
+
+## 数据与工具
+
+- [catalog.json](../data/catalog.json) 保存装备、战技、物产、地图线段和剧情表。[heritage.json](../data/heritage.json) 保存玩法用表、模块初值和门槛。[layout.json](../data/layout.json) 保存桌面仙册各区域尺寸。
+- [catalog.py](../tools/catalog.py)、[heritage.py](../tools/heritage.py)、[skin.py](../tools/skin.py) 是从基准版重新提取表与装饰的维护工具。它们会更新正式文件。日常启动与回归不需要执行。
+- [reference.py](../tools/reference.py) 生成临时桌面对照图。[compare_html.py](../tools/compare_html.py) 与 [compare_html.gd](../tools/compare_html.gd) 比较同一批条件下两套运行时的结果。
+- [verify.ps1](../tools/verify.ps1) 负责导入、运行、判错和选择性归档。[suite.gd](../tests/suite.gd) 为每组生成独立存档区域。普通回归不会改写已发布的[图册](shots/README.md)。

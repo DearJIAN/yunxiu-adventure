@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://tqa65nf1cwfi"]
+
+[ext_resource type="Script" uid="uid://byhkovm5q46c0" path="res://valley.gd" id="1_mfsay"]
+
+[node name="ListeningValley" type="Node2D" unique_id=771745693]
+script = ExtResource("1_mfsay")

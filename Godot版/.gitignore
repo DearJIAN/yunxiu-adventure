@@ -1,0 +1,13 @@
+.godot/
+*.log
+.mcp.json
+__pycache__/
+*.pyc
+*.zip
+*.pck
+export_credentials.cfg
+/build/
+/exports/
+/journey-*.json
+/行旅-*.json
+/留影/

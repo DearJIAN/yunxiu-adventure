@@ -1,0 +1,224 @@
+extends "res://systems/page.gd"
+## Score playback uses the original 28 tracks. Short chimes, footfalls, water
+## and wind are synthesized separately, with independent volume settings.
+const LEAD=["竹笛","琵琶","二胡","竹笛","古筝","二胡","二胡","琵琶","琵琶","二胡","竹笛","古筝","二胡","琵琶","二胡","琵琶","古筝","竹笛","二胡","竹笛","古筝","二胡","古筝","琵琶","二胡","竹笛","古筝","琵琶"]
+const RATE=22050
+var fx=[]
+var sounds={}
+var wind
+var rain
+var player=0
+var last_chime=-2.0
+var next_bird=6.0
+var start=0
+var dragging=-1
+var custom=-1
+var beats=0.0
+var generator=RandomNumberGenerator.new()
+var silent=false
+var volume=0.0
+
+func sample(tone):
+ var noise=tone in ["wind","rain"]
+ var spec={"choose":[739.99,0.15,0.24],"confirm":[987.77,0.44,0.25],"turn":[493.88,0.24,0.24],"strike":[153,0.21,0.45],"magic":[622.25,0.67,0.26],"step":[85,0.075,0.26],"wind":[0,2.4,0.26],"rain":[0,2.1,0.17],"bird":[1980,0.52,0.09],"win":[783.99,1.1,0.28]}[tone]
+ var count=int(spec[1]*RATE)
+ var bytes=PackedByteArray()
+ bytes.resize(count*2)
+ var low=0.0
+ var slow=0.0
+ for i in range(count):
+  var t=float(i)/RATE
+  var f=float(i)/count
+  var m=TAU*spec[0]*t
+  var a=generator.randf_range(-1.0,1.0)
+  low=lerpf(low,a,0.28)
+  slow=lerpf(slow,low,0.042)
+  var v=0.0
+  match tone:
+   "wind": v=(slow+0.05*low)*min(1,350*min(f,1-f))
+   "rain": v=(low*0.48+a*0.21)*min(1,350*min(f,1-f))
+   "step": v=low+slow+sin(m)*0.12
+   "strike": v=slow+low+sin(m*(1-0.42*f))*0.46
+   "bird": v=sin(m+sin(t*19)*42)*sin(f*PI*2)*sin(f*PI*2)
+   "magic": v=sin(m)*0.44+sin(m*1.498)*0.25+sin(m*2.007)*0.17+low*0.18
+   "win": v=0.4*sin(m)+0.26*sin(m*1.25)+0.2*sin(m*1.5)+0.11*sin(m*2)
+   _: v=sin(m)*0.64+sin(m*2.006)*0.23+sin(m*3.9)*0.05
+  if not noise: v*=min(1.0,t*224)*exp(-f*4.5)*minf(1.0,(1-f)*22)
+  bytes.encode_s16(2*i,clampi(roundi(32760*v*spec[2]),-32766,32766))
+ var stream=AudioStreamWAV.new()
+ stream.format=AudioStreamWAV.FORMAT_16_BITS
+ stream.mix_rate=RATE
+ stream.data=bytes
+ if noise:
+  stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+  stream.loop_end=count
+ return stream
+
+func layer(stream=null):
+ var node=AudioStreamPlayer.new()
+ g.add_child(node)
+ node.volume_db=-80
+ if stream:
+  node.stream=stream
+  node.play()
+ return node
+
+func setup():
+ generator.seed=2812
+ for name in ["choose","confirm","turn","strike","magic","step","wind","rain","bird","win"]: sounds[name]=sample(name)
+ for j in range(6): fx.append(layer())
+ wind=layer(sounds.wind)
+ rain=layer(sounds.rain)
+ g.audio.volume_db=-80
+
+func chime(tone="choose",pitch=1.0):
+ if silent or not s.music or not g.prefs[5] or not fx: return
+ if tone=="choose":
+  if elapsed-last_chime<0.09: return
+  last_chime=elapsed
+ var channel=fx[player]
+ channel.stream=sounds[tone]
+ channel.volume_db=linear_to_db(g.prefs[5]*0.0055)
+ channel.pitch_scale=pitch
+ channel.play()
+ player=(player+1)%fx.size()
+
+func scene_track():
+ if g.screen=="title": return 12
+ if g.screen=="mode":
+  if g.current=="music" and g.chosen_song>=0: return g.chosen_song
+  var owner=g.modules[g.current]
+  if owner.has_method("track_id"): return owner.track_id()
+  if g.current=="chapters" and s.step==35: return 12
+  if g.current=="hub" and owner.get("atlas"): return 12
+  var songs={"house":11,"forge":11,"shop":7,"sail":19,"fish":18,"case":22,"spire":25,"feast":26,"album":16,"manuals":25,"theatre":20,"frost":10,"tides":13}
+  if songs.has(g.current): return songs[g.current]
+ if g.screen=="fight":
+  if g.battle.has("song"): return g.battle.song
+  if custom>=0: return custom
+  return 9 if g.mobs and g.mobs[0].type==7 else 8
+ return 7 if x.story.room>=0 else s.area
+
+func sync(dt):
+ var n=clampi(scene_track(),0,27)
+ if g.song!=n:
+  g.song=n
+  g.audio.stream=load("res://music/%02d.mp3"%n)
+  g.audio.play()
+  volume=0
+ var is_on=s.music and not silent
+ g.audio.stream_paused=not is_on
+ volume=move_toward(volume,0.36*g.prefs[4]/100.0,dt*0.74)
+ g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
+ var outdoors=g.screen=="field" and x.story.room<=0
+ var ambience=(1.0 if outdoors else 0.08)*g.prefs[6]/100.0 if is_on else 0.0
+ wind.volume_db=linear_to_db(maxf(0.00001,ambience*(0.68+0.23*sin(elapsed*0.6))))
+ var wet=g.modules.land.weather() in [1,2]
+ rain.volume_db=linear_to_db(maxf(0.00001,ambience*(0.65 if wet else 0.06)))
+ if outdoors and elapsed>next_bird:
+  next_bird=elapsed+generator.randf_range(8,22)
+  if not wet and s.clock>=320 and s.clock<1100 and g.prefs[6]: chime("bird",generator.randf_range(0.72,1.21))
+ if not is_on:
+  for node in fx:
+   if node.playing: node.stop()
+
+func enter(arg):
+ g.chosen_song=g.song if arg==null else int(arg)
+ start=(g.chosen_song/12)*12
+ dragging=-1
+
+func back():
+ g.chosen_song=-1
+ dragging=-1
+ super.back()
+
+func key(k):
+ match k:
+  KEY_I,KEY_ESCAPE: back()
+  KEY_SPACE: g.sound()
+  KEY_PAGEUP: turn(-1)
+  KEY_PAGEDOWN: turn(1)
+  KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN:
+   var delta={KEY_LEFT:-1,KEY_RIGHT:1,KEY_UP:-2,KEY_DOWN:2}[k]
+   g.play_song(cycle(g.chosen_song+delta,28))
+   start=g.chosen_song/12*12
+
+func turn(n):
+ start=clampi(start+n*12,0,24)
+
+func click(at,b,pressed):
+ if not pressed:
+  if b==1 and dragging>=0:
+   g.modules.records.set_pref(4+dragging,g.prefs[4+dragging])
+   dragging=-1
+  return
+ if b in [4,5]: return turn(2*b-9)
+ if b!=1 or absf(at.y-548)>18: return
+ for j in range(3):
+  if absf(at.x-318-j*310)<=115:
+   dragging=j
+   motion(at)
+
+func motion(at):
+ if dragging>=0: g.prefs[4+dragging]=clampi(roundi((at.x-215-310*dragging)/2.06),0,100)
+
+func time_fmt(t):
+ return "%02d:%02d"%[int(t)/60,int(t)%60]
+
+func draw():
+ shell("栖 云 曲 集",980,627)
+ var i=g.chosen_song
+ var col=Color("17293c")
+ g.draw_rect(Rect2(156,53,968,613),Color(col,0.66))
+ center("—   栖 云 曲 集   —",150,94.5,980,27,GOLD)
+ g.draw_rect(Rect2(178,130,924,1),Color("d2b77480"))
+ cover("lake",Rect2(175,147,371,357))
+ g.modules.cloud.gradient("discShadow",Rect2(175,147,371,357),[Color("00182222"),Color("001524fd")],1)
+ var pt=Vector2(360,265)
+ g.draw_set_transform(pt,0 if not s.music or g.prefs[3] else elapsed*TAU/26)
+ var bridge=g.picture("bridge")
+ var points=PackedVector2Array()
+ var uv=PackedVector2Array()
+ var aspect=Vector2(float(bridge.get_height())/bridge.get_width(),1)
+ for n in range(80):
+  var v=Vector2.from_angle(n*TAU/80)
+  points.append(v*91)
+  uv.append(v*aspect*0.5+Vector2.ONE*0.5)
+ g.draw_polygon(points,PackedColorArray([Color.WHITE]),uv,bridge)
+ g.draw_arc(Vector2.ZERO,62,0,TAU,128,Color("0f2c35bc"),59,true)
+ g.draw_arc(Vector2.ZERO,33,0,TAU,128,Color("f8da97"),1.3,true)
+ g.draw_arc(Vector2.ZERO,91,0,TAU,128,Color("fde9ae"),1.3,true)
+ for j in range(12): g.draw_arc(Vector2.ZERO,38+j*4,0,TAU,120,Color("defbff31"),0.8,true)
+ g.draw_circle(Vector2.ZERO,8,GOLD,true,-1,true)
+ g.draw_circle(Vector2.ZERO,5,INK,true,-1,true)
+ center("樂",-28,-52,56,20,GOLD)
+ g.draw_set_transform(Vector2.ZERO)
+ center(d.titles12[i],184,382,352,24,GOLD)
+ var song_time=g.audio.get_playback_position()
+ var length=g.audio.stream.get_length()
+ meter(218,396,284,4,song_time,length,WHITE)
+ center(time_fmt(song_time)+" / "+time_fmt(length) if s.music else "点击曲目试听",177,427,367,15,WHITE)
+ choice("静音" if s.music else "开启声音",299,448,121,g.sound,false,36)
+ for k in range(start,min(28,start+12)):
+  var r=Rect2(567+k%2*268,148+(k-start)/2*57,261,50)
+  var active=k==i
+  var tint=Color("2a4252") if not r.has_point(mouse) else Color("375566")
+  if active: g.modules.cloud.gradient("music-active",r,[Color("fff7d8"),Color("d6ac69")])
+  else: g.draw_rect(r,tint)
+  var fg=INK if active else WHITE
+  label("%02d"%(k+1),r.position.x+18,r.position.y+31,19,fg)
+  label(d.titles12[k],r.position.x+52,r.position.y+22,17,fg)
+  label(d.labels12[k]+" · "+LEAD[k],r.position.x+52,r.position.y+41,13,fg)
+  g.hit(r,g.play_song.bind(k))
+ choice("‹",915,73,37,turn.bind(-1),false,31,19,start>0)
+ center("%d / 3"%(1+start/12),955,94,62,15,WHITE)
+ choice("›",1020,73,37,turn.bind(1),false,31,19,start<24)
+ for j in range(3):
+  var left=215+j*310
+  var pct=g.prefs[j+4]
+  label(["乐曲","音效","环境"][j],left-43,553,16,GOLD)
+  meter(left,544,206,7,pct,100,Color("f7ce83"))
+  g.draw_circle(Vector2(left+pct*2.06,547),7,Color("ebc079"),true,-1,true)
+  label(pct,left+220,553,16,WHITE)
+ center("音色由程序合成。离开曲集后自动回到当前场景。按 I 打开或关闭。",224,592,831,15,WHITE)
+ choice("返回游戏",579,614,123,back)
