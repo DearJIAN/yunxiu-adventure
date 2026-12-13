@@ -5,7 +5,7 @@
 .sky26 *{box-sizing:border-box}
 #panel .sky26 button{background:none;border:0;border-radius:0;padding:.25em .45em;font:inherit;transform:none;box-shadow:none;color:#103f52;text-shadow:0 1px #fff9;cursor:pointer}
 #panel .sky26 button:disabled{opacity:.55;cursor:default}
-#panel .sky26 button:enabled:hover,#panel .sky26 button.kbFocus{color:#893b13;filter:brightness(1.09);background-color:#fff5b977}
+#panel .sky26 button:enabled:hover,#panel .sky26 button.kbFocus{color:#893b13;filter:brightness(1.09)}
 .sky26 :is(.jadeIcon,.smallIcon){display:inline-block;aspect-ratio:1;flex:none;vertical-align:middle;background:var(--jade26) no-repeat 0 0/400% 300%}
 .sky26 .smallIcon{background-image:var(--icons26);background-size:400% 600%}
 .mount26,.mist26{position:fixed;inset:0;pointer-events:none;z-index:-1}
@@ -20,7 +20,7 @@
 .sky26 footer{position:absolute;bottom:.7%;height:12%;display:flex;align-items:end;justify-content:space-around;left:1%;right:1%;border-bottom:.28em double #1b8e91;background:linear-gradient(transparent,#ecffffdf 75%,#78d0d7ad)}
 #panel .sky26 footer button{height:100%;width:11.7%;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:.05em;padding:0 0 .12em;font-size:1.08em;font-weight:bold}
 .sky26 footer .jadeIcon{height:76%;transition:transform .2s;filter:drop-shadow(0 3px 2px #06445288)}
-.sky26 footer button:is(:hover,[aria-pressed=true]) i,.rail26 [aria-pressed=true] i,.circle26 [aria-pressed=true] i{transform:translateY(-.23em) scale(1.13);filter:drop-shadow(0 0 .27em #ffb400) drop-shadow(0 0 .5em #fff47f) saturate(1.3)}
+.sky26 footer button[aria-pressed=true] i,.rail26 [aria-pressed=true] i,.circle26 [aria-pressed=true] i{transform:translateY(-.23em) scale(1.13);filter:drop-shadow(0 0 .27em #ffb400) drop-shadow(0 0 .5em #fff47f) saturate(1.3)}
 #panel .sky26 footer [aria-pressed=true]{color:#7d390a;background:radial-gradient(ellipse at bottom,#ffee80,transparent 70%)}
 .glass26{background:linear-gradient(115deg,#efffffed,#c2e9fddb 60%,#eaf7ffee);border:.22em double #187987;box-shadow:inset 0 0 0 .16em #fff9,inset 0 0 1em #51bcb866,0 .24em .48em #175b7940;min-width:0;min-height:0;border-radius:.5em;overflow:auto;scrollbar-width:thin;scrollbar-color:#439baf #cfeefe}
 #panel .glass26 h3{display:flex;justify-content:center;align-items:center;gap:1.1em;margin:0;min-height:2.1em;background:linear-gradient(#5ca8bb,#edffff 25%,#a5eee1 76%,#55a5ae);color:#17414c;border-bottom:3px double #31768c;text-shadow:0 1px white;font:bold 1.4em var(--kai);letter-spacing:.14em}
@@ -151,6 +151,7 @@
  .alone26 .person26{max-width:65%;flex-basis:65%}
 }
 
+.tile.market28{background-image:url(../../assets/market28.webp);background-size:400% 400%;border-radius:0}
 /* 27.0 · 桌面仙册 */
 .rim27,.rim27 svg{position:fixed;inset:0;pointer-events:none}
 .rim27{border:.34em double #e5ce94;z-index:2}
@@ -165,7 +166,7 @@
 #panel .sky26 button:focus-visible,#panel .sky26 button.kbFocus{outline:2px solid #b57324;outline-offset:-3px}
 #panel .sky26 button:enabled:active{transform:translateY(.1em);filter:brightness(.89)}
 #panel .sky26 :is(.tools26,.save26,.folio27) button{border:.16em double #398888;border-radius:.25em .86em;background:linear-gradient(#fffff7,#a4dcd5);padding:.32em .76em;box-shadow:inset 0 0 0 1px #fff9}
-#panel .sky26 :is(.tools26,.save26,.folio27) button:is(:enabled:hover,[aria-pressed=true]){background:linear-gradient(#fffde0,#f3ce76);border-color:#b37c37}
+#panel .sky26 :is(.tools26,.save26,.folio27) button[aria-pressed=true]{background:linear-gradient(#fffde0,#f3ce76);border-color:#b37c37}
 #panel .rows26 button[aria-pressed=true],#panel .kit26 button[aria-pressed=true]{background:linear-gradient(90deg,#efc16d77,#fffbca 35%,#fffcdf 64%,#efc16d77);box-shadow:inset .22em 0 #c5812b,inset 0 -1px #c88632;color:#6e350b}
 .sky26 .rail26 button[aria-pressed=true]{background:radial-gradient(ellipse,#ffeda5,transparent 73%)!important}
 .lineup26{gap:.75em;justify-content:center}

@@ -59,6 +59,7 @@ function beginFight(o){
   const worn=state.builds[u.id];
   if(worn.includes(looseStart+5))u.next*=.75;
   if(worn.includes(looseStart+6))u.mp=Math.min(u.cap,u.mp+12);
+  if(worn.includes(looseStart+15)&&weather8()===1)shield(u,.18);
   if(worn.includes(looseStart+7))u.shield=Math.ceil(u.max*.15)
  }
  if(o.ambush)for(const u of allies)u.next*=.38;
@@ -170,7 +171,8 @@ function impact(f){
    if(s.clean)clean(x);
    if(s.healAmt||s.manaAmt)healUnit(x,s.healAmt||0,s.manaAmt||0);
    if(s.atkUp){x.status.atkUp=s.atkUp;pop(x,'攻 +35%','#ff9a76')}
-   if(s.spdUp){x.status.spdUp=s.spdUp;pop(x,'速 +30%','#8fffe0')}
+   const wine=(s.itemId===22||s.itemId===33)&&!x.foe&&state.builds[x.id][0]===looseStart+12;
+   if(s.spdUp||wine){x.status.spdUp=wine?Math.max(2,x.status.spdUp||0):s.spdUp;pop(x,'速 +30%','#8fffe0')}
    if(s.heal||s.mana)healUnit(x,(s.heal||0)*x.max,s.mana||0);
    if(s.shield){shield(x,s.shield);pop(x,'盾 '+x.shield,'#ffe295')}
    if(s.haste&&x!==u){x.next=Math.max(b.now+.01,x.next-.45*period(x));x.status.focus=2;pop(x,'乘风','#7fffe0')}
@@ -188,7 +190,9 @@ function impact(f){
   // 冰与毒提供一次跨角色追击窗口。消耗对应状态换取爆发。
   const link=!u.foe&&first&&(s.el===0&&x.status.ice?'破冰':s.el===3&&x.status.poison?'燃毒':'');
   if(link)x.status[link==='破冰'?'ice':'poison']=0;
-  const raw=(weather8()===3&&s.el===0?1.35:weather8()===1&&s.el===2?1.15:weather8()===2&&s.el===2?1.1:weather8()===2&&s.el===3?.9:1)*(link?1.65:1)*(u.status.atkUp?1.35:1)*(Math.max(3,u.atk-x.def*(x.pierce?.45:1))*s.power+(s.flatDmg||0))*mult*scale*(crit?1.6:1)*(x.block?.15:1)*(s.execute&&x.hp*2<=x.max?2:1);
+  const weapon=u.foe?-1:state.builds[u.id][0]-looseStart;
+  const edge=weapon===10&&(b.o.fog&&x===b.foes[0]||b.o.mirror)?1.35:weapon===13&&u.hp*2<u.max?1.25:1;
+  const raw=edge*(weather8()===3&&s.el===0?1.35:weather8()===1&&s.el===2?1.15:weather8()===2&&s.el===2?1.1:weather8()===2&&s.el===3?.9:1)*(link?1.65:1)*(u.status.atkUp?1.35:1)*(Math.max(3,u.atk-x.def*(x.pierce?.45:1))*s.power+(s.flatDmg||0))*mult*scale*(crit?1.6:1)*(x.block?.15:1)*(s.execute&&x.hp*2<=x.max?2:1);
   const damage=Math.round(damage13(b,u,x,f,dragonDamage10(x,s,Math.max(1,Math.round(raw/s.hits))))),absorb=Math.min(damage,x.shield),taken=Math.min(x.hp,damage-absorb);
   x.shield-=absorb;hurt10(x,taken);
   if(!u.foe){b.combo++;const n=Math.round(taken*u.v[6]/100);if(n)u.hp=Math.min(u.max,u.hp+n)}

@@ -38,7 +38,7 @@ def check_game(page, url, downloads):
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
     assert page.evaluate("Object.keys(images).length === 94")
-    assert page.evaluate("""gear.length === 152 && new Set(gear.map(g=>g[0])).size === gear.length &&
+    assert page.evaluate("""gear.length === 160 && new Set(gear.map(g=>g[0])).size === gear.length &&
         new Set(gear.map((_,i)=>gearIcon(i))).size === gear.length &&
         relic.every((r,i)=>r.loose ? r.s===-1 && r.art===i-looseStart+16 : suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
     assert page.evaluate("""() => {
@@ -238,7 +238,7 @@ def check_folk(page, url):
         state.items = Array.from({length:12}, (_,i)=>i);
         stock().cash = 500;
         shop(4);
-        return ensureItems4().length === 28 && itemCount4(11) === 11 && !itemCount4(12);
+        return ensureItems4().length === 36 && itemCount4(11) === 11 && !itemCount4(12);
     }""")
     click(page, "buyItem4_12")
     page.evaluate("itemBag('herb')")
@@ -250,7 +250,7 @@ def check_folk(page, url):
     click(page, "folkGear_150")
     assert page.evaluate("owned(150) && !saleable(150) && !owned(151)")
     assert page.evaluate("""() => {
-        for(let i=looseStart;i<gear.length;i++){gainGear(i);wear(i)}
+        for(let i=looseStart;i<looseStart+8;i++){gainGear(i);wear(i)}
         const node=resources().find(o=>o.type===19),id=herbAt(node),count=itemCount4(id);
         gather(node);
         addItem4(25);itemBag('odd');

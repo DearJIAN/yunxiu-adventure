@@ -4,9 +4,9 @@ const rows27=new Map();
 function dose27(it){
  if(!it)return '';
  const id=it.id;
- if(id>=12&&id<16)return '配制后可得 '+bagItems[id+4].name+' × 1';
+ if(recipes28[id])return '配制后可得 '+bagItems[recipes28[id]].name+' × 1';
  const amount=[[90,24],[160,0],[0,65],[95,0]][id]||
-  (id>=16&&id<24?[it.battle.healAmt||0,it.battle.manaAmt||0]:null);
+  (it.battle&&(it.battle.healAmt||it.battle.manaAmt)?[it.battle.healAmt||0,it.battle.manaAmt||0]:null);
  if(!amount)return '';
  return '<div class="dose27">'+(id===3?joinedHeroes():[state.hero]).map(h=>{
   const v=totals(state.builds[h]),now=vitals(h);

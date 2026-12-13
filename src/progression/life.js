@@ -43,6 +43,19 @@ const folkGoods=[
  ['清越铃','战中全队解毒、清除负面状态，获得 12% 护盾',2,48,{target:'team',clean:true,shield:.12}]
 ];
 folkGoods.forEach(([name,desc,el,price,battle],n)=>bagItems.push({name,desc,el,price,battle,id:12+n,cat:['herb','heal','food','odd'][Math.floor(n/4)]}));
+// 28 起只在末尾追加。药方同时供行囊预览和实际制药使用。
+const recipes28={12:16,13:17,14:18,15:19,28:30,29:31};
+const goods28=[
+ ['白蕊草','herb',1,11,'捣成白蕊露','溪边的细白花开得早，露珠还挂在叶尖。'],
+ ['山姜','herb',4,10,'煨成暖姜汤','临水客栈的灶台下，总埋着几块带泥的新姜。'],
+ ['白蕊露','heal',1,0,'单人回 60 神，战中另清除负面状态','苏禾用紫瓷收露。凑近瓶口，能闻到一缕清苦。',{manaAmt:60,clean:true}],
+ ['暖姜汤','heal',4,0,'单人回 70 精，战中另获 16% 护盾','薄薄三片山姜，炭火煨到汤色转金。',{healAmt:70,shield:.16,buff:true}],
+ ['桂花方糕','food',4,21,'单人回 75 精、12 神','桥头蒸笼刚掀开，桂花就落了一层。',{healAmt:75,manaAmt:12}],
+ ['青梅酒','food',2,32,'单人回 32 神，战中另加攻 35% 一次行动','酒封上没有年号，只有去年春天的一枚梅花印。',{manaAmt:32,atkUp:1,buff:true}],
+ ['引路灯','odd',3,25,'野外照亮附近更远的可探索道路','渡口最后一班船离岸时，船夫会在岸边留一盏灯。'],
+ ['照影镜','odd',2,46,'战中一人清除负面状态，获得 32% 护盾','镜背梅枝斑驳，照得见人，照不见身后的瘴气。',{clean:true,shield:.32,buff:true}]
+];
+goods28.forEach(([name,cat,el,price,desc,story,battle],n)=>bagItems.push({id:28+n,name,cat,el,price,desc,story,battle}));
 const itemCats4={all:'全部',heal:'回复',buff:'辅助',throw:'投掷',herb:'药材',food:'吃食',odd:'奇门',mat:'材料'};
 function ensureItems4(s=state){
  if(!Array.isArray(s.items)||s.items.length<bagItems.length){
@@ -66,7 +79,7 @@ function addItem4(id,n=1){
   state.items[0]=state.herb;
  }else state.items[id]=Math.max(0,(state.items[id]||0)+n);
 }
-const itemIcon4=id=>id>=12?folkIcon(id-12):`<span aria-hidden="true" class="tile cons4" style="background-position:${id%4/3*100}% ${Math.floor(id/4)*50}%"></span>`;
+const itemIcon4=id=>id>=28?marketIcon28(id-20):id>=12?folkIcon(id-12):`<span aria-hidden="true" class="tile cons4" style="background-position:${id%4/3*100}% ${Math.floor(id/4)*50}%"></span>`;
 let bagCat4='all';
 function itemBag(cat=bagCat4){
  bagCat4=cat;ensureItems4();
@@ -102,7 +115,7 @@ const matSites=levels.map((l,i)=>{
  return sites
 });
 const resources=()=>matSites[state.area].filter(o=>stock().timers[o.index]<=state.elapsed);
-const herbAt=o=>12+(state.area*2+(o.index%4)/2+Math.floor((stock().picked+1)/3))%4;
+const herbAt=o=>[12,13,14,15,28,29][(state.area*2+(o.index%4)/2+Math.floor((stock().picked+1)/3))%6];
 const material=o=>o.type===19?'月露草':'青晶矿';
 function gather(o){
  if(!resources().includes(o))return;
@@ -169,7 +182,7 @@ function shop(i=shopIndex){
   const free=state.owned.filter(saleable);
   html+=free.length?free.map(j=>row(gearIcon(j),gear[j][0]+' +'+up(j),'出售所得 '+fee(j)+' 铜钱',control('sell7_'+j,'出售'))).join(''):'<p>暂无可出售装备</p>'
  }
- const goods={0:[20,21,22,23],3:[24,25,26,27],4:[12,13,14,15]}[i];
+ const goods={0:[20,21,22,23,32,33],3:[24,25,26,27,34,35],4:[12,13,14,15,28,29]}[i];
  if(goods)html='<h3>'+({0:'灶上吃食',3:'行路奇物',4:'草药 · 可在行囊制药'}[i])+'</h3>'+goods.map(id=>{
   const it=bagItems[id];
   return row(itemIcon4(id),it.name+' · 持有 '+itemCount4(id),it.desc,control('buyItem4_'+id,it.price+' 铜钱',l.cash<it.price))

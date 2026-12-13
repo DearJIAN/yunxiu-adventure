@@ -148,11 +148,11 @@ function monsterStep(o,dt){
  const step=Math.min(d,(o.ai==='chase'?133:o.ai==='return'?85:33+o.id%4*5)*dt);
  o.x+=o.dx*step;o.y+=o.dy*step;if(step===d)o.points.shift()
 }
-function reveal(){
- if(memoPoint&&dist(state.p,memoPoint)<14)return;
+function reveal(radius=132){
+ if(radius===132&&memoPoint&&dist(state.p,memoPoint)<14)return;
  memoPoint={...state.p};
  const l=level(),z=zone(),seen=new Set(z.seen),last=seen.size;
- l.samples.forEach((p,i)=>{if((l.open||!p.hidden)&&dist(p,state.p)<132)seen.add(i)});
+ l.samples.forEach((p,i)=>{if((l.open||!p.hidden)&&dist(p,state.p)<radius)seen.add(i)});
  if(last!==seen.size){
   z.seen=[...seen];dirty=true;regionStamp++;
   if(seen.size===l.samples.length){state.dust+=40;flash(names[state.area]+' · 探索 100%　星砂 +40');chime()}

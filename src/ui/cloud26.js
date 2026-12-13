@@ -52,7 +52,7 @@ function items26(){
   else op='战斗中使用'
  }
  return lotus26(it?.art||'')+'<div class="read26">'+frame26(category26(cat)+'　·　数量',rows26(list,x=>'<span>'+x.name+'</span><b>'+x.count+'</b>'))+
- '<div class="glass26 prose26">'+(tales26[it?.id]||it?.name||(cat==='recent'?'新购、采得与制成的物品会记在这里。':'可在云桥镇补给，或在野外采集。'))+'</div><div class="glass26 prose26">'+(it?.desc||'')+dose27(it)+'<div class="tools26">'+op+key26('loose','散件与信物')+'</div></div></div>'+rail26(types26.map((k,i)=>[i,category26(k)]))
+ '<div class="glass26 prose26">'+(it?.story||tales26[it?.id]||it?.name||(cat==='recent'?'新购、采得与制成的物品会记在这里。':'可在云桥镇补给，或在野外采集。'))+'</div><div class="glass26 prose26">'+(it?.desc||'')+dose27(it)+'<div class="tools26">'+op+key26('loose','散件与信物')+'</div></div></div>'+rail26(types26.map((k,i)=>[i,category26(k)]))
 }
 function choices26(){
  const c=book26;
@@ -64,7 +64,7 @@ function equip26(){
  const v=totals(ids),after=totals(next,h);
  const changes=v.map((n,j)=>n===after[j]?'':'<span class="'+(after[j]>n?'plus26':'minus26')+'">'+marks[j]+' '+n+'→'+after[j]+unit(j)+'</span>').filter(Boolean);
  return lotus26(gearIcon(i))+'<div class="read26">'+frame26(who26(),rows26(list,id=>'<span>'+plusName(id)+'</span><b>'+(ids[c.cat]===id?'已装备':owned(id)?value(id):looseInfo(id)?'寻访':'打造')+'</b>'))+
- '<div class="glass26 prose26">'+'<b>'+plusName(ids[c.cat])+(on?' · 穿戴中':' → '+plusName(i))+'</b><br>'+(itemStory[i]||g?.[5]||suits[relic[i].s].name+'一脉，蕴有'+disciplines[relic[i].el]+'灵。')+'<br>'+statText(c.cat===5?1:c.cat,value(i))+'　'+side(i)+' '+(g?.[10]||'')+'</div>'+
+ '<div class="glass26 prose26">'+'<b>'+plusName(ids[c.cat])+(on?' · 穿戴中':' → '+plusName(i))+'</b><br>'+(owned(i)&&gifts28[i]||itemStory[i]||g?.[5]||suits[relic[i].s].name+'一脉，蕴有'+disciplines[relic[i].el]+'灵。')+'<br>'+statText(c.cat===5?1:c.cat,value(i))+'　'+side(i)+' '+(g?.[10]||'')+(g&&!owned(i)?'<br>散件与信物 · '+(g[6]?g[6]+' 铜钱':g[9]+' '+stock()[g[7]]+'/'+g[8]):'')+'</div>'+
  '<div class="glass26 tools26">'+key26('all',c.all?'只看持有':'全部图谱')+key26('detail','详情与强化')+key26('wear',on?'已装备':owned(i)?'装备':g?'寻访':'打造 · '+price(i)+' 星砂',false,on)+'</div></div>'+
  '<section class="glass26 base26"><div class="bust27">'+art26(h)+'</div><div><b>'+people[h]+'　'+state.lv+' 级</b><p>攻 '+v[0]+'　防 '+v[1]+'　身法 '+speedOf(h)+'</p><div>'+(changes.join('　')||'属性无变化')+'</div></div><div class="kit26">'+ids.map((id,j)=>key26('cat_'+j,gearIcon(id)+'<small>'+slots[j]+'</small> '+plusName(id),c.cat===j)).join('')+'</div></section>'+rail26(slots.map((n,j)=>[8+j,n]))
 }
