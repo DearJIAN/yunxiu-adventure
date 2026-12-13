@@ -146,6 +146,9 @@ function cutIn(f,h,unit){
 // 绘画贴图技能特效：fxA（雷/风/水）与 fxB（火/土/治疗）图集，黑底滤色混合，靠缩放/位移/闪烁做动画。
 const fxRects4=[[0,0,512,512],[512,0,512,512],[1024,0,512,512]];
 const fxTex=(sheet,cell,x,y,w,h,alpha=1,rot=0)=>stamp(images[sheet],fxRects4[cell],x,y,w,h,alpha,rot,true);
+// 六系法阵光环：雷/风/水/火/土/治疗，每人每招按属性各用其阵。
+const auraRects4=[[0,0],[512,0],[1024,0],[0,512],[512,512],[1024,512]];
+const fxAuraTex=(el,x,y,w,h,alpha=1,rot=0)=>stamp(images.fxAura,[...auraRects4[el],512,512],x,y,w,h,alpha,rot,true);
 function fxBolt(X,Y,k,d){
  const a=windowFx(d,-.18,.48,.07);if(!a)return;
  const jitter=Math.sin(Math.floor((d+.2)*26)*7.3)*k*.05;
@@ -184,7 +187,7 @@ function fxEarth(X,Y,k,d){
 }
 function fxHeal(X,Y,k,d,shield){
  const bloom=phase(d,-.1,.42),a=windowFx(d,-.1,.78,.2);if(!a)return;
- if(shield)magic(2,X,Y-k*.1,k*1.85,k*1.85,a*.8,d*.9);
+ if(shield)fxAuraTex(5,X,Y-k*.1,k*1.85,k*1.85,a*.85,d*.9);
  const size=k*(1.05+.95*bloom);
  fxTex('fxB',2,X,Y+k*.12,size,size,a)
 }
@@ -252,15 +255,15 @@ function combatDraw(){
   const alpha=u.hp?1:1-phase(hurt,.08,.37);
   shadow(x,y,size*.4);
   if(u===actor||u===b.focus)ring(x,y,size*.49,u.foe?'#ffb95d':'#d4ffdb');
-  if(u===actor){halo(x,y-size*.42,size*.81,'#ffdf8782');magic(2,x,y,size*1.35,size*.38,.94)}
-  if(u.shield||u.block){magic(2,x,y-size*.48,size*1.2,size*1.2,.68,c*.45);ellipse(ctx,x,y-size*.48,size*.53,size*.63,'#ffc47120','#fff5be',1.3)}
+  if(u===actor){halo(x,y-size*.42,size*.81,spiritColors[u.el]+'55');fxAuraTex(u.el,x,y,size*1.5,size*.42,.95,c*.35)}
+  if(u.shield||u.block){fxAuraTex(u.el,x,y-size*.48,size*1.2,size*1.2,.7,c*.45);ellipse(ctx,x,y-size*.48,size*.53,size*.63,'#ffc47120','#fff5be',1.3)}
   if(move){
    const goal=pt(f.targets[0]),v=windowFx(d,-.36,.56,.29);
    x+=(goal.x-x-side*size*.66)*v;y+=(goal.y-y)*v-size*.24*Math.sin(Math.PI*v);
    body=d<-.2?1:d<-.08?2:d<.18?4:d<.34?5:7;
   }else if(acting){
    body=s.guard?7:d<-.15?6:d<.34&&s.power?4:6;
-   y-=size*.17*fade;magic(2,x,y-size*.53,size*1.49,size*1.49,fade*.88,a*1.56)
+   y-=size*.17*fade;fxAuraTex(s.el>=0?s.el:u.el,x,y-size*.53,size*1.55,size*1.55,fade*.92,a*1.56)
   }
   if(acting&&u.foe)pose=d<-.14?0:d<.25?1:0;
   x-=side*size*.16*swing;y-=size*.14*swing;

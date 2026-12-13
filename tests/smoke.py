@@ -37,7 +37,7 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 83")
+    assert page.evaluate("Object.keys(images).length === 85")
     click(page, "continue15")
     page.evaluate("save()")
     # 新档进度门：主线未推进时各系统未开启。

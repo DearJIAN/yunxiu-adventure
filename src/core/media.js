@@ -3,6 +3,7 @@
 // 引用工程内原始媒体文件，保持 25.0 曲目编号。
 const imageFiles = {
   "arts22": "assets/arts22.webp",
+  "artsIcons": "assets/artsIcons.webp",
   "autumn": "assets/autumn.webp",
   "bamboo": "assets/bamboo.webp",
   "beasts": "assets/beasts.webp",
@@ -26,6 +27,7 @@ const imageFiles = {
   "forest21": "assets/forest21.webp",
   "furniture": "assets/furniture.webp",
   "fxA": "assets/fxA.webp",
+  "fxAura": "assets/fxAura.webp",
   "fxB": "assets/fxB.webp",
   "gate18": "assets/gate18.webp",
   "girlwalk": "assets/girlwalk.webp",
