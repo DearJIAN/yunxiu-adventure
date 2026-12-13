@@ -72,3 +72,26 @@ kbd{border-radius:0;border-color:#8a6f3e}
 .wheelBtn{width:6em}
 .wheelBtn b{white-space:nowrap;letter-spacing:.14em;text-indent:.14em}
 .wheel{margin-right:1.6em}
+/* 轮盘二版：圆形图标钮 */
+.wheel{width:16em;height:16em;margin-right:1.2em}
+.wheelRing{inset:2%;border:1px solid #c9a45c66;background:radial-gradient(circle,transparent 60%,#050f1480 61%,#050f14a6 78%,transparent 79%);box-shadow:none}
+.wheelFace{width:4.8em;height:4.8em}
+.wheelBtn{width:auto;background:none;border:none;box-shadow:none;padding:0;display:grid;justify-items:center;gap:.18em}
+.wheelBtn i{width:3.1em;height:3.1em;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.25em;color:#f0dfae;background:radial-gradient(circle at 35% 30%,#2a4238,#0a1a20 72%);border:1px solid #c9a45c;box-shadow:0 4px 14px #000b,inset 0 0 0 3px #050f14}
+.wheelBtn b{font-size:.92em;letter-spacing:.18em;text-indent:.18em;color:#e8d9ae;text-shadow:0 1px 4px #000}
+.wheelBtn small{color:#9fc6bd;font-size:.7em;text-shadow:0 1px 3px #000}
+.wheelBtn:hover:not(:disabled){background:none;box-shadow:none}
+.wheelBtn:hover:not(:disabled) i{border-color:#ffe2aa;color:#fff3c8;box-shadow:0 0 20px #d9b97788,inset 0 0 0 3px #050f14}
+.wheelBtn.sel{background:none;box-shadow:none}
+.wheelBtn.sel i{border-color:#ffe2aa;color:#ffe9a8;background:radial-gradient(circle at 35% 30%,#4a5a34,#16261c 72%);box-shadow:0 0 24px #d9b977aa,inset 0 0 0 3px #050f14}
+.skillMenu{right:18.5em}
+@media(max-width:900px){.wheel{width:13em;height:13em}.skillMenu{right:.4em;bottom:15em}}
+.wheel{position:absolute;right:1em;bottom:.6em;margin:0;z-index:3}
+.belt{padding-right:18em}
+.castline{position:absolute;right:2em;bottom:17.2em;max-width:none}
+@media(max-width:900px){.belt{padding-right:.5em}.castline{display:none}}
+.wheel{width:15em;height:15em;right:1.4em}
+.wheelBtn b{font-size:.85em}
+.wheelBtn i{width:2.9em;height:2.9em}
+.wheel{bottom:1.5em}
+.castline{bottom:17.6em}

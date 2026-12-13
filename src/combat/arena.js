@@ -58,9 +58,10 @@ function fightUI(){
  const cmdbar='<div class="wheel"><div class="wheelRing"></div><img class="wheelFace" src="'+faces[caster.id]+'">'
   +items.map(([k,label,sub,dis],i)=>{
     const a=(-90+i*360/items.length)*Math.PI/180;
-    const x=50+35*Math.cos(a),y=50+35*Math.sin(a);
+    const x=50+36*Math.cos(a),y=50+36*Math.sin(a);
     const attr=k==='retreat'?'data-ui="retreat"':'data-cmd="'+k+'"';
-    return '<button '+attr+' '+(!enabled||dis?'disabled':'')+' class="wheelBtn '+(menu===k?'sel':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+label+'</b><small>'+sub+'</small></button>'
+    const mark={attack:'攻',skill:'技',arts:'术',joint:'合',item:'丹',guard:'防',retreat:'退'}[k];
+    return '<button '+attr+' '+(!enabled||dis?'disabled':'')+' class="wheelBtn '+(menu===k?'sel':'')+'" style="left:'+x+'%;top:'+y+'%" title="'+label+' '+sub+'"><i>'+mark+'</i><b>'+label+'</b><small>'+sub+'</small></button>'
   }).join('')+'</div>';
  const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>'+(['','　·　雨天水系 +15%','　·　雪天水系 +10% 火系 −10%','　·　雷暴雷系 +35%','　·　雾'][weather8()]||'');
  el.className=b.fx?.s.ult?'cinematic':'';
