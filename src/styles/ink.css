@@ -95,3 +95,30 @@ kbd{border-radius:0;border-color:#8a6f3e}
 .wheelBtn i{width:2.9em;height:2.9em}
 .wheel{bottom:1.5em}
 .castline{bottom:17.6em}
+/* 战斗页去框：只留文字、头像、血条 */
+#fight header{background:linear-gradient(#02090d99,transparent);height:5.4em}
+.bout{border:none;background:none;min-width:0;padding:.2em 0;text-shadow:0 2px 8px #000}
+.bout strong{letter-spacing:.3em}
+.queue{background:none;gap:.5em}
+.queue span{height:2.3em;width:2.3em;border:1px solid #c9a45c99;box-shadow:0 2px 8px #000a}
+.queue span:first-child{font-size:1.2em;border-color:#ffe7a2}
+.controls button,.minor button{background:none;border:none;color:#e8d9ae;letter-spacing:.24em;padding:.3em .2em;text-shadow:0 2px 6px #000}
+.controls button:before{content:'◆ ';color:#c9a45c;font-size:.6em;vertical-align:middle}
+.controls button:hover,.controls button.on{color:#fff3c8;text-shadow:0 0 14px #d9b977}
+.marked{background:none!important;border:none!important;text-shadow:0 2px 8px #000;letter-spacing:.14em}
+.belt{background:linear-gradient(transparent,#02090db3 62%)}
+.member{background:none;border:none;padding:.4em .3em;text-shadow:0 1px 5px #000}
+.member img{border:1px solid #c9a45c}
+.tag{background:none!important;border:none!important;text-shadow:0 2px 6px #000,0 0 12px #000}
+/* 战斗页二版：绸带横幅 + 玉牌 + 拱形名牌 */
+.bout{background:linear-gradient(90deg,#123a3a,#0a2426 70%,transparent);border:none;padding:.55em 2.6em .6em 1.2em;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);box-shadow:none}
+.bout strong{color:#ffeec2}
+.bout small{color:#b9dcd6}
+.controls button{background:radial-gradient(circle at 35% 30%,#2a4238,#0a1a20 75%);border:1px solid #c9a45c;border-radius:999px;padding:.42em 1.15em;box-shadow:0 4px 14px #000a,inset 0 0 0 2px #050f14}
+.controls button:before{content:''}
+.controls button:hover,.controls button.on{border-color:#ffe2aa;color:#fff3c8;box-shadow:0 0 18px #d9b97766,inset 0 0 0 2px #050f14}
+.queue{padding:.4em 1.4em;background:linear-gradient(90deg,transparent,#050f14a6 18%,#050f14a6 82%,transparent);border-block:1px solid #c9a45c55}
+.marked{background:linear-gradient(90deg,transparent,#0a2426d9 22%,#0a2426d9 78%,transparent)!important;padding:.35em 2.2em!important;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%)}
+.member{background:linear-gradient(180deg,#0d262bd9,#050f14e6);border:1px solid #c9a45c88;border-radius:.9em .9em .3em .3em;padding:.55em .7em;box-shadow:0 8px 22px #000a}
+.member img{border-radius:50% 50% .3em .3em;border:1px solid #d9b977}
+.tag{background:linear-gradient(90deg,transparent,#0a2426cc 25%,#0a2426cc 75%,transparent)!important;padding:.18em 1em!important;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
