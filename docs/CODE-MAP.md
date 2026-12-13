@@ -24,7 +24,7 @@
 | 功能 | 目录 | 文件分工 |
 | --- | --- | --- |
 | 地图、秘境、采集交互 | [src/world](../src/world) | `levels.js` 地图与路网。 `mazes.js` 秘境布局和机关。 `trail.js` 场景物件、移动与接敌。 `journey.js` 秘境入口和引路 |
-| 天气、实景效果 | [src/world](../src/world)、[src/render](../src/render) | `weather.js`、`environment.js` 管理环境。 `draw.js`、`scenery.js` 绘制画面。 `model.js`、`motion.js` 绘制装备和动作 |
+| 天气、实景效果 | [src/world](../src/world)、[src/render](../src/render) | `weather.js`、`environment.js` 管理环境。 `draw.js`、`scenery.js` 绘制画面。 `model.js` 提供装备图标与头像，`motion.js` 处理动作，`ward.js` 展示六个装备位与属性比较 |
 | 常规战斗与编队 | [src/combat](../src/combat) | `party.js` 编队与队友规则。 `combat.js` 战斗规则。 `arena.js` 战斗交互和画面。 `battle.js` 退场及历史战斗相关逻辑 |
 | 寒渊、归潮、星阙与心诀 | [src/combat](../src/combat) | `frost.js`、`frostfx.js`、`hall.js`、`resonance.js` 对应蛟龙、演练和五行。 `trials.js`、`tidehall.js` 对应归潮。 `spire.js`、`stars.js`、`summit.js` 对应远征。 `manuals.js` 对应十二心诀 |
 | 人物、装备、经济和洞府 | [src/progression](../src/progression)、[src/ui/ward.js](../src/ui/ward.js) | `forge.js` 装备与存档整理。 `heirloom.js` 镶嵌与觉醒。 `growth.js`、`scrolls.js` 境界、经脉与仙术。 `life.js` 商贸、制备和委托。 `pets.js`、`retreat.js` 灵兽与小筑 |

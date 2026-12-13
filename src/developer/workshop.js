@@ -18,7 +18,7 @@ function bind75(){
   gear[i]=[b?b.name:name,j,b?b.value:v];
   relic[i]=b?{...r,q:b.q,s:b.s,fx:b.fx,color:suits[b.s].color,el:suits[b.s].el}:r
  }
- tiles.clear();mannequin=null
+
 }
 const workshop=()=>state.workshop, debug75=k=>inLab&&workshop()[k];
 const toolTabs=['人物与物资','定制装备','试战沙盘','地图与任务','画面诊断','装备库'];

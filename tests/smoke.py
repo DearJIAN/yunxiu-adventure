@@ -37,7 +37,7 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 89")
+    assert page.evaluate("Object.keys(images).length === 90")
     assert page.evaluate("""gear.length === 144 && new Set(gear.map(g=>g[0])).size === gear.length &&
         new Set(gear.map((_,i)=>gearIcon(i))).size === gear.length &&
         relic.every((r,i)=>suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
@@ -55,6 +55,17 @@ def check_game(page, url, downloads):
     }""")
     click(page, "continue15")
     page.evaluate("save()")
+    page.evaluate("bag(0)")
+    assert page.locator("#worn4 .socket").count() == 6
+    assert page.locator("#figure").count() == 0
+    page.locator(".socket.pos3").click()
+    assert page.evaluate("tab === 3 && selected === state.wear[3]")
+    click(page, "filter")
+    page.locator("#catalog button[aria-pressed=false]").first.click()
+    assert page.evaluate("selected !== state.wear[3] && $('jadeStats').textContent.length > 0")
+    page.locator("#relicView button").first.click()
+    assert page.locator("#pieceDetails").is_visible()
+    page.evaluate("closePanel()")
     # 新档进度门：主线未推进时各系统未开启。
     assert page.evaluate("!gateOpen('team') && !gateOpen('sail') && !gateOpen('theatre')")
     page.keyboard.press("F2")

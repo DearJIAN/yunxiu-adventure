@@ -73,17 +73,17 @@ function stamp(img,r,x,y,w,h,opacity=1,angle=0,add=false){
 }
 function magic(i,x,y,w,h,opacity=1,rot=0){stamp(images.spells,spellRects[i],x,y,w,h,opacity,rot,true)}
 // 同一八方向索引驱动静止姿态、步行动画和两张地图。
-// 运行时调色只作用于精灵衣料与剑光，缓存每套穿戴的渲染帧。
+// 队员使用原画，村民可指定配色。
 const frameBank=new Map();
 const ladyRects=[[13,0,343,375,193],[356,77,408,289,620],[800,26,439,330,1071],[8,379,336,361,212],[351,442,498,314,599],[852,456,405,314,1034],[11,740,352,482,204],[387,870,391,354,607],[792,862,451,343,1009]];
-function avatarFrame(i,action,hero=state.hero,wear=state.wear){
- const fem=hero%2,key=[hero,...wear,action,i].join('/');
+function avatarFrame(i,action,hero=state.hero,wear=null){
+ const key=[hero,...(wear||[]),action,i].join('/');
  if(frameBank.has(key))return frameBank.get(key);
  let img=images[(action?['hero','linhero','hanfight','zhaofight']:['steps','girlwalk','hanwalk','zhaowalk'])[hero]];
  const w=img.width/3,h=img.height/5,r=action?[heroRects,ladyRects,mageRects12,emberRects12][hero][i]:[Math.round(i%3*w),Math.round(Math.floor(i/3)*h),Math.floor(w),Math.floor(h)];
  const cv=document.createElement('canvas');cv.width=r[2];cv.height=r[3];
  const c=cv.getContext('2d');c.drawImage(img,r[0],r[1],r[2],r[3],0,0,cv.width,cv.height);
- shadeSprite(c,cv,action,hero,wear)
+ if(wear)shadeSprite(c,cv,action,hero,wear)
  if(frameBank.size>=72)frameBank.delete(frameBank.keys().next().value);
  const result={cv,r};frameBank.set(key,result);return result
 }
@@ -92,15 +92,13 @@ function walker(x,y,h){
  const i=row*3+(walking?[1,0,2,0][cycle]:0);
  const {cv}=avatarFrame(i,false);
  ctx.save();ctx.translate(x,y+3-(walking?cycle%2?0:3:Math.sin(t*2)*.95));ctx.scale(flip,walking?1:1+Math.sin(t*2.7)*.009);
- cape12(ctx,h,state.hero,row,walkingFast12());
  if(walkingFast12())ctx.rotate(row!==0&&row!==4?.069:0);
  const shift=[.012,.066,.105,.085,.018][row];
- if(heading<=2||heading>=6)floatingBlade(ctx,-h*.38,-h*.51,h*.49,-.9);
  ctx.drawImage(cv,-h*(.5+shift),-h,h,h);
- if(heading>2&&heading<6)floatingBlade(ctx,-h*.38,-h*.51,h*.49,-.9);ctx.restore()
+ ctx.restore()
 }
 function fighter(i,x,y,u,alpha=1,hero=state.hero){
- const {cv,r}=avatarFrame(i,true,hero,state.builds[hero]),s=u/366;
+ const {cv,r}=avatarFrame(i,true,hero),s=u/366;
  stamp(cv,[0,0,cv.width,cv.height],x+(r[0]+r[2]*.5-r[4])*s,y-r[3]*s*.5,s*r[2],s*r[3],alpha)
 }
 function beast(i,kind,x,y,h,alpha=1){
