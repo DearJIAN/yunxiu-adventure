@@ -38,9 +38,10 @@ function fightUI(){
  const menu=enabled?b.menu:null;
  const row=(s,ref)=>{
   const reason=blocked(s,caster),mult=s.power&&s.target!=='all'?factor(s.el,b.focus.el):1;
+  const tag=mult>1?' · <b class="gold">克制</b>':mult<1?' · <small style="color:#ff9e8a">受阻</small>':'';
   return '<button data-skill="'+ref+'" '+(!enabled||reason?'disabled':'')+' class="skillRow'+(s.ult?' ult':'')+(b.pending===s?' casting':'')+'" style="--light:'+spiritColors[s.el]+'">'+glyph(s.icon)
    +'<span><b>'+s.name+(s.ult?' <small>绝技</small>':'')+'</b><small>'+s.desc+'</small></span>'
-   +'<em>'+(reason||(powerVal(s)?'威力 '+powerVal(s):'辅助')+'<br>'+elText(s.el)+' '+(state.mana||b.o.demo?'∞':s.cost)+' 神'+(mult>1?' · 克':''))+'</em></button>'
+   +'<em>'+(reason||(powerVal(s)?'威力 '+powerVal(s):'辅助')+'<br>'+elText(s.el)+' '+(state.mana||b.o.demo?'∞':s.cost)+' 神'+tag)+'</em></button>'
  };
  let menuHtml='';
  if(menu==='skill'){
@@ -51,16 +52,27 @@ function fightUI(){
   const list=pool.arts.filter(s=>s.el===el);
   menuHtml='<div class="skillMenu"><h3>五行仙术</h3><div class="elTabs">'+tabs+'</div>'
    +(list.length?list.map(s=>row(s,'a'+s.art4)).join(''):'<p class="sub">尚未领悟'+disciplines[el]+'系仙术 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
+ }else if(menu==='item'){
+  const cat=b.itemCat4||'all',tabs=[['all','全部'],['heal','回复'],['buff','辅助'],['throw','投掷']].map(([k,n])=>'<button data-icat="'+k+'" class="'+(k===cat?'sel':'')+'">'+n+'</button>').join('');
+  const bList=battleItems4(),list=bagItems.filter(it=>(cat==='all'||it.cat===cat)&&itemCount4(it.id)>0);
+  const rows=list.map(it=>{
+   const sp=bList[it.id],reason=blocked(sp,caster),mult=sp.power&&sp.target!=='all'?factor(sp.el,b.focus.el):1;
+   return '<button data-item="'+it.id+'" '+(!enabled||reason?'disabled':'')+' class="skillRow'+(b.pending===sp?' casting':'')+'" style="--light:'+spiritColors[sp.el]+'">'+itemIcon4(it.id)
+    +'<span><b>'+it.name+' <small>×'+itemCount4(it.id)+'</small></b><small>'+it.desc+'</small></span>'
+    +'<em>'+itemCats4[it.cat]+'<br>'+(reason||elText(sp.el)+(mult>1?' · 克制':''))+'</em></button>'
+  }).join('');
+  menuHtml='<div class="skillMenu"><h3>行囊物品</h3><div class="elTabs">'+tabs+'</div>'+(rows||'<p class="sub">此类物品已用完 · 可在云桥镇药铺或市集补给</p>')+'</div>'
  }
+ const totalItems=bagItems.reduce((n,it)=>n+itemCount4(it.id),0);
  const items=[['attack','普攻','+8神',blocked(normal,caster)],['skill','技能',pool.exclusive.length+'式',0],['arts','仙术',pool.arts.length+'式',0],
   ...(b.o.demo?[]:[['joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))]]),
-  ['item','丹药','×'+(b.herb19??state.herb),blocked(pill,caster)],['guard','防御','+18神',blocked(guard,caster)],['retreat','撤离','Esc',0]];
+  ['item','物品','×'+totalItems,!totalItems],['guard','防御','+18神',blocked(guard,caster)],['retreat','撤离','Esc',0]];
  const cmdbar='<div class="wheel"><div class="wheelRing"></div><img class="wheelFace" src="'+faces[caster.id]+'">'
   +items.map(([k,label,sub,dis],i)=>{
     const a=(-90+i*360/items.length)*Math.PI/180;
     const x=50+37*Math.cos(a),y=50+37*Math.sin(a);
     const attr=k==='retreat'?'data-ui="retreat"':'data-cmd="'+k+'"';
-    const mark={attack:'攻',skill:'技',arts:'术',joint:'合',item:'丹',guard:'防',retreat:'退'}[k];
+    const mark={attack:'攻',skill:'技',arts:'术',joint:'合',item:'物',guard:'防',retreat:'退'}[k];
     return '<button '+attr+' '+(!enabled||dis?'disabled':'')+' class="wheelBtn '+(menu===k?'sel':'')+'" style="left:'+x+'%;top:'+y+'%" title="'+label+' '+sub+'"><i>'+mark+'</i><b>'+label+'</b><small>'+sub+'</small></button>'
   }).join('')+'</div>';
  const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>'+(['','　·　雨天水系 +15%','　·　雪天水系 +10% 火系 −10%','　·　雷暴雷系 +35%','　·　雾'][weather8()]||'');
@@ -74,9 +86,9 @@ function fightUI(){
 function useCommand(k){
  const b=battle;if(!onDuty(b)||b.list10||b.guide||b.interlude)return;
  if(k==='joint')return toggleBattle('joint10');
- if(k==='skill'||k==='arts'){b.menu=b.menu===k?null:k;if(k==='arts')b.menuEl??=affinity[b.actor.id];fightUI();return}
+ if(k==='skill'||k==='arts'||k==='item'){b.menu=b.menu===k?null:k;if(k==='arts')b.menuEl??=affinity[b.actor.id];fightUI();return}
  b.menu=null;
- const s={attack:normal,guard,item:pill}[k];
+ const s={attack:normal,guard}[k];
  if(s&&!blocked(s))cast(s);else fightUI()
 }
 function useSkill(ref){
@@ -115,6 +127,11 @@ $('fight').onclick=e=>{
  else if(v.cmd)useCommand(v.cmd);
  else if(v.skill)useSkill(v.skill);
  else if(v.el!=null){battle.menuEl=+v.el;fightUI()}
+ else if(v.icat){battle.itemCat4=v.icat;fightUI()}
+ else if(v.item!=null){
+  const s=battleItems4()[+v.item];
+  if(s&&!blocked(s)){battle.menu=null;if(battle.pending===s){battle.pending=null;fightUI()}else cast(s)}
+ }
  else chooseUnit(+(v.friend??v.enemy))
 };
 $('fight').onpointerover=e=>{

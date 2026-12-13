@@ -1,6 +1,6 @@
 'use strict';
 function endBattle(){
- if(battle?.o.outing14!=null||battle?.o.test13!=null||battle?.o.trial||battle?.o.mirror){state.hp=battle.before.hp;state.mp=battle.before.mp;state.herb=battle.before.herb}
+ if(battle?.o.outing14!=null||battle?.o.test13!=null||battle?.o.trial||battle?.o.mirror){state.hp=battle.before.hp;state.mp=battle.before.mp;state.herb=battle.before.herb;if(battle.before.items)state.items=[...battle.before.items]}
  $('fight').className='';battle=null;mode='field';$('fight').innerHTML='';grace=1.5;stop();save();hud()}
 function retreat(lost){
  if(academy22())return classEnd22(false);if(battle?.o.stars19)return doneStar19(false,lost);if(battle?.o.sea16!=null)return finish16(false,lost);if(battle?.o.lesson15)return quitGuide15(false);
