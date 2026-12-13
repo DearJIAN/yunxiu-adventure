@@ -82,7 +82,8 @@ function finish9(i=0){
  if(b.step===scenes9.length){b.ending=i;if(!arc13().ends.includes(i))arc13().ends.push(i);save();return finale9()}
  const next=current9(),joined=b.step===15?'谢寒川加入队伍。':b.step===20?'陆昭宁加入队伍，可在队伍中编队。':'';
  syncParty();
- reward8(q.final?q.name+' · 章结':q.title,'下一幕　'+next.name+' · '+next.title+'　　修为 +'+(q.final?90:35)+(joined?'　'+joined:''),q.final?200:45,q.final?70:15);if(q.choice)$('panel').insertAdjacentHTML('beforeend',btn('place20_'+q.chapter,'拜访'+cast8[tales20[q.chapter].who]+' · 春宴请帖'))
+ const showReward=()=>{reward8(q.final?q.name+' · 章结':q.title,'下一幕　'+next.name+' · '+next.title+'　　修为 +'+(q.final?90:35),q.final?200:45,q.final?70:15);if(q.choice)$('panel').insertAdjacentHTML('beforeend',btn('place20_'+q.chapter,'拜访'+cast8[tales20[q.chapter].who]+' · 春宴请帖'))};
+ if(b.step===15)joinCard(2,showReward);else if(b.step===20)joinCard(3,showReward);else showReward()
 }
 function finale9(){
  const [title,body]=endings9[book9().ending];chime();

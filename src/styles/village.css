@@ -13,10 +13,13 @@
 .duo8{display:flex;align-items:flex-end;justify-content:space-around;gap:1em;margin:1em auto}
 .duo8 figure{opacity:.65;filter:grayscale(.45);margin:0;transition:all .2s}
 .duo8 figure.on8{opacity:1;filter:none;transform:scale(1.05)}
-.duo8 figure div{background:var(--portraits) 0 0 /400% 400%;width:min(27vw,25vh,12em);aspect-ratio:1;border-radius:50% 50% .25em .25em;outline:2px solid #d9c696;border:4px solid #184244}
+.duo8 figure div{background:var(--portraits) 0 0 /400% 400%;width:min(30vw,30vh,14em);aspect-ratio:1;border-radius:50% 50% .25em .25em;outline:2px solid #d9c696;border:4px solid #184244}
 .duo8 figcaption{padding:.4em;font:bold 1em KaiTi,serif;color:#fff3bd;background:#0d3135}
 .duo8 .on8 div{box-shadow:0 0 25px #ffe6a899}
-#words8{min-height:7.4em;text-align:left;border-block:1px solid #eccd805e;padding:1em;cursor:pointer;background:#081f2899}
+#words8{min-height:7.4em;text-align:left;border:1px solid #eccd805e;border-radius:.5em;padding:1em 1.2em;cursor:pointer;background:linear-gradient(160deg,#0a2a30d9,#061820e6);position:relative}
+#words8 strong{display:inline-block;background:linear-gradient(#21454b,#0b242c);border:1px solid #d3b97b;border-radius:.35em;padding:.18em .9em;margin-bottom:.5em}
+#words8::after{content:'▾';position:absolute;right:1em;bottom:.55em;color:#d9be83;animation:bob8 1s infinite alternate}
+@keyframes bob8{from{transform:translateY(0)}to{transform:translateY(.25em)}}
 #words8 strong{color:#ffda94;letter-spacing:.1em}
 #words8 p{line-height:1.65;margin:.5em auto}
 #panel.chat8 .close{display:none}

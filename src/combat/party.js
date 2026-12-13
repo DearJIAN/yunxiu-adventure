@@ -109,6 +109,11 @@ function teamPanel(h=state.hero){
  modal('team','同行 · 队伍与仙术','<div class="teamLayout"><section class="teamCards">'+cards+'</section><section class="teamMain">'+spells+entries+'</section></div><p class="sub">五灵相克 '+circleText+(bench.length?' · 选择候补替换队友':' · 同行伙伴随主线相遇')+(state.lv<3?' · 三级解锁绝技':'')+'</p><div class="actions">'+(h===state.hero?'':btn('lead'+h,'设为领队'))+(active&&h!==state.hero&&bench.length?btn('swap'+h,'换入'+people[bench[0]]):!active?state.party.slice(1).map(i=>btn('swap'+i,'替换'+people[i])).join(''):'')+btn('jointBook10','合击谱')+btn('showcase','三打五试玩 · 全绝技',true)+btn('close','返回探索')+'</div>')
 }
 let artsHero=0,artsEl=1;
+let joinThen=null;
+function joinCard(h,then){
+ joinThen=then||null;chime();
+ modal('join4','新的同行者','<div class="joinCard" style="--el:'+spiritColors[affinity[h]]+'"><img src="'+faces[h]+'"><h2>'+people[h]+'</h2><p>'+arts[h][0]+' · '+roles[h]+' · '+disciplines[affinity[h]]+'系</p><h3>加入队伍</h3></div><div class="actions">'+btn('joinOk4','继续',true)+'</div>')
+}
 function artsPanel(h=state.hero){
  if(!joinedHeroes().includes(h))h=state.hero;
  artsHero=h;
@@ -137,6 +142,7 @@ function artsPanel(h=state.hero){
   +'<div class="actions">'+btn('team','返回队伍')+btn('close','返回探索',true)+'</div>')
 }
 function partyAction(k){
+ if(k==='joinOk4'){const t=joinThen;joinThen=null;closePanel();t?.();return true}
  if(k==='showcase'&&mode==='team'){closePanel();beginFight({demo:true,trial:true,n:3,type:7,size:5});return true}
  if(k==='team'){teamPanel();return true}
  if(k.startsWith('arts4_')){artsEl=affinity[+k.slice(6)];artsPanel(+k.slice(6));return true}

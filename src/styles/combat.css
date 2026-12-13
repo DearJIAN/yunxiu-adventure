@@ -159,3 +159,8 @@
 .settle4{display:grid;gap:.35em;margin:.7em auto;max-width:22em;text-align:left}
 .settle4 div{display:flex;justify-content:space-between;background:#071e23a8;border:1px solid #f0d99c38;border-radius:.4em;padding:.45em .8em}
 .settle4 b{color:#ffe9b0}
+.joinCard{display:grid;justify-items:center;gap:.35em;padding:1em 0 .4em}
+.joinCard img{width:9em;height:9em;object-fit:cover;border-radius:50%;border:3px solid var(--el);box-shadow:0 0 34px var(--el)}
+.joinCard h2{margin:.2em 0 0;font-size:1.9em;letter-spacing:.3em;color:#ffeec2}
+.joinCard p{margin:0;color:#b9dcd6}
+.joinCard h3{margin:.3em 0 0;color:var(--el);letter-spacing:.6em;font-size:1.3em}

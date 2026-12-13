@@ -76,7 +76,7 @@ function sceneEvent8(){if(current9())return perform9();
 }
 function rescue8(){
  const a=tale();a.phase=5;a.recover=true;syncParty();save();
- dialog8(1,[[1,'多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。'],[0,'刚才的笛声，是你吹的？'],[1,'那是我娘留下的曲子。你愿意和我一起进星髓洞吗？',true]],i=>{a.recover=false;a.choice=i===0;a.bond+=i?1:3;reward8('竹下初逢','月棠好感 +'+(i?1:3)+'，林月棠加入队伍。启动两座机关，循密道取青龙印。',60,25)},['把梦告诉她，一起寻玉','暂时保密，替她探路'])
+ dialog8(1,[[1,'多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。'],[0,'刚才的笛声，是你吹的？'],[1,'那是我娘留下的曲子。你愿意和我一起进星髓洞吗？',true]],i=>{a.recover=false;a.choice=i===0;a.bond+=i?1:3;joinCard(1,()=>reward8('竹下初逢','月棠好感 +'+(i?1:3)+'。启动两座机关，循密道取青龙印。',60,25))},['把梦告诉她，一起寻玉','暂时保密，替她探路'])
 }
 function log8(history=false){
  const s=tale(),row=(kind,name,info,key,action)=>'<div class="line7"><div><b>'+kind+' · '+name+'</b><small>'+info+'</small></div>'+(key?btn(key,action||'追踪'):'<span class="mint">已完成</span>')+'</div>';
