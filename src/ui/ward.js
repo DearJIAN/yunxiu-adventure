@@ -62,7 +62,7 @@ function bag(n=tab,pick){
  $('roster').innerHTML='<strong>行 囊</strong>'+joinedHeroes().map(j=>'<button data-do="hero'+j+'" aria-pressed="'+(j===state.hero)+'"><img src="'+faces[j]+'" alt=""><span>'+people[j]+'<small>'+(j===state.hero?'领队 · Lv. '+state.lv:arts[j][0])+'</small></span></button>').join('')+'<button data-do="dev">'+(inLab?'测试管理':'开发者模式')+'</button>';
  $('worn4').innerHTML=[0,1,2,3,5,4].map(stampSlot).join('');
  $('skill4').innerHTML='<b>'+arts[state.hero][0]+'</b><span>'+arts[state.hero][1]+'</span>';
- let list=gear.map((g,i)=>i).filter(i=>gear[i][1]===tab&&(!ownedOnly||owned(i))).sort((a,b)=>Number(owned(b))-Number(owned(a))||relic[b].q-relic[a].q||value(b)-value(a));
+ let list=gear.map((g,i)=>i).filter(i=>gear[i][1]===tab&&(!ownedOnly||owned(i))&&(owned(i)||relic[i].q<=gearQualityCap())).sort((a,b)=>Number(owned(b))-Number(owned(a))||relic[b].q-relic[a].q||value(b)-value(a));
  $('inventory').innerHTML='<div class="rackhead"><b>装备库 <small>'+state.owned.length+' / '+gear.length+'</small></b><button data-do="filter" aria-pressed="'+ownedOnly+'">'+(ownedOnly?'✓ 仅已拥有':'全部装备 ▾')+'</button></div><div id="slotTabs">'+slots.map((x,j)=>'<button data-do="tab'+j+'" aria-pressed="'+(j===tab)+'">'+x+'</button>').join('')+'</div><div id="catalog">'+list.map(i=>{
   let on=state.wear[tab]===i,have=owned(i),d=value(i)-bonus(tab);
   return '<button class="gearRow" data-do="pick'+i+'" draggable="'+have+'" data-gear="'+i+'">'+sigil(i)+'<span><b style="color:'+quality(i)+'">'+gear[i][0]+'</b><small>'+statText(tab===5?1:tab,value(i))+' · '+rank(i)+'</small></span><em class="'+(on?'wearing':!have?'unmade':d<0?'down':'mint')+'">'+(on?'已穿戴':!have?'打造':d===0?'持平':(d>0?'↑ ':'↓ ')+Math.abs(d))+'</em></button>'

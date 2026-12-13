@@ -20,6 +20,7 @@ function hud(){
  updateGuide();$('goal').textContent=objective();$('place').textContent=names[state.area];$('mute').style.display=musicOn?'none':'';
  $('explore').hidden=!!battle;$('fight').hidden=!battle;$('profile').hidden=!!battle;
  for(const [id,gate] of Object.entries(gateButtons))$(id).style.display=gateOpen(gate)?'':'none';
+ $('tips').innerHTML='<kbd>W A S D</kbd> 移动　<kbd>空格</kbd> 互动　<kbd>B</kbd> 换装'+(gateOpen('team')?'　<kbd>Q</kbd> 换人　<kbd>T</kbd> 编队':'');
  $('action').hidden=true;nearby=null;radarAt=-1
 }
 function modal(type,title,html){

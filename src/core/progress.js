@@ -73,6 +73,13 @@ function lessonOpen(i){
  const g=lessonGates[i];
  return !g||gateOpen(g)
 }
+// 装备库剧透控制：未拥有的高品质装备随主线逐步显形，已拥有的永远可见。
+function gearQualityCap(){
+ if(inLab||guide15||state.progress?.legacy)return 5;
+ if((state.story?.phase||0)<7)return 1;
+ const step=state.chronicle?.step||0;
+ return step<10?2:step<15?3:step<20?4:5
+}
 function gateFlash(key){
  const g=gateTable[key];
  if(g)flash(g.name+'尚未开启 · '+g.hint)
