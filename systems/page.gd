@@ -136,11 +136,11 @@ func choice(t,left,y,w,fn,active=false,h=39,size=17,enabled=true):
  var hot=enabled and r.has_point(mouse)
  var tint=GOLD if active or hot else Color("f0e3bc")
  if not enabled: tint.a=0.44
- if active:
-  g.modules.cloud.gradient("gold",r,[Color("be914b"),Color("ffeabd"),Color("c59858")],0,[0,0.5,1])
- else: g.draw_rect(r,Color("345050aa") if hot else Color("051a2099"))
- g.draw_rect(r,Color("dbbd7b") if hot or active else Color("b6986377"),false,1)
- center(t,left,y+h*0.5+size*0.36,w,size,Color("342617") if active else tint)
+ var bg=Color("2e3c3280") if active else Color("051a2099")
+ if hot: bg=Color("345050aa")
+ g.draw_rect(r,bg)
+ g.draw_rect(r,Color("dbbd7b") if active else Color("b6986377"),false,1)
+ center(t,left,y+h*0.5+size*0.36,w,size,tint)
  if enabled: g.hit(r,fn)
 
 func row(t,desc,left,y,w,fn,active=false,h=62):

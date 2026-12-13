@@ -407,12 +407,11 @@ func gear(i,at,w):
  var on=prev==i
  var held=i in s.owned
  g.gear_icon(i,at,w)
- var info=d.itemStory[i] if i<144 else d.looseGear[i-144][5]
- if held: info=d.gifts28.get(str(i),info)
+ var info=g.modules.craft.lore(i)
  label(wear_name(prev)+(" · 穿戴中" if on else " → "+wear_name(i)),606,300,16)
  text(info,606,322,496,14)
  var fx=[stat(1 if slot==5 else slot,g.gear_value(i))]
- for f in d.relic[i].fx: fx.append(stat(f[0],f[1]))
+ for f in d.relic[i].fx+g.modules.craft.bonuses(i): fx.append(stat(f[0],f[1]))
  var cost="打造 · %d 星砂"%g.price(i)
  if i>=144:
   var loose=d.looseGear[i-144]
@@ -511,7 +510,8 @@ func training():
  meter(b.position.x,b.position.y,b.size.x,b.size.y,s.cult[h],30+n*8)
  label("修为",570,514,13)
  label("%d／%d"%[s.cult[h],30+n*8],925,514,14)
- label("月露草 %d/1　青晶矿 %d/1"%[s.leaf,s.ore],577,542,16)
+ var cost=g.modules.practice.threshold(h)
+ label("月露草 %d/%d　青晶矿 %d/%d"%[s.leaf,cost[1],s.ore,cost[2]],577,542,16)
  label("攻 +2　防 +1　精 +9　神 +2",577,568,16)
 
 func herbs():

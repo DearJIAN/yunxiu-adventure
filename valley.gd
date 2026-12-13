@@ -99,14 +99,18 @@ func interact(direct=false):
    if o.type!=8:
     var set_id=([9,13,16,18] if o.type==15 else [8,10,14,17])[s.area-3]
     id=db.suits[set_id].ids[0 if o.type==15 else o.id-4]
-   if id not in s.owned: s.owned.append(id)
+   modules.craft.receive(id)
    if o.type==8:
     s.cash+=35
     s.items[0]+=1
-    if id<db.extraDrops.size() and db.extraDrops[id]!=null and not db.extraDrops[id] in s.owned: s.owned.append(db.extraDrops[id])
+    if id<db.extraDrops.size() and db.extraDrops[id]!=null and not db.extraDrops[id] in s.owned: modules.craft.receive(db.extraDrops[id])
    var dust=35 if o.type==8 else (80 if o.type==15 else 55)
    s.dust+=dust
-   message("获得 "+db.gear[id][0]+"　星砂 +%d"%dust)
+   var addition="凝露丹 × 1　" if o.type==8 else ("获得"+db.sealNames[s.area-3]+"印　" if o.type==15 else "")
+   addition+="星砂 +%d"%dust
+   if o.type==8 and id<db.extraDrops.size() and db.extraDrops[id]!=null: addition+="　"+db.gear[db.extraDrops[id]][0]
+   store_slot()
+   open_mode("shop",[id,addition])
   13:
    rest()
    if count_done(s.area,13)==2:

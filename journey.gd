@@ -108,6 +108,10 @@ func init_game():
  register("records",preload("res://systems/records.gd"))
  register("cloud",preload("res://systems/cloud.gd"))
  register("land",preload("res://systems/land.gd"))
+ register("shop",preload("res://systems/shop.gd"))
+ register("practice",preload("res://systems/practice.gd"))
+ register("forge",preload("res://systems/forge.gd"))
+ register("craft",preload("res://systems/craft.gd"))
  register("journal",preload("res://systems/journal.gd"))
  register("manual",preload("res://systems/manual.gd"))
  register("guide",preload("res://systems/guide.gd"))
@@ -157,8 +161,22 @@ func store_slot(id=0):
  if practicing or not temporary.is_empty(): return false
  s.ext.story.phase=s.phase
  s.ext.chronicle.step=s.step
+ s.ext.chronicle.decisions=s.choices.duplicate(true)
+ s.ext.heart.open=s.heart.duplicate()
+ for h in range(4):
+  var a=s.ext.training[h]
+  a.known=s.schools[h].duplicate()
+  a.veins=s.veins[h].duplicate()
+  a.stage=s.rank[h]
+  a.xp=s.cult[h]
+  a.points=s.points[h]
+ for field in ["incense","cash","leaf","ore","picked","made","fights"]:
+  s.ext.life[field]=s[field]
+ s.ext.life.brewed=s.brew
+ s.ext.life.quests=s.quests.duplicate()
  for i in s.owned:
   if i not in s.collection: s.collection.append(i)
+ s.ext.life.collection=s.collection.duplicate()
  if id>0:
   var copy=s.duplicate(true)
   copy.saved_at=Time.get_datetime_string_from_system(false,true)
@@ -209,6 +227,9 @@ func stats(h,ids=null):
  var n=s.level-1
  var t=s.rank[h]
  var v=[21+n*5+t*2,4+n*2+t,120+n*24+t*9,42+n*6+t*2,100,3,0,0,0,0,0,0,0]
+ for j in range(4): v[j]+=s.ext.plus[j]
+ v[0]+=mini(12,int(s.ext.sword4[h]/40))
+ v[5]+=int(s.ext.affinity4[h]/25)
  var mer=s.veins[h]
  v[0]+=3*mer[1]
  v[1]+=3*mer[3]
@@ -231,6 +252,7 @@ func stats(h,ids=null):
  for j in sets:
   for bonus in db.suits[j].perks:
    if sets[j]>=bonus[0]: v[bonus[1]]+=bonus[2]
+ modules.craft.apply(ids,v)
  v[7]=min(45,v[7])
  return v
 
@@ -252,6 +274,7 @@ func recruit():
  rest()
 
 func equipped(id):
+ if id not in s.owned: return
  var before=stats(hero)
  var slot=db.gear[id][1]
  s.wear[hero][slot]=id
@@ -269,9 +292,8 @@ func obtain(id):
   equipped(id)
   return
  if id<144:
-  if s.dust<price(id): return message("星砂不足")
-  s.dust-=price(id)
-  s.made+=1
+  if db.relic[id].q>self.call("quality_limit"): return message("随正传推进开放打造")
+  if not modules.craft.spend(price(id)): return
  else:
   var info=db.looseGear[id-144]
   if info[6]>s.cash: return message("铜钱不足")
@@ -279,7 +301,7 @@ func obtain(id):
    var key="brew" if info[7]=="brewed" else info[7]
    if s[key]<info[8]: return message(info[9]+"尚差 "+str(int(info[8]-s[key]))+" 次")
   s.cash-=info[6]
- s.owned.append(id)
+ modules.craft.receive(id)
  message("收入行囊 · "+db.gear[id][0])
  store_slot()
 

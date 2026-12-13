@@ -170,6 +170,7 @@ func toggle_catalog():
 
 func purchase(i):
  var it=db.bagItems[i]
+ if it.price<=0: return
  if s.cash<it.price: return message("铜钱不足")
  s.cash-=it.price
  s.items[i]+=1
@@ -178,14 +179,7 @@ func purchase(i):
  store_slot()
 
 func temper(i):
- var key=str(i)
- var n=s.up.get(key,0)
- var cost=2+n+db.relic[i].q
- if n>=15 or s.dust<cost: return message("已到上限或星砂不足")
- s.up[key]=n+1
- s.dust-=cost
- store_slot()
- message("已强化至 +%d"%(n+1))
+ modules.craft.temper(i)
 
 func cast_preview():
  preview=1.5
@@ -196,21 +190,12 @@ func smith():
 func stay():
  if s.cash<20: return message("铜钱不足")
  s.cash-=20
+ s.clock=390
+ s.ext.story.day+=1
  rest()
  store_slot()
  message("一夜好梦，精与神已恢复")
 
-
-func promote():
- var n=s.rank[hero]
- if n>=29: return message("已臻圆满")
- if s.cult[hero]<30+n*8 or s.leaf<1 or s.ore<1: return message("修行材料不足")
- s.cult[hero]-=30+n*8
- s.points[hero]+=3
- s.leaf-=1
- s.ore-=1
- s.rank[hero]+=1
- store_slot()
 
 func slot_action(index,write):
  var key=str(index)+str(write)
@@ -317,27 +302,6 @@ func fight_view():
 func import_html(files):
  modules.records.import_files(files)
 
-func study(id):
- var cost=0
- if cat==1:
-  cost=s.veins[hero][id]+1
-  if cost>5: return message("此脉已通")
- elif cat==2:
-  if id in s.schools[hero]: return
-  if id%4 and not id-1 in s.schools[hero]: return message("请先习得左侧前式")
-  cost=[1,2,3,5][id%4]
- else:
-  if id in s.heart: return
-  cost=5
- if s.points[hero]<cost: return message("技能点不足")
- s.points[hero]-=cost
- if cat==1: s.veins[hero][id]+=1
- elif cat==2: s.schools[hero].append(id)
- else: s.heart.append(id)
- store_slot()
- message("有所领悟")
-
-
 func sync_music(dt=0.016):
  modules.music.sync(dt)
 
@@ -355,9 +319,7 @@ func open_quests():
  open_mode("practice",4)
 
 func progress_list():
- var seals=0
- for i in range(3,7): seals+=count_done(i,15)
- return [count_done(0,9),count_done(1,9),count_done(2,7),s.picked,s.made,s.brew,int(seals>=4)]
+ return [count_done(0,9),count_done(1,9),max(count_done(2,7),int(s.flags.get("won",false))),s.picked,s.made,s.brew,int(s.flags.get("cleared",false))]
 
 func quest_action(i):
  if s.quests[i]==2: return

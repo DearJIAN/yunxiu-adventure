@@ -17,6 +17,22 @@ var guard_id=-1
 var snapshot={}
 var hit_pos=Vector2.ZERO
 
+func trial(owner,params):
+ if not temporary.is_empty() or screen=="fight": return
+ temporary={"owner":owner,"record":params.duplicate(true),"before":s.duplicate(true),"origin":origin,"trail":trail.duplicate(),"current":current,"screen":screen}
+ begin(params.type,params.n,params.size,"trial")
+
+func finish_trial(won):
+ var prev=temporary
+ temporary={}
+ s=prev.before
+ origin=prev.origin
+ trail=prev.trail
+ current=prev.current
+ screen=prev.screen
+ auto=false
+ modules[prev.owner].result(won,prev.record)
+
 func begin(kind,n,count,key):
  snapshot=s.duplicate(true)
  screen="fight"
@@ -75,6 +91,7 @@ func next_actor():
   offset=0
 
 func retreat():
+ if fight_key=="trial": return finish_trial(false)
  if fight_key=="guide": return modules.guide.end()
  s=snapshot.duplicate(true)
  s.incense=max(5,s.incense)
@@ -83,6 +100,7 @@ func retreat():
  message("退回交战前，整备后再来")
 
 func victory():
+ if fight_key=="trial": return finish_trial(true)
  if fight_key=="guide": return modules.guide.end(true)
  s.fights+=1
  for h in range(4): s.cult[h]+=20*mobs.size()
