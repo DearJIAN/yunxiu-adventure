@@ -1,55 +1,35 @@
-# 工程结构与维护
+# 工程结构
+
+[代码地图](CODE-MAP.md) · [模块开发与解耦](MODULE-DEVELOPMENT.md) · [维护手册](MAINTENANCE.md)
 
 ## 启动与数据流
 
 ```mermaid
 flowchart LR
-    A["启动游戏.cmd / node start.cjs"] --> B["本机 HTTP 服务"]
+    A["启动游戏.cmd 或 node start.cjs"] --> B["本机 HTTP 服务"]
     B --> C["index.html"]
-    C --> D["按入口声明顺序执行脚本"]
-    C --> E["加载样式"]
-    D --> F["core/main.js 加载媒体并启动主循环"]
-    F --> G["Canvas 地图与战斗"]
-    F --> H["面板与键盘、触屏、手柄"]
+    C --> D["按入口顺序执行经典脚本"]
+    C --> E["加载基础和玩法样式"]
+    D --> F["core/main.js 初始化媒体和主循环"]
+    F --> G["Canvas 场景与战斗"]
+    F --> H["面板、键盘、触屏和手柄"]
     F --> I["浏览器本地存档"]
-    B --> J["assets/ · music/"]
+    B --> J["assets/ 与 music/"]
     J --> F
 ```
 
-旧单文件以同一脚本作用域按顺序拼装各系统。工程版把这些系统拆成独立的经典脚本，仍共享同一全局运行时。入口使用带 `defer` 的脚本标签来保留原有初始化顺序。跨文件的事件回调尽量延迟到用户实际触发时再查找依赖。新增脚本时需在 `index.html` 登记，并保证它在首个使用其顶层状态的脚本之前加载。主入口 `src/core/main.js` 最后加载。
+`start.cjs` 只监听 `127.0.0.1`，处理静态资源与曲目路由。入口通过带 `defer` 的经典脚本保持初始化顺序，沿用单文件版的共享运行时。新增脚本需在 `index.html` 登记，置于首次顶层依赖之前，`src/core/main.js` 位于末尾。面板事件在用户操作时交给对应玩法。
 
-## 从哪里改
+## 运行时与表现
 
-| 事项 | 相关文件 |
-| --- | --- |
-| 浏览器入口、循环、输入分发 | `index.html`、`src/core/main.js` |
-| 队伍状态和基础存档 | `src/core/game.js`、`src/progression/forge.js` |
-| 存档校验、手卷和合卷 | `src/ui/ward.js`、`src/progression/life.js`、`src/core/safe.js` |
-| 开发者面板、测试怪和编队 | `src/developer/workshop.js`、`src/developer/lab.js` |
-| 战斗初始化、行动与结算 | `src/combat/combat.js`、`src/combat/battle.js`、`src/combat/party.js` |
-| 装备、词条、境界与修行 | `src/progression/forge.js`、`src/progression/heirloom.js`、`src/progression/growth.js` |
-| 地图物件、关卡和寻路 | `src/world/levels.js`、`src/world/mazes.js`、`src/world/trail.js` |
-| 云桥镇、章节和纸影戏 | `src/story/village.js`、`src/story/chronicle.js`、`src/story/shadow.js` |
-| Canvas、动态画面和声音 | `src/render/draw.js`、`src/render/motion.js`、`src/render/audio.js` |
-| 素材地址和曲目顺序 | `src/core/media.js`、`assets/`、`music/` |
+- `state` 持有当前角色、装备、主支线和各玩法进度。普通与测试切换由 `game.js` 管理。
+- `mode` 控制当前面板、探索与战斗的输入分发。Canvas 负责世界、角色、战斗与动态效果，HTML/CSS 负责 HUD、菜单、图解和表单。
+- 图片根据 `src/core/media.js` 的键加载并在启动时解码。曲目首次播放从 `/tracks/两位编号` 读取，对应 `music/两位编号.mp3`。系统直接引用图片键和曲目编号，改动时需同步对应关系。
 
-素材清单以游戏入口为基准。图片在启动时解码，乐曲在首次播放时从本机服务的 `/tracks/编号` 读取，对应 `music/编号.mp3`。图片键和曲目编号被游戏系统直接引用，替换素材时请保留对应关系。
+## 存档及测试隔离
 
-## 存档隔离
+普通进度键为 `yunxiu-adventure-v25`，测试进度加 `-lab`。普通档、测试档各有自己的手卷和回退记录。浏览器 HTTP 来源决定存储空间。跨地址迁移走正式导出和导入，导入时先检查游戏标记、测试标记和关键数据，再交给迁移函数填补旧字段。
 
-普通进度继续使用 `yunxiu-adventure-v25`，测试进度用同一键加 `-lab`。现有导入入口会先校验 `lab` 标记和游戏数据结构。开发者新增记录归入 `state.workshop.lineup` 和 `state.workshop.placed`，旧存档由初始化逻辑补入默认值。
+开发者试战配置与放置记录归入 `state.workshop.lineup` 和 `state.workshop.placed`。场景测试怪作为运行时对象注入，通过共享试战入口交战。结束后恢复战前状态。定制装备保留模板编号，根据测试档临时修改模板显示和数值，切回普通档时还原模板。
 
-场景测试怪通过测试档的物件列表注入。它们不会加入原关卡的怪物和复活表，交战通过试战入口，撤退或结算后恢复战前状态。装备定制保留模板编号，按测试档中保存的改动临时替换模板显示和数值，切回普通档时恢复原模板。
-
-## 本地验证
-
-手工验收可从新档进入游戏，一次走完开发者模式的等级、装备、试战和退出流程。已有存档可先导出备份，再用 `examples/` 的示例文件验证导入。
-
-浏览器冒烟测试依赖 Python 3、Playwright 和已安装的 Chrome。启动游戏本身无需这些测试依赖。
-
-```bash
-python -m pip install playwright
-python tests/smoke.py
-```
-
-测试在随机端口启动服务，并使用独立浏览器会话。覆盖分离资源、音频、25.0 纸影戏入口、开发者功能、测试存档导出和导入、普通档隔离以及移动端面板。
+函数调用、文件分工与排查起点见 [代码地图](CODE-MAP.md)。浏览器测试、文档维护及提交步骤见 [维护手册](MAINTENANCE.md)。
