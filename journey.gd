@@ -35,6 +35,7 @@ func register(id,script):
  modules[id]=script.new(self)
 
 func gate(id):
+ if id=="tides" and s.ext.tides.cycle>1: return true
  if not db.gateTable.has(id) or laboratory or practicing or s.ext.progress.legacy: return true
  var rule=db.gateTable[id]
  return s.phase>=rule.get("phase",0) and s.step>=rule.get("step",0)
@@ -109,6 +110,10 @@ func init_game():
  register("cloud",preload("res://systems/cloud.gd"))
  register("land",preload("res://systems/land.gd"))
  register("shop",preload("res://systems/shop.gd"))
+ register("spire",preload("res://systems/spire.gd"))
+ register("case",preload("res://systems/case.gd"))
+ register("seasons",preload("res://systems/seasons.gd"))
+ register("tides",preload("res://systems/tides.gd"))
  register("sail",preload("res://systems/sail.gd"))
  register("fish",preload("res://systems/fish.gd"))
  register("house",preload("res://systems/house.gd"))

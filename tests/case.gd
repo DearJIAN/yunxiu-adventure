@@ -1,0 +1,55 @@
+extends "res://tests/suite.gd"
+func run():
+ late()
+ x.rainCase=d.initial.rainCase.duplicate(true)
+ g.resume_field()
+ press(KEY_X)
+ var v=g.modules.case
+ check(g.current=="case","X")
+ await shot("case")
+ var cash=s.cash
+ var dust=s.dust
+ v.seek(1)
+ check(v.view=="files","locked")
+ for i in range(3):
+  v.onward()
+  check(v.room==i,"room")
+  if i==0:await shot("inn_case")
+  for j in range(6):
+   press(KEY_1+j)
+   check(v.view=="clue","evidence")
+   if i==0 and j==2:await shot("clue")
+   v.back()
+  for j in range(2):
+   v.ask(j)
+   v.present((v.witness[3]+1)%6)
+   check(j not in v.act.told,"no false claim")
+   v.tip()
+   if i==1 and j==0:await shot("witness")
+   if i==2:v.assist()
+   else:v.present(v.witness[3])
+   check(j in v.act.told,"testimony")
+   v.back()
+  v.link()
+  v.submit()
+  check(not v.act.proved,"false pair")
+  if i==2:v.assist()
+  else:
+   for k in v.scene.proof:v.use_evidence(k)
+   v.submit()
+  check(v.act.proved and v.view=="result","proof")
+ v.onward()
+ v.bell(1)
+ check(v.bells.is_empty() and not v.story.gate,"wrong gate")
+ v.trace()
+ await shot("sluice")
+ v.bell(0)
+ v.assist()
+ check(v.story.gate and v.view=="resolve","sluice")
+ await shot("rain_ending")
+ for j in [1,0,1]:
+  v.gate()
+  v.ending(j,true)
+ check(s.cash==cash+840 and s.dust==dust+156 and v.total==18,"paid once")
+ v.memorize()
+ await shot("dossier")

@@ -163,6 +163,7 @@ func begin(kind,n,count,key,params={}):
   if key=="plot" and s.phase==7: title=db.scenes9[s.step].title
   if title: first.name=title
   if db.bossCards10.has(title): first.trait=title
+ modules.tides.scale_cycle()
  rule("start")
  modules.arena.enter(null)
  modules.music.chime("confirm",0.82)
@@ -224,6 +225,7 @@ func next_actor():
  if u.lotus:
   u.lotus-=1
   modules.clash.heal(u,u.max*0.08)
+ if u.get("spring",false): modules.clash.heal(u,0,5)
  rule("before",[u])
  var a=u.status
  for key in ["atkUp","spdUp"]:

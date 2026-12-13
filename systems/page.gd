@@ -172,3 +172,8 @@ func plaque(t,detail,key,r,fn,active=false):
  center(t,r.position.x,r.get_center().y+(6 if not detail else -3),r.size.x,20,GOLD)
  if detail: center(detail,r.position.x,r.get_center().y+21,r.size.x,15,WHITE)
  g.hit(r,fn)
+
+func shade_rect(rect,top:Color,bottom:Color,horizontal=false):
+ var points=PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)])
+ var colors=PackedColorArray([top,bottom if horizontal else top,bottom,top if horizontal else bottom])
+ g.draw_polygon(points,colors)
