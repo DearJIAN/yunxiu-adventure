@@ -1,0 +1,6 @@
+# Godot writes import descriptors and resource identifiers with LF.
+*.import text eol=lf
+*.gd.uid text eol=lf
+project.godot text eol=lf
+# Desktop launchers run under cmd.exe.
+*.cmd text eol=crlf

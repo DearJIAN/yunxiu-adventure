@@ -1,0 +1,11 @@
+# Personal files in the outer checkout. Each edition also has its own rules.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.mcp.json
+*.log
+*.zip
+/行旅-*.json
+/journey-*.json
+/CODEX_HANDOFF.md
