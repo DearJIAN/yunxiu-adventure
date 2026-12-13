@@ -59,22 +59,26 @@ let selected23=0;
 function progress23(i){
  const v=totals23(i);return v?chips23[i]+' '+v.join(' / '):titles12.length+' 首曲目'
 }
+const regionOpen23=j=>cards23.some((q,i)=>q[0]===j&&(!cardGates23[i]||gateOpen(cardGates23[i])));
+// 旅程顺序：云桥镇启程，经竹泉、演武台、寒渊、星阙、六屿，归于莲池与小筑。
+const route23=[0,4,1,3,2,5,6,7];
 function world23(r=journey23().region,active=-1){
  const a=journey23();if(!regions23[r])r=0;
  a.region=r;if(!a.visited.includes(r))a.visited.push(r);
  const [label,x,y,heading,sub]=regions23[r],items=cards23.map((q,i)=>q[0]===r?i:-1).filter(i=>i>=0);
  selected23=items.includes(active)?active:items.includes(a.pin)?a.pin:items.find(i=>!finished23(i))??items[0];
  save();
- const pins=regions23.map(([n,x,y],j)=>'<button class="poi23 '+(j===r?'active23':'')+'" data-do="region23_'+j+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+n+'"><i>'+(j===r?'◆':a.visited.includes(j)?'✦':'◇')+'</i>'+n+'</button>').join('');
- const tabs=items.map(i=>'<button data-do="card23_'+i+'" class="'+(selected23===i?'sel23':'')+'"><span>'+(a.pin===i?'★ ':'')+cards23[i][1]+'</span><small>'+(finished23(i)?'✓ ':'')+progress23(i)+'</small></button>').join('');
- const q=cards23[selected23],v=q[5]();
+ const route='<svg class="route23" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+route23.map(j=>regions23[j][1]+','+regions23[j][2]).join(' ')+'"/></svg>';
+ const pins=regions23.map(([n,x,y],j)=>'<button class="poi23 '+(j===r?'active23':'')+(regionOpen23(j)?'':' locked23')+'" data-do="region23_'+j+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+n+(regionOpen23(j)?'':'（随主线开启）')+'"><i>'+(j===r?'◆':a.visited.includes(j)?'✦':'◇')+'</i>'+n+(j===0&&book9().step<35?'<small>主线</small>':'')+'</button>').join('');
+ const tabs=items.map(i=>'<button data-do="card23_'+i+'" class="'+(selected23===i?'sel23':'')+'"><span>'+(a.pin===i?'★ ':'')+cards23[i][1]+'</span><small>'+(cardGates23[i]&&!gateOpen(cardGates23[i])?'随主线开启':(finished23(i)?'✓ ':'')+progress23(i))+'</small></button>').join('');
+ const q=cards23[selected23],v=q[5](),gate=cardGates23[selected23],locked=gate&&!gateOpen(gate);
  const copy=selected23===0?followLabel15():selected23===7&&climb19()?'续登 · 第 '+(climb19().floor+1)+' 重':q[1];
- const details='<div class="detail23"><small>'+heading+'　·　'+label+'</small><h3>'+copy+'</h3>'+(v?'<div class="track23"><i style="width:'+Math.min(100,100*v[0]/v[1])+'%"></i></div>':'')+'<p>'+q[4]+'</p><div class="actions">'+btn('pin23_'+selected23,selected23===a.pin?'取消置顶':'☆ 置顶')+(selected23===16?'':btn('show23_'+selected23,'图解'))+btn('go23_'+selected23,'前往 '+q[2],true)+'</div></div>';
+ const details='<div class="detail23"><small>'+heading+'　·　'+label+'</small><h3>'+copy+'</h3>'+(v&&!locked?'<div class="track23"><i style="width:'+Math.min(100,100*v[0]/v[1])+'%"></i></div>':'')+'<p>'+q[4]+(locked?'（'+gateTable[gate].hint+'）':'')+'</p><div class="actions">'+btn('pin23_'+selected23,selected23===a.pin?'取消置顶':'☆ 置顶')+(selected23===16?'':btn('show23_'+selected23,'图解'))+btn('go23_'+selected23,locked?'尚未开启':'前往 '+q[2],true)+'</div></div>';
  const head='<div class="lead14"><span>'+people[state.hero]+'　·　'+(worn23()||'云桥旅人')+'</span><span>第 '+arc13().cycle+' 周目　·　长卷 '+a.visited.length+' / 8</span></div>';
- modal('atlas23','山河长卷',head+'<div class="atlas23body"><div class="land23">'+pins+'</div><section class="aside23"><div class="subtabs23">'+tabs+'</div>'+details+'</section></div><div class="actions">'+btn('trophy23','江湖称号')+btn('list23','全部进度')+btn('suggest23','帮我推荐')+btn('close','返回旅途')+'</div>')
+ modal('atlas23','山河长卷',head+'<div class="atlas23body"><div class="land23">'+route+pins+'</div><section class="aside23"><div class="subtabs23">'+tabs+'</div>'+details+'</section></div><div class="actions">'+btn('trophy23','江湖称号')+btn('list23','全部进度')+btn('suggest23','帮我推荐')+btn('close','返回旅途')+'</div>')
 }
 function list23(){
- const rows=cards23.map((q,i)=>'<button data-do="card23_'+i+'"><kbd>'+q[2]+'</kbd><span>'+q[1]+'<small>'+progress23(i)+'</small></span><b>'+(journey23().pin===i?'★':finished23(i)?'✓':'›')+'</b></button>').join('');
+ const rows=cards23.map((q,i)=>'<button data-do="card23_'+i+'"><kbd>'+q[2]+'</kbd><span>'+q[1]+'<small>'+(cardGates23[i]&&!gateOpen(cardGates23[i])?'随主线开启':progress23(i))+'</small></span><b>'+(journey23().pin===i?'★':finished23(i)?'✓':'›')+'</b></button>').join('');
  modal('list23','行旅足迹','<div class="all23">'+rows+'</div><div class="actions">'+btn('atlas23','回到长卷')+btn('close','离开')+'</div>')
 }
 function trophy23(){

@@ -7,6 +7,11 @@
 .land23{width:100%;aspect-ratio:1.5;position:relative;border:1px solid #ffe8ab;border-radius:.45em;background:var(--scroll23) center/100% 100%;box-shadow:0 0 0 4px #cfa54f3a,inset 0 0 20px #70451877}
 .land23 .poi23{display:flex;align-items:center;gap:.34em;position:absolute;transform:translate(-50%,-25%);font-size:1em;border:1px solid #ffebbb;padding:.42em .72em;border-radius:.25em;letter-spacing:.1em;white-space:nowrap;color:#fff2c3;background:#082428df;box-shadow:0 4px 14px #1e0f0280}
 .poi23 i{font-style:normal;color:#ffd980}
+.land23 .route23{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.land23 .route23 polyline{fill:none;stroke:#ffe8ab;stroke-width:.45;stroke-dasharray:1.6 1.2;opacity:.55;vector-effect:non-scaling-stroke}
+.land23 .poi23.locked23{opacity:.45;filter:grayscale(.6)}
+.land23 .poi23 small{font-size:.72em;color:#ffd980;border:1px solid #ffd98088;border-radius:.6em;padding:.05em .4em;letter-spacing:.15em}
+.land23 .poi23.active23 small{color:#7a5410;border-color:#7a541088}
 .land23 .poi23.active23,.land23 .poi23:hover{background:#ffdf90;color:#31210a;box-shadow:0 0 0 .25em #ffe5a57a,0 3px 19px #502613b3;border-color:#fff}
 .active23 i{color:#7b400c}
 .aside23{min-width:0}
