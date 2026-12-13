@@ -143,88 +143,50 @@ function cutIn(f,h,unit){
  lettering(f.s.name.split('').join(' '),px,cy-.016*size,Math.min(size*.225,W*.079),'#fff2c5');
  ctx.restore()
 }
-// 程序化技能特效：按属性拉开形态差异，不再共用同一套贴图。
-function fxBolt(X,Y,k,d,color){
- if(d<-.17||d>.45)return;
- ctx.save();ctx.globalCompositeOperation='screen';
- for(let b=0;b<3;b++){
-  const seed=Math.floor((d+.2)*24)+b*7,ox=(b-1)*k*.22;
-  ctx.strokeStyle=b?'#c9a7ff':'#ffffff';ctx.lineWidth=b?1.6:3;ctx.shadowBlur=14;ctx.shadowColor=color;
-  ctx.beginPath();let x=X+ox,y=Y-k*1.7;ctx.moveTo(x,y);
-  for(let i=1;i<=8;i++){x=X+ox+Math.sin(seed*3.1+i*2.7)*k*.14*(1-i/10);y=Y-k*1.7+k*1.7*i/8;ctx.lineTo(x,y)}
-  ctx.stroke()
- }
- halo(X,Y,k*.8,color+'aa');ctx.restore()
+// 绘画贴图技能特效：fxA（雷/风/水）与 fxB（火/土/治疗）图集，黑底滤色混合，靠缩放/位移/闪烁做动画。
+const fxRects4=[[0,0,512,512],[512,0,512,512],[1024,0,512,512]];
+const fxTex=(sheet,cell,x,y,w,h,alpha=1,rot=0)=>stamp(images[sheet],fxRects4[cell],x,y,w,h,alpha,rot,true);
+function fxBolt(X,Y,k,d){
+ const a=windowFx(d,-.18,.48,.07);if(!a)return;
+ const jitter=Math.sin(Math.floor((d+.2)*26)*7.3)*k*.05;
+ fxTex('fxA',0,X+jitter,Y-k*.55,k*1.75,k*2.45,a);
+ fxTex('fxA',0,X-jitter*1.6,Y-k*.5,-k*1.3,k*2.1,a*.55);
+ halo(X,Y+k*.35,k*.85,'#b07fff88')
 }
-function fxWind(source,X,Y,k,d,color){
- ctx.save();ctx.globalCompositeOperation='screen';
- for(let i=0;i<3;i++){
-  const t=phase(d,-.35+i*.12,.25+i*.12);if(t<=0||t>=1)continue;
-  const x=source.x+(X-source.x)*t,y=Y-k*.2+(i-1)*k*.3;
-  ctx.strokeStyle=color;ctx.lineWidth=3-i*.6;ctx.globalAlpha=.85*(1-t*.4);ctx.shadowBlur=8;ctx.shadowColor=color;
-  ctx.beginPath();ctx.arc(x,y,k*(.32+i*.1),-1.1,1.1);ctx.stroke();
-  ctx.beginPath();ctx.arc(x-k*.12,y,k*(.22+i*.08),-1.1,1.1);ctx.stroke()
+function fxWind(source,X,Y,k,d){
+ for(let i=0;i<2;i++){
+  const t=phase(d,-.42+i*.16,.28+i*.16);if(t<=0||t>=1)continue;
+  const x=source.x+(X-source.x)*t,w=k*(1.5+1.35*t);
+  fxTex('fxA',1,x,Y-k*.12+(i?k*.22:0),w,w*.6,Math.sin(t*Math.PI)*(i?.5:.95),-.06)
  }
- ctx.restore()
 }
-function fxWater(X,Y,k,d,color,ice){
- ctx.save();ctx.globalCompositeOperation='screen';
- const t=phase(d,-.1,.5);
- ring(X,Y+k*.35,k*(.3+.55*t),color);
- for(let i=0;i<16;i++){
-  const a=i/16*Math.PI*2,rr=k*(.2+.5*t);
-  ellipse(ctx,X+Math.cos(a)*rr,Y+k*.3-Math.sin(t*Math.PI)*k*.55+Math.sin(a)*k*.12,ice?3:2.4,ice?7:4,color)
- }
- if(ice)for(let i=-2;i<=2;i++){
-  const h=k*(.5+.28*(2-Math.abs(i)))*phase(d,-.05,.3);if(h<=0)continue;
-  ctx.fillStyle='#dff4ffee';ctx.beginPath();
-  ctx.moveTo(X+i*k*.24-k*.09,Y+k*.42);ctx.lineTo(X+i*k*.24,Y+k*.42-h);ctx.lineTo(X+i*k*.24+k*.09,Y+k*.42);ctx.closePath();ctx.fill()
- }
- ctx.restore()
+function fxWater(X,Y,k,d,ice){
+ const rise=phase(d,-.15,.35),a=windowFx(d,-.15,.62,.16);if(!a)return;
+ const h=k*(1.45+1.15*rise);
+ fxTex('fxA',2,X,Y+k*.48-h/2+(1-rise)*k*.3,h*1.05,h,a);
+ if(ice)magic(7,X,Y+k*.05,k*1.5,k*1.35,a)
 }
 function fxFire(source,X,Y,k,d,p){
- ctx.save();ctx.globalCompositeOperation='screen';
- const x0=source.x+(X-source.x)*p,y0=source.y-source.h*.5+(Y-source.y+source.h*.5)*p-Math.sin(p*Math.PI)*k*.55;
- if(p<1){halo(x0,y0,k*.5,'#ff7a2fdd');halo(x0,y0,k*.26,'#ffd9a0')}
- const t=phase(d,-.05,.55);
- for(let i=0;i<7;i++){
-  const fx=X+(i-3)*k*.16,fh=k*(.55+.35*Math.sin(i*2.3))*(1-t*.55)*phase(d,-.05,.18);
-  if(fh<=0)continue;
-  const g=ctx.createLinearGradient(0,Y+k*.4,0,Y+k*.4-fh);
-  g.addColorStop(0,'#ff4500cc');g.addColorStop(.6,'#ff9435bb');g.addColorStop(1,'#ffe9a000');
-  ctx.fillStyle=g;ctx.beginPath();
-  ctx.moveTo(fx-k*.11,Y+k*.42);ctx.quadraticCurveTo(fx-k*.13,Y+k*.42-fh*.6,fx+Math.sin(d*18+i)*k*.05,Y+k*.42-fh);
-  ctx.quadraticCurveTo(fx+k*.13,Y+k*.42-fh*.6,fx+k*.11,Y+k*.42);ctx.closePath();ctx.fill()
+ if(p<1){
+  const x0=source.x+(X-source.x)*p,y0=source.y-source.h*.5+(Y-source.y+source.h*.5)*p-Math.sin(p*Math.PI)*k*.55;
+  magic(1,x0,y0,k*.95,k*.95,.95,d*3)
  }
- for(let i=0;i<12;i++){const ey=Y+k*.3-((i*.31+Math.max(0,d)*1.4)%1)*k*.9;ellipse(ctx,X+Math.sin(i*3.7)*k*.4,ey,2,3,'#ffb35c')}
- ctx.restore()
+ const grow=phase(d,-.1,.3),a=windowFx(d,-.1,.68,.18);if(!a)return;
+ const h=k*(1.35+1.35*grow);
+ fxTex('fxB',0,X,Y+k*.5-h/2,h*.92,h,a);
+ magic(1,X,Y,k*1.7,k*1.7,windowFx(d,-.06,.3,.08),d*2)
 }
 function fxEarth(X,Y,k,d){
- ctx.save();
- const t=phase(d,-.08,.28);
- for(let i=-3;i<=3;i++){
-  const h=k*(.62-.09*Math.abs(i))*t;if(h<=0)continue;
-  const x=X+i*k*.2;
-  ctx.fillStyle=i%2?'#8a6a42':'#a9824f';ctx.strokeStyle='#5d4426';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(x-k*.12,Y+k*.45);ctx.lineTo(x+(i%2?k*.03:-k*.03),Y+k*.45-h);ctx.lineTo(x+k*.12,Y+k*.45);ctx.closePath();ctx.fill();ctx.stroke()
- }
- ctx.globalCompositeOperation='screen';
- ring(X,Y+k*.42,k*(.35+.5*phase(d,0,.5)),'#d9b878');
- ctx.restore()
+ const rise=phase(d,-.08,.3),a=windowFx(d,-.08,.72,.16);if(!a)return;
+ const h=k*2.0;
+ fxTex('fxB',1,X,Y+k*.52-h/2+(1-rise)*k*.6,h*1.12,h,a);
+ halo(X,Y+k*.4,k*.9,'#d9a84f55')
 }
-function fxHeal(X,Y,k,d,color,shield){
- ctx.save();ctx.globalCompositeOperation='screen';
- ring(X,Y+k*.4,k*.5,color);
- for(let i=0;i<14;i++){
-  const yy=Y+k*.4-((i*.37+Math.max(0,d)*.9)%1)*k*1.05;
-  ellipse(ctx,X+Math.cos(i*2.4)*k*.36,yy,2.2,3.6,color)
- }
- if(shield){
-  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.globalAlpha=.7;
-  ctx.beginPath();ctx.arc(X,Y+k*.1,k*.58,Math.PI,0);ctx.stroke();
-  ctx.beginPath();ctx.arc(X,Y+k*.1,k*.46,Math.PI,0);ctx.stroke()
- }
- ctx.restore()
+function fxHeal(X,Y,k,d,shield){
+ const bloom=phase(d,-.1,.42),a=windowFx(d,-.1,.78,.2);if(!a)return;
+ if(shield)magic(2,X,Y-k*.1,k*1.85,k*1.85,a*.8,d*.9);
+ const size=k*(1.05+.95*bloom);
+ fxTex('fxB',2,X,Y+k*.12,size,size,a)
 }
 function summon(f,q,unit){
  const s=f.s,d=f.time-f.hit,v=windowFx(f.time,s.ult?.88:.03,f.len,.21),color=spiritColors[s.el]||'#ffe5a6';
@@ -238,11 +200,11 @@ function summon(f,q,unit){
  for(const x of f.targets){
   const dst=q(x),X=dst.x,Y=dst.y-dst.h*.51;
   if(!s.power){
-   fxHeal(X,Y,k,d,color,!!(s.shield||s.teamShield||s.selfShield))
+   fxHeal(X,Y,k,d,!!(s.shield||s.teamShield||s.selfShield))
   }else if(s===normal||s.el===-1||s.icon===0||s.icon===3){
    magic(0,X,Y,k*1.4,k,windowFx(d,-.2,.48,.15),-.9+2*p+d*2.4)
   }else if(s.el===0){
-   fxBolt(X,Y,k,d,color)
+   fxBolt(X,Y,k,d)
   }else if(s.el===2){
    if(s.ult){
     for(let i=-2;i<3;i++){
@@ -250,11 +212,11 @@ function summon(f,q,unit){
      magic(6,X+k*i*.158,Y-dst.h*(1-l)-k*.32,k*.5,k*1.17,v,i*.11)
     }
    }
-   fxWater(X,Y,k,d,color,s.bad==='ice')
+   fxWater(X,Y,k,d,s.bad==='ice')
   }else if(s.el===3){
    fxFire(source,X,Y,k,d,p)
   }else if(s.el===1){
-   fxWind(source,X,Y,k,d,color)
+   fxWind(source,X,Y,k,d)
   }else{
    fxEarth(X,Y,k,d)
   }

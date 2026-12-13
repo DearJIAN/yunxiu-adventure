@@ -25,6 +25,8 @@ const imageFiles = {
   "folk18": "assets/folk18.webp",
   "forest21": "assets/forest21.webp",
   "furniture": "assets/furniture.webp",
+  "fxA": "assets/fxA.webp",
+  "fxB": "assets/fxB.webp",
   "gate18": "assets/gate18.webp",
   "girlwalk": "assets/girlwalk.webp",
   "glacier": "assets/glacier.webp",
