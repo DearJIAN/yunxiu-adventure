@@ -59,7 +59,7 @@ function bag(n=tab,pick){
   endDrag();comparing=false;ownedOnly=false;
   modal('bag','人物装备','<div class="ward4"><header id="roster"></header><section id="inventory"></section><section id="dais" data-drop="any"><canvas id="figure" width="900" height="1100"></canvas><div id="worn4"></div><div id="skill4"></div></section><section id="pieceDetails"></section><footer id="belt4"></footer></div>');
  }
- $('roster').innerHTML='<strong>行 囊</strong>'+joinedHeroes().map(j=>'<button data-do="hero'+j+'" aria-pressed="'+(j===state.hero)+'"><img src="'+faces[j]+'" alt=""><span>'+people[j]+'<small>'+(j===state.hero?'领队 · Lv. '+state.lv:arts[j][0])+'</small></span></button>').join('')+'<button data-do="dev">'+(inLab?'测试管理':'开发者模式')+'</button>';
+ $('roster').innerHTML='<strong>行 囊</strong>'+joinedHeroes().map(j=>'<button data-do="hero'+j+'" aria-pressed="'+(j===state.hero)+'"><img src="'+faces[j]+'" alt=""><span>'+people[j]+'<small>'+(j===state.hero?'领队 · Lv. '+state.lv:arts[j][0])+'</small></span></button>').join('')+'<button data-do="sys_items">物品行囊</button><button data-do="dev">'+(inLab?'测试管理':'开发者模式')+'</button>';
  $('worn4').innerHTML=[0,1,2,3,5,4].map(stampSlot).join('');
  $('skill4').innerHTML='<b>'+arts[state.hero][0]+'</b><span>'+arts[state.hero][1]+'</span>';
  let list=gear.map((g,i)=>i).filter(i=>gear[i][1]===tab&&(!ownedOnly||owned(i))&&(owned(i)||relic[i].q<=gearQualityCap())).sort((a,b)=>Number(owned(b))-Number(owned(a))||relic[b].q-relic[a].q||value(b)-value(a));

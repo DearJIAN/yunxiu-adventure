@@ -62,6 +62,7 @@ function systemMenu(){
  const joined=joinedHeroes(),place=street()?(places8[tale().room]||'云桥镇'):names[state.area];
  const nav=[
   ['sys_team','队伍 · 编队',true],
+  ['sys_items','物品 · 行囊',true],
   ['sys_bag','装备 · 换装',true],
   ['sys_arts','仙术 · 技能',true],
   ['sys_grow','修行 · 心诀',gateOpen('grow')],
@@ -89,6 +90,7 @@ function systemMenu(){
 }
 function sysAction(key){
  if(key==='sys_team'){menuOrigin=true;teamPanel();return true}
+ if(key==='sys_items'){menuOrigin=true;itemBag();return true}
  if(key==='sys_bag'){menuOrigin=true;bag();return true}
  if(key==='sys_arts'){menuOrigin=true;artsWheel4(state.hero);return true}
  if(key==='sys_grow'){menuOrigin=true;growAction('grow9');return true}

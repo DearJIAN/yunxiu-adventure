@@ -7,6 +7,65 @@ function initLife(s){
   collection:[...new Set([...surveyed(a.collection,120),...s.owned])],quests:Array.from({length:7},(_,i)=>[1,2].includes(a.quests?.[i])?a.quests[i]:0),
   awards:surveyed(a.awards,12),timers:Array.from({length:28},(_,i)=>Math.min(lifeNum(a.timers?.[i]),Math.ceil(s.elapsed)+60))}
 }
+const bagItems=[
+ {id:0,name:'凝露丹',cat:'heal',el:2,price:25,desc:'恢复一名队友 90 精、24 神'},
+ {id:1,name:'金创药',cat:'heal',el:1,price:30,desc:'恢复一名队友 160 精'},
+ {id:2,name:'还神散',cat:'heal',el:2,price:35,desc:'恢复一名队友 65 神'},
+ {id:3,name:'回春露',cat:'heal',el:2,price:75,desc:'全队恢复 95 精'},
+ {id:4,name:'赤血丹',cat:'buff',el:3,price:45,desc:'一名队友攻击 +35%，持续 3 次行动'},
+ {id:5,name:'磐石散',cat:'buff',el:4,price:45,desc:'一名队友获得 45% 最大生命护盾'},
+ {id:6,name:'疾风符',cat:'buff',el:1,price:40,desc:'一名队友身法 +30%，持续 3 次行动'},
+ {id:7,name:'清心丸',cat:'buff',el:2,price:35,desc:'解除一名队友负面状态并回 40 精'},
+ {id:8,name:'雷火珠',cat:'throw',el:0,price:50,desc:'投掷单体造成雷系伤害，可破冰'},
+ {id:9,name:'风刃符',cat:'throw',el:1,price:55,desc:'投掷敌方全体造成风系伤害'},
+ {id:10,name:'冰魄针',cat:'throw',el:2,price:55,desc:'投掷单体造成水系伤害并有几率冰冻'},
+ {id:11,name:'烈焰镖',cat:'throw',el:3,price:50,desc:'投掷单体造成火系伤害，可燃毒'}
+];
+const itemGlyphs4=[-1,7,8,11,4,2,20,6,22,0,12,13];
+const itemCats4={all:'全部',heal:'回复',buff:'辅助',throw:'投掷',mat:'材料'};
+function ensureItems4(s=state){
+ if(!Array.isArray(s.items)||s.items.length<12){
+  const old=Array.isArray(s.items)?s.items:[];
+  s.items=[s.herb,2,1,0,1,1,0,1,1,0,0,0].map((v,i)=>lifeNum(old[i],v));
+ }
+ s.items[0]=lifeNum(s.herb,0);
+ return s.items
+}
+function itemCount4(id){
+ if(id===0)return battle?.herb19!=null?battle.herb19:state.herb;
+ return ensureItems4()[id]||0
+}
+function addItem4(id,n=1){
+ ensureItems4();
+ if(id===0){
+  if(battle?.herb19!=null)battle.herb19=Math.max(0,battle.herb19+n);
+  else state.herb=Math.max(0,state.herb+n);
+  state.items[0]=state.herb;
+ }else state.items[id]=Math.max(0,(state.items[id]||0)+n);
+}
+const itemIcon4=id=>id===0?icon(7,'potion'):glyph(itemGlyphs4[id]);
+let bagCat4='all';
+function itemBag(cat=bagCat4){
+ bagCat4=cat;ensureItems4();
+ const l=stock();
+ const tabs=Object.entries(itemCats4).map(([k,label])=>'<button data-do="itemCat4_'+k+'" class="'+(cat===k?'primary':'secondary')+'">'+label+'</button>').join('');
+ let rows='';
+ if(cat==='mat'){
+  rows=[
+   [glyph(7),'月露草',l.leaf,'炼丹与制药常用灵草'],
+   [glyph(12),'青晶矿',l.ore,'锻造与炼制攻击暗器材料'],
+   [glyph(15),'星砂',state.dust,'打造与强化装备的珍稀星砂']
+  ].map(([ic,name,cnt,desc])=>'<div class="line7">'+ic+'<div><b>'+name+'</b>　<small>数量 '+cnt+'</small><small>'+desc+'</small></div><span class="mint">材料</span></div>').join('');
+ }else{
+  const list=bagItems.filter(it=>cat==='all'||it.cat===cat);
+  rows=list.map(it=>{
+   const cnt=itemCount4(it.id),catName=itemCats4[it.cat];
+   const canUse=it.cat==='heal'&&cnt>0&&(state.hp<hpMax()||state.mp<mpMax());
+   return '<div class="line7">'+itemIcon4(it.id)+'<div><b>'+it.name+'</b>　'+elText(it.el)+'　<small>'+catName+' · 持有 '+cnt+'</small><small>'+it.desc+'</small></div>'+(it.cat==='heal'?control('useItem4_'+it.id,'使用',!canUse):'<span class="sub">战斗中可用</span>')+'</div>'
+  }).join('');
+ }
+ modal('itemBag','行囊 · 物品','<div class="lead14"><span>精 '+state.hp+' / '+hpMax()+'　神 '+state.mp+' / '+mpMax()+'</span><span>铜钱 '+l.cash+'　星砂 '+state.dust+'</span></div><div class="actions itemTabs4">'+tabs+'</div><div class="list7">'+rows+'</div><div class="actions">'+btn('sys_bag','装备换装')+btn('close','返回',true)+'</div>')
+}
 const stock=()=>state.life;
 const matSites=levels.map((l,i)=>{
  const available=l.nodes.filter(p=>dist(p,point(l.start))>85&&dist(p,point(l.end))>95&&l.things.every(o=>dist(p,o)>79)&&(!l.door||dist(p,l.door)>85));
@@ -65,9 +124,17 @@ function shop(i=shopIndex){
   const ids=[3,4,5,6,7,8,9,54,60,78,84,96,108,114];
   html='<p class="sub">每件消耗青晶矿 × 2，另付工钱。其他装备可在行囊用星砂打造。</p>'+ids.map(j=>row(gearIcon(j),gear[j][0],statText(gear[j][1],value(j)),control('make7_'+j,owned(j)?'已持有':price(j)*2+' 铜钱',owned(j)||l.ore<2||l.cash<price(j)*2))).join('')
  }
- if(i===4)html=row(glyph(6),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))+row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))+row(glyph(11),'炼制回春散','月露草 × 3 · 当场恢复全队',control('tonic','12 铜钱',l.cash<12||l.leaf<3))+row(glyph(14),'炼制聚灵丹','月露草 × 1 · 青晶矿 × 2 · 经验 +40',control('xpPill4','15 铜钱',l.cash<15||l.leaf<1||l.ore<2))+row(glyph(15),'炼制星辉丹','青晶矿 × 3 · 星砂 +25',control('dustPill4','10 铜钱',l.cash<10||l.ore<3));
+ if(i===4)html=row(itemIcon4(0),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))
+  +row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))
+  +[1,2,3,4,5,7].map(id=>{const it=bagItems[id];return row(itemIcon4(id),it.name+' × 1',it.desc+' · 持有 '+itemCount4(id),control('buyItem4_'+id,it.price+' 铜钱',l.cash<it.price))}).join('')
+  +row(itemIcon4(4),'炼制赤血丹 × 1','月露草 × 1 · 青晶矿 × 1',control('craftItem4_4','10 铜钱',l.cash<10||l.leaf<1||l.ore<1))
+  +row(itemIcon4(5),'炼制磐石散 × 1','青晶矿 × 2',control('craftItem4_5','10 铜钱',l.cash<10||l.ore<2))
+  +row(glyph(11),'炼制回春散','月露草 × 3 · 当场恢复全队',control('tonic','12 铜钱',l.cash<12||l.leaf<3))
+  +row(glyph(14),'炼制聚灵丹','月露草 × 1 · 青晶矿 × 2 · 经验 +40',control('xpPill4','15 铜钱',l.cash<15||l.leaf<1||l.ore<2))
+  +row(glyph(15),'炼制星辉丹','青晶矿 × 3 · 星砂 +25',control('dustPill4','10 铜钱',l.cash<10||l.ore<3));
  if(i===3){
-  html=row(glyph(7),'月露草 × 1','炼药材料',control('leaf','18 铜钱',l.cash<18))+row(glyph(12),'青晶矿 × 1','打造材料',control('ore','25 铜钱',l.cash<25));
+  html=row(glyph(7),'月露草 × 1','炼药材料',control('leaf','18 铜钱',l.cash<18))+row(glyph(12),'青晶矿 × 1','打造材料',control('ore','25 铜钱',l.cash<25))
+   +[6,8,9,10,11].map(id=>{const it=bagItems[id];return row(itemIcon4(id),it.name+' × 1',it.desc+' · 持有 '+itemCount4(id),control('buyItem4_'+id,it.price+' 铜钱',l.cash<it.price))}).join('');
   html+='<h3>闲置装备 · 出售</h3><p class="sub">保留初始装备、补发装备和四人穿戴中的物品。收藏与觉醒装备不可出售，强化和随机词条清零，宝石退回。</p>';
   const free=state.owned.filter(saleable);
   html+=free.length?free.map(j=>row(gearIcon(j),gear[j][0]+' +'+up(j),'出售所得 '+fee(j)+' 铜钱',control('sell7_'+j,'出售'))).join(''):'<p>暂无可出售装备</p>'
@@ -120,6 +187,21 @@ function lifeAction(k){
  if(k==='town')town();
  else if(k==='book')codexBook();
  else if(k==='slots')slotsMenu();
+ else if(k.startsWith('itemCat4_')){itemBag(k.slice(9));return true}
+ else if(k.startsWith('useItem4_')){
+  const id=+k.slice(9);if(itemCount4(id)<=0)return true;
+  if(id===0&&potion()){save();itemBag();flash('已服用凝露丹')}
+  else if(id===1&&state.hp<hpMax()){addItem4(1,-1);state.hp=Math.min(hpMax(),state.hp+160);chime();save();hud();itemBag();flash('已服用金创药 · 精 +160')}
+  else if(id===2&&state.mp<mpMax()){addItem4(2,-1);state.mp=Math.min(mpMax(),state.mp+65);chime();save();hud();itemBag();flash('已服用还神散 · 神 +65')}
+  else if(id===3&&state.hp<hpMax()){addItem4(3,-1);state.hp=Math.min(hpMax(),state.hp+95);state.loss=people.map((p,j)=>[(state.loss?.[j]?.[0]||0)>95?(state.loss[j][0]-95):0,state.loss?.[j]?.[1]||0]);chime();save();hud();itemBag();flash('已服用回春露 · 全队精 +95')}
+  return true
+ }
+ else if(k.startsWith('buyItem4_')){
+  const it=bagItems[i];if(it&&payment(it.price)){addItem4(i,1);save();hud();chime();shop();flash(it.name+' +1')}
+  return true
+ }
+ else if(k==='craftItem4_4'&&payment(10,1,1)){addItem4(4,1);l.brewed++;save();hud();chime();shop();flash('炼成 · 赤血丹 +1');return true}
+ else if(k==='craftItem4_5'&&payment(10,0,2)){addItem4(5,1);l.brewed++;save();hud();chime();shop();flash('炼成 · 磐石散 +1');return true}
  else if(k==='export7')downloadSave();
  else if(k==='import7')uploadSave();
  else if(k.startsWith('write7_')||k.startsWith('read7_')){
