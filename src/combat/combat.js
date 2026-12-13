@@ -18,7 +18,8 @@ const battleItems4=()=>[
  spell('雷火珠',0,0,'投掷单体造成雷系伤害，可破冰',.95,{target:'foe',item:true,itemId:8,flatDmg:75}),
  spell('风刃符',1,0,'投掷敌方全体造成风系伤害',.75,{target:'all',item:true,itemId:9,flatDmg:50}),
  spell('冰魄针',2,0,'投掷单体造成水系伤害并有几率冰冻',.85,{target:'foe',item:true,itemId:10,flatDmg:60,bad:'ice',chance:.65}),
- spell('烈焰镖',3,0,'投掷单体造成火系伤害，可燃毒',.95,{target:'foe',item:true,itemId:11,flatDmg:75})
+ spell('烈焰镖',3,0,'投掷单体造成火系伤害，可燃毒',.95,{target:'foe',item:true,itemId:11,flatDmg:75}),
+ ...bagItems.slice(12).map(it=>it.battle?spell(it.name,it.el,0,it.desc,0,{target:'friend',item:true,itemId:it.id,...it.battle}):null)
 ];
 function beginFight(o){
  stop();syncParty();save();mode='fight';$('toast').hidden=true;
@@ -54,6 +55,12 @@ function beginFight(o){
  if(o.chapter9){foes[0].name=current9().title;if(o.el!=null)foes[0].el=o.el}
  const units=[...allies,...foes];
  for(const u of units)Object.assign(u,{next:period(u),turns:0,shield:0,status:{},block:false});
+ if(!o.demo)for(const u of allies){
+  const worn=state.builds[u.id];
+  if(worn.includes(looseStart+5))u.next*=.75;
+  if(worn.includes(looseStart+6))u.mp=Math.min(u.cap,u.mp+12);
+  if(worn.includes(looseStart+7))u.shield=Math.ceil(u.max*.15)
+ }
  if(o.ambush)for(const u of allies)u.next*=.38;
  battle={o,boss,allies,foes,units,now:0,round:0,clock:0,auto:o.demo?false:state.auto,speed:o.demo?1:state.speed,focus:foes[0],fx:null,pops:[],combo:0,wait:0,
   before:{hp:state.hp,mp:state.mp,herb:state.herb,items:[...ensureItems4()]},banner:boss?foes[0].name:null};
@@ -104,7 +111,9 @@ function candidates(s,u=battle.actor){
   case 'dead':return own.filter(x=>!x.hp);
   case 'team':return own.filter(living);
   case 'revive':return own;
-  case 'friend':return own.filter(x=>x.hp&&(!s.item||s.buff||x.hp<x.max||x.mp<x.cap));
+  case 'friend':
+   if(s.itemId>=12)return own.filter(x=>x.hp&&(s.buff||s.healAmt&&x.hp<x.max||s.manaAmt&&x.mp<x.cap||s.clean&&['poison','burn','ice','seal','mud','stun'].some(k=>x.status[k])));
+   return own.filter(x=>x.hp&&(!s.item||s.buff||x.hp<x.max||x.mp<x.cap));
   case 'other':return own.filter(x=>x!==u&&x.hp);
   case 'self':return [u];
   default:return other.filter(living)

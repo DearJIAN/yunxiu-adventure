@@ -88,10 +88,26 @@ sets.forEach(([name,q,el,color,old=[]],s)=>{
  });
  suits.push({name,q,el,color,ids,perks:[[2,[0,1,2,3,0][el],[2,2,12,6,2][el]+q],[4,5+s%3,3+q],[6,8+el,5+q*2]]})
 });
+// 散件独立编号，负数代表不参与任何套装计数。
+const looseStart=gear.length;
+const looseGear=[
+ ['渡头蒲扇',0,5,1,[[4,6]],'茶棚的老翁拿它扇凉，也拿它指路。',45],
+ ['蓝布坎肩',1,4,4,[[2,24]],'夹层藏着一小片油布，护住贴身的家书。',55],
+ ['鲤鱼木坠',2,26,2,[[5,3]],'船匠从龙骨余料里刻出的红鲤，鳞片上还留着凿痕。',65],
+ ['望月兔额带',3,18,1,[[7,3]],'中秋灯市剩下的两截绒布，缝出了两只长耳朵。',60],
+ ['踏苔履',4,12,1,[[7,2]],'采药人送来的草鞋，鞋帮沾着深山的青苔。',0,'picked',3,'采集','采草时额外获得一份同种药材'],
+ ['归燕披',5,5,1,[[4,5]],'镖师走完第三趟山路，把一肩燕羽留给曾经护路的人。',0,'fights',3,'胜战','入战时首次行动等待缩短四分之一'],
+ ['滴泉坠',2,40,2,[[3,12]],'药铺掌柜把煎药前接的第一滴泉水封进琉璃。',0,'brewed',2,'制药','入战时恢复自身 12 神'],
+ ['护铃绦',3,22,4,[[1,3]],'铁匠收起第二炉余铜铸成小铃，托你带给山外的风。',0,'made',2,'镇上锻造','入战时获得自身精上限 15% 的护盾']
+];
+looseGear.forEach(([name,j,v,el,fx],n)=>{
+ gear.push([name,j,v]);relic.push({s:-1,loose:true,art:16+n,q:n<4?1:2,el,fx,type:0,color:'#b59660'})
+});
+const looseInfo=i=>looseGear[i-looseStart];
 const up=i=>state.forge[i]||0,stage=i=>Math.floor(up(i)/5),quality=i=>'#e2c896';
 const upCost=i=>2+up(i)+relic[i].q,price=i=>[6,10,16,24,36,50][relic[i].q];
 const value=(i,n=up(i))=>gear[i][2]+Math.round(n*[1,1,3,1.6,1,1][gear[i][1]]+n*gear[i][2]*.025);
-function counts(ids){let a=sets.map(()=>0);ids.forEach(i=>a[relic[i].s]++);return a}
+function counts(ids){let a=sets.map(()=>0);ids.forEach(i=>{if(relic[i].s>=0)a[relic[i].s]++});return a}
 function totals(ids=state.wear){
  const v=[21+(state.lv-1)*5+boost(0),4+(state.lv-1)*2+boost(1),120+(state.lv-1)*24+boost(2),42+(state.lv-1)*6+boost(3),100,3,0,0,0,0,0,0,0];
  augment9(v,ids);
@@ -109,6 +125,7 @@ function equipChange(fn){
 }
 function pay(n){if(inLab)return true;if(state.dust<n){flash('星砂不足 · 可在行囊挑战镜像');return false}state.dust-=n;return true}
 function craft(i){
+ if(looseInfo(i))return looseShelf();
  if(!state.owned.includes(i)&&pay(price(i))){gainGear(i);save();chime();bag(tab,i);flash('打造完成 · '+gear[i][0])}
 }
 function temper(i){

@@ -15,12 +15,15 @@ function stampSlot(j){
  return '<button class="socket pos'+j+(j===tab?' current':'')+'" data-do="tab'+j+'" data-drop="'+j+'" data-gear="'+i+'" aria-label="'+slots[j]+' '+gear[i][0]+'">'+sigil(i)+'<em>'+slots[j]+'</em><b>'+gear[i][0]+'</b></button>'
 }
 function setNotes(i){
+ const g=looseInfo(i);
+ if(g)return '<p class="mint">'+(g[10]||'独立散件')+'</p><p>'+g[5]+'</p>';
+
  let s=relic[i].s,group=suits[s],n=counts(state.wear)[s],m=counts(preview(i))[s];
  return '<div class="collection"><b>'+group.name+'套装　'+n+' / 6</b><span>'+(n<6&&group.ids.every(owned)?'<button data-do="suit">穿戴整套</button>':m>n?'穿戴后 '+m+' 件':m===6?'六件齐备':'已穿戴 '+n+' 件')+'</span></div><div class="tiers">'+group.perks.map(([min,k,v])=>'<span class="'+(n>=min?'live':m>=min?'soon':'')+'">'+min+' 件<b>'+statText(k,v)+'</b></span>').join('')+'</div>'
 }
 function explain(i){
  const {s,el}=relic[i],j=gear[i][1],d=value(i)-bonus(j);
- return '<div class="focusItem">'+sigil(i)+'<div><strong style="color:'+quality(i)+'">'+plusName(i)+'</strong><div>'+disciplines[el]+'系 · '+slots[j]+'　'+(state.wear[j]===i?'已穿戴':owned(i)?'已收集':'可打造')+'</div></div></div><div class="mainValue">'+statText(j===5?1:j,value(i))+'<span class="'+(d<0?'down':'mint')+'">'+(d?(d>0?'↑ ':'↓ ')+Math.abs(d)+unit(j===5?1:j):'')+'</span></div><div class="affixes">'+side(i)+'</div>'
+ return '<div class="focusItem">'+sigil(i)+'<div><strong style="color:'+quality(i)+'">'+plusName(i)+'</strong><div>'+disciplines[el]+'系 · '+slots[j]+'　'+(state.wear[j]===i?'已穿戴':owned(i)?'已收集':looseInfo(i)?'待寻访':'可打造')+'</div></div></div><div class="mainValue">'+statText(j===5?1:j,value(i))+'<span class="'+(d<0?'down':'mint')+'">'+(d?(d>0?'↑ ':'↓ ')+Math.abs(d)+unit(j===5?1:j):'')+'</span></div><div class="affixes">'+side(i)+'</div>'
 }
 function hideTip(){if($('gearTip'))$('gearTip').hidden=true}
 function jadeStats(i){
@@ -32,12 +35,12 @@ function itemDetails(){
  $('catalog').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.gear===i));
  $('jadeStats').innerHTML=jadeStats(i);
  $('jadeStats').scrollTop=0;
- $('relicView').innerHTML=gearIcon(i)+'<strong>'+plusName(i)+'</strong><span>'+statText(tab===5?1:tab,value(i))+'　'+side(i)+'</span>'+
-  '<div><button data-do="detailWard">详情</button><button id="don" data-do="'+(owned(i)?'don':'make')+'" '+(on?'disabled':'')+'>'+(on?'已装备':owned(i)?'装备':'打造 · '+(inLab?'免费':price(i)+' 星砂'))+'</button></div>';
+ $('relicView').innerHTML=gearIcon(i)+'<strong>'+plusName(i)+'</strong><span>'+statText(tab===5?1:tab,value(i))+'　'+side(i)+(looseInfo(i)?.[10]?' · '+looseInfo(i)[10]:'')+'</span>'+
+  '<div><button data-do="detailWard">详情</button><button id="don" data-do="'+(owned(i)?'don':'make')+'" '+(on?'disabled':'')+'>'+(on?'已装备':owned(i)?'装备':looseInfo(i)?'查看来历':'打造 · '+(inLab?'免费':price(i)+' 星砂'))+'</button></div>';
  const details=$('pieceDetails');
  details.hidden=true;
  details.innerHTML='<button data-do="detailWard">收起</button>'+explain(i)+'<p>'+(itemStory[i]||'')+'</p>'+setNotes(i)+
-  '<div class="opRow">'+(owned(i)?'<button data-do="forge11_'+i+'">琢玉阁</button><button data-do="temper" '+(max?'disabled':'')+'>'+(max?'强化已满':'强化 · '+(inLab?'免费':upCost(i)+' 星砂'))+'</button>':'消耗星砂打造后可穿戴')+'</div>';
+  '<div class="opRow">'+(owned(i)?'<button data-do="forge11_'+i+'">琢玉阁</button><button data-do="temper" '+(max?'disabled':'')+'>'+(max?'强化已满':'强化 · '+(inLab?'免费':upCost(i)+' 星砂'))+'</button>':looseInfo(i)?'行囊 · 散件中取得':'消耗星砂打造后可穿戴')+'</div>';
 }
 function bag(n=tab,pick){
  const same=mode==='bag'&&n===tab,scroll=same?$('catalog').scrollTop:0,oldTop=mode==='bag'?$('panel').scrollTop:0;
@@ -50,9 +53,9 @@ function bag(n=tab,pick){
  $('jadeName').textContent=people[state.hero]+'　Lv.'+state.lv;
  $('jadeParty').innerHTML=joinedHeroes().map(j=>'<button data-do="hero'+j+'" aria-pressed="'+(j===state.hero)+'" aria-label="'+people[j]+'"><img src="'+faces[j]+'" alt=""></button>').join('');
  $('worn4').innerHTML=[3,5,1,0,2,4].map(stampSlot).join('');
- const list=gear.map((g,i)=>i).filter(i=>gear[i][1]===tab&&(owned(i)||!ownedOnly&&relic[i].q<=gearQualityCap())).sort((a,b)=>Number(owned(b))-Number(owned(a))||a-b);
+ const list=gear.map((g,i)=>i).filter(i=>gear[i][1]===tab&&(owned(i)||!ownedOnly&&(looseInfo(i)||relic[i].q<=gearQualityCap()))).sort((a,b)=>Number(owned(b))-Number(owned(a))||a-b);
  $('inventory').innerHTML='<header>'+slots[tab]+'<button data-do="filter">'+(ownedOnly?'查看图谱':'只看持有')+'</button></header><div id="catalog">'+list.map(i=>
-  '<button data-do="pick'+i+'" draggable="'+owned(i)+'" data-gear="'+i+'">'+plusName(i)+'<small>'+(state.wear[tab]===i?'佩':owned(i)?'一':'造')+'</small></button>').join('')+'</div>';
+  '<button data-do="pick'+i+'" draggable="'+owned(i)+'" data-gear="'+i+'">'+plusName(i)+'<small>'+(state.wear[tab]===i?'佩':owned(i)?'一':looseInfo(i)?'寻':'造')+'</small></button>').join('')+'</div>';
  $('jadeFoot').innerHTML='<span>精 '+state.hp+'/'+hpMax()+'　神 '+state.mp+'/'+mpMax()+'　星砂 '+(inLab?'∞':state.dust)+'</span>'+
   btn('sys_items','物品')+'<button data-do="heal" '+(!state.herb||state.hp===hpMax()&&state.mp===mpMax()?'disabled':'')+'>凝露丹 × '+state.herb+'</button>'+btn('mirror','镜像')+btn('dev',inLab?'测试管理':'开发者模式')+btn('close','返回');
  itemDetails();
@@ -92,7 +95,7 @@ function wardAction(k){
  else if(k==='filter'){ownedOnly=!ownedOnly;bag()}
  else if(k==='suit'){
   let group=suits[relic[selected].s];
-  if(group.ids.every(owned)){equipChange(()=>state.wear=state.builds[state.hero]=group.ids.slice());bag(tab);flash(group.name+'套装 · 已穿戴六件')}
+  if(group&&group.ids.every(owned)){equipChange(()=>state.wear=state.builds[state.hero]=group.ids.slice());bag(tab);flash(group.name+'套装 · 已穿戴六件')}
  }
  else if(k==='make')craft(selected);
  else if(k==='temper')temper(selected);

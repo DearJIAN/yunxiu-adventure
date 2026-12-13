@@ -3,7 +3,11 @@
 const faces=[];
 const canvasOf=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const rgb=i=>relic[i].color.match(/\w\w/g).map(x=>parseInt(x,16));
+function folkIcon(n){
+ return '<span aria-hidden="true" class="tile folk" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*20+'%"></span>'
+}
 function gearIcon(i){
+ if(relic[i].loose)return folkIcon(relic[i].art);
  const n=relic[i].art;
  return '<span aria-hidden="true" class="tile wardrobe" style="background-position:'+n%12*100/11+'% '+Math.floor(n/12)*100/11+'%"></span>'
 }

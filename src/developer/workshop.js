@@ -16,7 +16,7 @@ function bind75(){
  for(let i=0;i<gear.length;i++){
   const [name,j,v]=templates75.gear[i],r=templates75.relic[i],b=inLab&&state.workshop.gear[i];
   gear[i]=[b?b.name:name,j,b?b.value:v];
-  relic[i]=b?{...r,q:b.q,s:b.s,fx:b.fx,color:suits[b.s].color,el:suits[b.s].el}:r
+  relic[i]=b?{...r,q:b.q,s:r.loose?-1:b.s,fx:b.fx,color:r.loose?r.color:suits[b.s].color,el:r.loose?r.el:suits[b.s].el}:r
  }
 
 }
@@ -43,7 +43,7 @@ function labPanel(n=tool75){
  }
  if(n===1){
   html='<div class="person75">'+icon(a)+pick75('gear','选择模板',gear.map(([x,j],i)=>(i+1)+' · '+slots[j]+' / '+x),a)+btn('factory75','还原模板')+'</div>'+
-  row75('<label>装备名<input id="wname" required maxlength="14" value="'+bo[0]+'"></label>',pick75('q','品质',ranks,r.q),pick75('set','套装',suits.map(s=>s.name),r.s),field75('up','强化',up(a),15),field75('value','基础'+attrs[bo[1]],bo[2],9999),pick75('recipient','穿戴角色',people,state.hero))+
+  row75('<label>装备名<input id="wname" required maxlength="14" value="'+bo[0]+'"></label>',pick75('q','品质',ranks,r.q),pick75('set','套装',r.loose?['独立散件']:suits.map(s=>s.name),r.loose?0:r.s),field75('up','强化',up(a),15),field75('value','基础'+attrs[bo[1]],bo[2],9999),pick75('recipient','穿戴角色',people,state.hero))+
   '<h4>额外词条　·　数值为零时忽略</h4>'+row75(...[0,1,2].flatMap(i=>[pick75('key'+i,'属性 '+(i+1),marks,r.fx[i]?.[0]??5),field75('fx'+i,'加成',r.fx[i]?.[1]??0,999)]))+'<p class="sub">以现有编号为模板，定制结果存入测试档。可以只加入共享行囊，或同时给指定角色穿戴。</p>';submit='保存到行囊'
  }
  if(n===2){

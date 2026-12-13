@@ -53,8 +53,8 @@ function fightUI(){
   menuHtml='<div class="skillMenu"><h3>五行仙术</h3><div class="elTabs">'+tabs+'</div>'
    +(list.length?list.map(s=>row(s,'a'+s.art4)).join(''):'<p class="sub">尚未领悟'+disciplines[el]+'系仙术 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
  }else if(menu==='item'){
-  const cat=b.itemCat4||'all',tabs=[['all','全部'],['heal','回复'],['buff','辅助'],['throw','投掷']].map(([k,n])=>'<button data-icat="'+k+'" class="'+(k===cat?'sel':'')+'">'+n+'</button>').join('');
-  const bList=battleItems4(),list=bagItems.filter(it=>(cat==='all'||it.cat===cat)&&itemCount4(it.id)>0);
+  const cat=b.itemCat4||'all',tabs=[['all','全部'],['heal','回复'],['buff','辅助'],['throw','投掷'],['food','吃食'],['odd','奇门']].map(([k,n])=>'<button data-icat="'+k+'" class="'+(k===cat?'sel':'')+'">'+n+'</button>').join('');
+  const bList=battleItems4(),list=bagItems.filter(it=>bList[it.id]&&(cat==='all'||it.cat===cat)&&itemCount4(it.id)>0);
   const rows=list.map(it=>{
    const sp=bList[it.id],reason=blocked(sp,caster),mult=sp.power&&sp.target!=='all'?factor(sp.el,b.focus.el):1;
    return '<button data-item="'+it.id+'" '+(!enabled||reason?'disabled':'')+' class="skillRow'+(b.pending===sp?' casting':'')+'" style="--light:'+spiritColors[sp.el]+'">'+itemIcon4(it.id)
@@ -63,7 +63,7 @@ function fightUI(){
   }).join('');
   menuHtml='<div class="skillMenu"><h3>行囊物品</h3><div class="elTabs">'+tabs+'</div>'+(rows||'<p class="sub">此类物品已用完 · 可在云桥镇药铺或市集补给</p>')+'</div>'
  }
- const totalItems=bagItems.reduce((n,it)=>n+itemCount4(it.id),0);
+ const totalItems=bagItems.reduce((n,it)=>n+(it.id<12||it.battle?itemCount4(it.id):0),0);
  const items=[['attack','普攻','+8神',blocked(normal,caster)],['skill','技能',pool.exclusive.length+'式',0],['arts','仙术',pool.arts.length+'式',0],
   ...(b.o.demo?[]:[['joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))]]),
   ['item','物品','×'+totalItems,!totalItems],['guard','防御','+18神',blocked(guard,caster)],['retreat','撤离','Esc',0]];

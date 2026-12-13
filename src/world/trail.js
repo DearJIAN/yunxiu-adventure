@@ -132,10 +132,10 @@ function monsterStep(o,dt){
  o.rethink-=dt;
  if(o.rethink<=0){
   o.rethink=.29;
-  const sees=!state.peace&&!sheltered()&&grace<=0&&o.ai!=='return'&&range<185&&facing>range*.32&&clearPath(o,state.p);
+  const sees=!stock().incense&&!state.peace&&!sheltered()&&grace<=0&&o.ai!=='return'&&range<185&&facing>range*.32&&clearPath(o,state.p);
   if(sees&&o.ai!=='chase'){o.ai='chase';o.wait=0;note(215,.22,.05);radarAt=-1}
   if(o.ai==='chase'){
-   if(state.peace||sheltered()||range>310||dist(state.p,o.home)>445){o.ai='return';o.points=route(o,o.home,true)}
+   if(stock().incense||state.peace||sheltered()||range>310||dist(state.p,o.home)>445){o.ai='return';o.points=route(o,o.home,true)}
    else o.points=route(o,state.p,true)
   }
  }
@@ -182,6 +182,10 @@ function trackNext(){
 }
 function wildStep(dt){
  state.elapsed+=dt;
+ if(stock().incense){
+  stock().incense=Math.max(0,stock().incense-dt);
+  if(!stock().incense)flash('避尘香已燃尽')
+ }
  if((saveClock+=dt)>4){dirty=true;saveClock=0}
  if(!guide15)for(const m of mobs)monsterStep(m,dt);
  if(pursuit&&enemy(pursuit)&&t>focusRoute){path=route(state.p,pursuit);focusRoute=t+.36}
@@ -194,7 +198,7 @@ function checkArrival(old){
  $('action').hidden=!next;
  if(next)$('actName').textContent=(enemy(next)?behind(next)?'背袭 · ':'迎战 ':next.type===8?'开启 ':next.type===9?'点亮 ':next.type===11?'采集 ':'')+label(next);
  const hit=near.find(o=>enemy(o)&&!o.labPlaced&&dist(o,state.p)<(o.type===7?53:39));
- if(!state.peace&&!grace&&!sheltered()&&hit){interact(hit);return}
+ if(!state.peace&&!grace&&!sheltered()&&hit&&(!stock().incense||hit.type===7)){interact(hit);return}
  if(pursuit){
   if(pursuit.survey){if(!path.length){stop();updateGuide()}return}
   if(dist(pursuit,state.p)<(enemy(pursuit)?53:17)&&clearPath(state.p,pursuit))return interact(pursuit);

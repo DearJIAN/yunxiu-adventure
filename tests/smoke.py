@@ -37,16 +37,20 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 90")
-    assert page.evaluate("""gear.length === 144 && new Set(gear.map(g=>g[0])).size === gear.length &&
+    assert page.evaluate("Object.keys(images).length === 91")
+    assert page.evaluate("""gear.length === 152 && new Set(gear.map(g=>g[0])).size === gear.length &&
         new Set(gear.map((_,i)=>gearIcon(i))).size === gear.length &&
-        relic.every((r,i)=>suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
+        relic.every((r,i)=>r.loose ? r.s===-1 && r.art===i-looseStart+16 : suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
     assert page.evaluate("""() => {
         const grid = document.createElement('div');
         grid.innerHTML = bagItems.map(it => itemIcon4(it.id)).join('');
         document.body.append(grid);
         const icons = [...grid.querySelectorAll('.cons4')].map(el => getComputedStyle(el));
-        const ok = icons.length === 12 && icons.every((s, i) =>
+        const folk = [...grid.querySelectorAll('.folk')].map(el => getComputedStyle(el));
+        const ok = folk.length === 16 && folk.every((s,i)=>
+            s.backgroundImage.includes('folk.webp') &&
+            Math.abs(parseFloat(s.backgroundPositionX)-i%4*100/3)<.01 &&
+            parseFloat(s.backgroundPositionY)===Math.floor(i/4)*20) && icons.length === 12 && icons.every((s, i) =>
             s.backgroundImage.includes('consumables.webp') &&
             Math.abs(parseFloat(s.backgroundPositionX) - i % 4 * 100 / 3) < .01 &&
             parseFloat(s.backgroundPositionY) === Math.floor(i / 4) * 50);
@@ -194,6 +198,50 @@ def check_mobile(page, url):
     assert dimensions[0] <= dimensions[1] + 1, dimensions
 
 
+def check_folk(page, url):
+    """Independent save for gathering, crafting, heirlooms and trial consumption."""
+    page.goto(url)
+    page.wait_for_function("gameReady", timeout=25000)
+    click(page, "continue15")
+    assert page.evaluate("""() => {
+        state.items = Array.from({length:12}, (_,i)=>i);
+        stock().cash = 500;
+        shop(4);
+        return ensureItems4().length === 28 && itemCount4(11) === 11 && !itemCount4(12);
+    }""")
+    click(page, "buyItem4_12")
+    page.evaluate("itemBag('herb')")
+    click(page, "folkUse_12")
+    assert page.evaluate("!itemCount4(12) && itemCount4(16) === 1")
+    page.evaluate("()=>{addItem4(15);itemBag('herb')}")
+    click(page, "folkUse_15")
+    click(page, "looseShelf")
+    click(page, "folkGear_150")
+    assert page.evaluate("owned(150) && !saleable(150) && !owned(151)")
+    assert page.evaluate("""() => {
+        for(let i=looseStart;i<gear.length;i++){gainGear(i);wear(i)}
+        const node=resources().find(o=>o.type===19),id=herbAt(node),count=itemCount4(id);
+        gather(node);
+        addItem4(25);itemBag('odd');
+        return counts(state.wear).every(v=>!v) && itemCount4(id)===count+2;
+    }""")
+    click(page, "folkUse_25")
+    assert page.evaluate("resources().filter(o=>o.type===19).length===2")
+    assert page.evaluate("""() => {
+        closePanel();state.mp=1;addItem4(27);
+        beginFight({type:4,n:1,size:1,trial:true});
+        const u=battle.actor=battle.allies[0];
+        if(!u.shield||u.mp<13||u.next>=period(u))return false;
+        for(const id of [16,27]){
+            u.status.poison=3;battle.fx=null;
+            cast(battleItems4()[id],u);impact(battle.fx);
+            if(u.status.poison||itemCount4(id))return false;
+        }
+        endBattle();
+        return itemCount4(16)===1 && itemCount4(27)===1;
+    }""")
+
+
 def main():
     command = ["node", str(ROOT / "start.cjs"), "--port=0", "--no-open"]
     with Popen(command, cwd=ROOT, stdout=PIPE, text=True, encoding="utf-8") as server:
@@ -205,13 +253,14 @@ def main():
                 browser = pw.chromium.launch(channel="chrome", headless=True)
                 try:
                     check_game(browser.new_page(), url, Path(temporary))
+                    check_folk(browser.new_page(), url)
                     check_mobile(browser.new_page(viewport={"width":390,"height":844},
                                                   is_mobile=True, has_touch=True), url)
                 finally:
                     browser.close()
         finally:
             server.terminate()
-    print("PASS: split assets, developer tools, isolated saves, audio, 25.0 scene and mobile layout")
+    print("PASS: folk inventory and gear, split assets, developer tools, isolated saves, audio, 25.0 scene and mobile layout")
 
 
 if __name__ == "__main__":
