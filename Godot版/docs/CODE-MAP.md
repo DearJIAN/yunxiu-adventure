@@ -13,6 +13,7 @@
 | 返回层级不对 | [journey.gd](../journey.gd) 的 `open_mode()`、`leave_mode()`、`resume_field()` | 仙册自有 `open_page()`、`back_page()`、`close_book()`，活动面板自有 `back()` |
 | 人物未出现或活动未开启 | [journey.gd](../journey.gd) 的 `gate()`、`party_size()`、`recruit()` | [drama.gd](../systems/drama.gd) 的 `finish_scene()`，查 [gateTable](../data/heritage.json) |
 | 旧卷显示空白 | [records.gd](../systems/records.gd) 的 `read_pack()`、`decode()`、`native()` | [journey.gd](../journey.gd) 的 `decode_html()`，核对普通或测试模式、存档键、文件位置，跑 `archive` |
+| 换装预览的单位或折行 | [cloud.gd](../systems/cloud.gd) 的 `gear_preview()` 与 `gear()` | [cloud 测试](../tests/cloud.gd) 核验林月棠试用赤霞剑、已穿戴状态与 13 项同时变化 |
 | 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan` 和 `-CompareHtml` |
 
 ## 画面与旅程

@@ -415,6 +415,28 @@ func items(i,at,w):
 func stat(j,num):
  return d.marks[j]+(" +" if num>=0 else " ")+str(num)+("%" if j>=4 else "")
 
+# Keep each attribute and its unit together when a build changes several bonuses.
+func gear_preview(before,after):
+ var entries=[]
+ for j in range(before.size()):
+  if before[j]==after[j]: continue
+  var value="%s %d→%d%s"%[d.marks[j],before[j],after[j],"%" if j>=4 else ""]
+  entries.append({"value":value,"color":POS if after[j]>before[j] else NEG})
+ if not entries: entries.append({"value":"属性无变化","color":INK})
+ for size in range(15,10,-1):
+  var left=0
+  var line=0
+  for entry in entries:
+   var width=ceili(g.font.get_string_size(entry.value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
+   if left and left+width>344:
+    left=0
+    line+=1
+   entry.left=left
+   entry.line=line
+   left+=width+size
+  if line<=4 or size==11:
+   return {"entries":entries,"size":size,"lines":line+1}
+
 func gear(i,at,w):
  var h=g.hero
  var slot=g.cat
@@ -446,15 +468,13 @@ func gear(i,at,w):
  var proposed=s.wear[h].duplicate()
  proposed[slot]=i
  var b=g.stats(h,proposed)
- label(d.people[h]+"　%d 级"%s.level,229,480,17)
- label("攻 %d　防 %d　身法 %d"%[a[0],a[1],speed(h)],229,508,15)
- var count=0
- for j in range(a.size()):
-  if a[j]==b[j]: continue
-  if count<8:
-   label("%s %d→%d"%[d.marks[j],a[j],b[j]],229+count%2*171,536+int(count/2)*19,14,POS if b[j]>a[j] else NEG)
-  count+=1
- if not count: label("属性无变化",229,536,15)
+ var delta=gear_preview(a,b)
+ var step=mini(21,88/maxi(1,delta.lines-1))
+ var y=roundi(rect(".base26").get_center().y+6-(46+(delta.lines-1)*step)*0.5)
+ label(d.people[h]+"　%d 级"%s.level,229,y,17)
+ label("攻 %d　防 %d　身法 %d"%[a[0],a[1],speed(h)],229,y+24,15)
+ for entry in delta.entries:
+  label(entry.value,229+entry.left,y+46+entry.line*step,delta.size,entry.color)
  for j in range(6):
   var box=rect(".kit26 button",j)
   var id=s.wear[h][j]

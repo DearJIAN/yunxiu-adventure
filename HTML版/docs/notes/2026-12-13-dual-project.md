@@ -18,5 +18,6 @@ HTML 版沿用 28.0 的可玩进度，继续作为独立可维护版本和桌面
 
 - 原始基线为标签 `html-28.0`，提交 `0d12354`。只改目录时，整个目录的 Git 树对象与原标签相同。维护文档、测试和忽略规则在移动后单独提交。
 - 在 `HTML版/` 内运行 [tests/desktop.py](../../tests/desktop.py)。先用 [launcher.cjs](../../tests/launcher.cjs) 验证重复启动、不同页面、脚本改动、重定向和 `--no-open` 模式。再用随机端口和临时 Chrome 会话检查启动和存档、云海仙册、万物有灵。自动化会构造物品与进度以覆盖指定场景。
+- `tests/album27.py` 和原生版 `tests/cloud.gd` 均用林月棠试穿赤霞剑，附加火伤 6%、精上限 10。检查六项变化与百分号时请保持这份测试条件。游戏逻辑照常随机生成附加属性。
 - 电脑端回归截图进入 `tests/.artifacts/`。需要长期留存时，挑选到 `docs/shots/日期/` 并在笔记中说明场景和预置条件。
 - 可从外层运行 `git diff html-28.0:src HEAD:HTML版/src` 检查源文件差异。需要找旧实现时，使用 `git log --follow -- HTML版/src/core/main.js` 追踪移动前的历史。

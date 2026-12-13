@@ -38,8 +38,12 @@ with sync_playwright() as pw:
     shot('duo')
     click('c26_kit_1')
     assert ev('state.hero===0 && book26.h===1 && document.querySelector(".base26").innerText.includes("属性无变化")')
-    ev("()=>{gainGear(6);show26()}")
+    # Same two bonus rolls as the native cloud test and archived reference.
+    ev("()=>{gainGear(6);piece11(6).roll=[[11,6],[2,10]];show26()}")
     click('c26_row_1')
+    changes = p.locator('.base26 .plus26, .base26 .minus26').all_text_contents()
+    assert changes == ['攻击 29→42', '精上限 156→166', '暴击 7→10%',
+                       '闪避 3→2%', '风伤 5→0%', '火伤 0→8%'], changes
     shot('gear')
     assert ev('state.builds[1][0]!==choices26()[1]')
     click('c26_wear')
