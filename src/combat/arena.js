@@ -52,13 +52,13 @@ function fightUI(){
   menuHtml='<div class="skillMenu"><h3>五行仙术</h3><div class="elTabs">'+tabs+'</div>'
    +(list.length?list.map(s=>row(s,'a'+s.art4)).join(''):'<p class="sub">尚未领悟'+disciplines[el]+'系仙术 · 在队伍面板的五行仙术中领悟</p>')+'</div>'
  }
- const items=[['attack','普攻','+8 神',blocked(normal,caster)],['skill','专属技能',pool.exclusive.length+' 式',0],['arts','五行仙术',pool.arts.length+' 式',0],
+ const items=[['attack','普攻','+8神',blocked(normal,caster)],['skill','专属技能',pool.exclusive.length+'式',0],['arts','五行仙术',pool.arts.length+'式',0],
   ...(b.o.demo?[]:[['joint','合击','V',!joint10.some(s=>!jointReason(activeJoint10(s)))]]),
-  ['item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster)],['guard','防御','+18 神',blocked(guard,caster)],['retreat','撤离','Esc 战诀',0]];
+  ['item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster)],['guard','防御','+18神',blocked(guard,caster)],['retreat','撤离','Esc',0]];
  const cmdbar='<div class="wheel"><div class="wheelRing"></div><img class="wheelFace" src="'+faces[caster.id]+'">'
   +items.map(([k,label,sub,dis],i)=>{
     const a=(-90+i*360/items.length)*Math.PI/180;
-    const x=50+36*Math.cos(a),y=50+36*Math.sin(a);
+    const x=50+39*Math.cos(a),y=50+39*Math.sin(a);
     const attr=k==='retreat'?'data-ui="retreat"':'data-cmd="'+k+'"';
     const mark={attack:'攻',skill:'技',arts:'术',joint:'合',item:'丹',guard:'防',retreat:'退'}[k];
     return '<button '+attr+' '+(!enabled||dis?'disabled':'')+' class="wheelBtn '+(menu===k?'sel':'')+'" style="left:'+x+'%;top:'+y+'%" title="'+label+' '+sub+'"><i>'+mark+'</i><b>'+label+'</b><small>'+sub+'</small></button>'
@@ -185,6 +185,9 @@ const fxTex=(sheet,cell,x,y,w,h,alpha=1,rot=0)=>stamp(images[sheet],fxRects4[cel
 // 六系法阵光环：雷/风/水/火/土/治疗，每人每招按属性各用其阵。
 const auraRects4=[[0,0],[512,0],[1024,0],[0,512],[512,512],[1024,512]];
 const fxAuraTex=(el,x,y,w,h,alpha=1,rot=0)=>stamp(images.fxAura,[...auraRects4[el],512,512],x,y,w,h,alpha,rot,true);
+function groundAura4(el,x,y,size,alpha=1,rot=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(1,.34);fxAuraTex(el,0,0,size,size,alpha,rot);ctx.restore()
+}
 function fxBolt(X,Y,k,d){
  const a=windowFx(d,-.18,.48,.07);if(!a)return;
  const jitter=Math.sin(Math.floor((d+.2)*26)*7.3)*k*.05;
@@ -290,9 +293,9 @@ function combatDraw(){
   const side=u.foe?-1:1,acting=f&&!f.skip&&u===actor,move=acting&&(s===normal||u.foe&&!u.king&&!s.bad);
   const alpha=u.hp?1:1-phase(hurt,.08,.37);
   shadow(x,y,size*.4);
-  if(u===actor||u===b.focus)ring(x,y,size*.49,u.foe?'#ffb95d':'#d4ffdb');
-  if(u===actor){halo(x,y-size*.42,size*.81,spiritColors[u.el]+'55');fxAuraTex(u.el,x,y,size*1.5,size*.42,.95,c*.35)}
-  if(u.shield||u.block){fxAuraTex(u.el,x,y-size*.48,size*1.2,size*1.2,.7,c*.45);ellipse(ctx,x,y-size*.48,size*.53,size*.63,'#ffc47120','#fff5be',1.3)}
+  if(u===b.focus&&u!==actor){halo(x,y-size*.15,size*.6,spiritColors[u.el]+'44');groundAura4(u.el,x,y,size*1.22,.72,-c*.3)}
+  if(u===actor){halo(x,y-size*.42,size*.81,spiritColors[u.el]+'55');groundAura4(u.el,x,y,size*1.46,.95,c*.35)}
+  if(u.shield||u.block)fxAuraTex(u.el,x,y-size*.48,size*1.15,size*1.15,.62,c*.45);
   if(move){
    const goal=pt(f.targets[0]),v=windowFx(d,-.36,.56,.29);
    x+=(goal.x-x-side*size*.66)*v;y+=(goal.y-y)*v-size*.24*Math.sin(Math.PI*v);

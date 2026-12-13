@@ -84,17 +84,17 @@ kbd{border-radius:0;border-color:#8a6f3e}
 .wheelBtn:hover:not(:disabled) i{border-color:#ffe2aa;color:#fff3c8;box-shadow:0 0 20px #d9b97788,inset 0 0 0 3px #050f14}
 .wheelBtn.sel{background:none;box-shadow:none}
 .wheelBtn.sel i{border-color:#ffe2aa;color:#ffe9a8;background:radial-gradient(circle at 35% 30%,#4a5a34,#16261c 72%);box-shadow:0 0 24px #d9b977aa,inset 0 0 0 3px #050f14}
-.skillMenu{right:18.5em}
-@media(max-width:900px){.wheel{width:13em;height:13em}.skillMenu{right:.4em;bottom:15em}}
-.wheel{position:absolute;right:1em;bottom:.6em;margin:0;z-index:3}
-.belt{padding-right:18em}
-.castline{position:absolute;right:2em;bottom:17.2em;max-width:none}
+.skillMenu{right:19em;bottom:7.8em;max-height:56vh}
+@media(max-width:900px){.wheel{width:14em;height:14em}.skillMenu{right:.4em;bottom:15.5em}}
+.wheel{position:absolute;right:1.3em;bottom:1.2em;width:16.8em;height:16.8em;margin:0;z-index:3}
+.wheelFace{width:4.4em;height:4.4em}
+.wheelBtn{gap:.08em}
+.wheelBtn i{width:2.55em;height:2.55em;font-size:1.15em}
+.wheelBtn b{font-size:.82em;line-height:1.1;letter-spacing:.1em;text-indent:.1em;white-space:nowrap}
+.wheelBtn small{font-size:.66em;line-height:1;margin-top:0;white-space:nowrap}
+.belt{padding-right:19.5em}
+.castline{position:absolute;left:1.4em;right:auto;bottom:6.4em;max-width:none;padding:.28em 1.2em;background:linear-gradient(90deg,#0a2426d9,#0a2426cc 75%,transparent);color:#ffeec2;text-shadow:0 1px 4px #000;clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);z-index:3}
 @media(max-width:900px){.belt{padding-right:.5em}.castline{display:none}}
-.wheel{width:15em;height:15em;right:1.4em}
-.wheelBtn b{font-size:.85em}
-.wheelBtn i{width:2.9em;height:2.9em}
-.wheel{bottom:1.5em}
-.castline{bottom:17.6em}
 /* 战斗页去框：只留文字、头像、血条 */
 #fight header{background:linear-gradient(#02090d99,transparent);height:5.4em}
 .bout{border:none;background:none;min-width:0;padding:.2em 0;text-shadow:0 2px 8px #000}
