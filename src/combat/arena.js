@@ -61,7 +61,7 @@ function fightUI(){
   +cmd('item','凝露丹','×'+(b.herb19??state.herb),blocked(pill,caster))
   +cmd('guard','防御','+18 神',blocked(guard,caster))
   +'<button data-ui="retreat"><b>撤离</b><small>Esc 战诀</small></button></div>';
- const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>';
+ const summary=b.pending?'请选择高亮队友 · '+b.pending.name:b.fx||u.foe||b.auto?b.log:academy22()&&!b.artsUsed22?'先施展心诀 · '+tests22[b.o.class22]:caster.name+'　·　'+roles[caster.id]+'　<span>身法 '+caster.spd+'</span>'+(['','　·　雨天水系 +15%','　·　雪天水系 +10% 火系 −10%','　·　雷暴雷系 +35%','　·　雾'][weather8()]||'');
  el.className=b.fx?.s.ult?'cinematic':'';
  el.innerHTML='<header><div class="bout"><strong>'+(academy22()?"演武 · "+heart22[b.o.class22].name:b.o.stars19?floors19[climb19().floor]+" · 星阙":b.o.sea16!=null?foe16[b.o.sea16]:b.o.outing14!=null?seasons14[b.o.outing14].site:b.route13?stages13[+(b.route13.id>=5)]:b.o.dragon?(b.o.rehearse?'寒渊 · 演练':'寒渊湖'):b.o.ambush&&b.round<=3?'背袭 · 先手':b.o.demo?'三打五 · 试玩':b.o.ascend!=null?'问心劫':b.o.trial?'试炼场':b.o.mirror?'镜像挑战':names[state.area])+'</strong><small>第 '+b.round+' 手　·　敌方 '+b.foes.filter(living).length+' / '+b.foes.length+'</small></div><div class="queue">'+line+'</div><div class="controls"><button data-ui="guide">战诀</button><button data-ui="auto" class="'+(b.auto?'on':'')+'">'+(b.auto?'自动中':'自动')+'</button><button data-ui="speed">'+b.speed+'×</button></div></header>'+
  overlayFight10(b)+status13(b)+'<div class="marked">'+elText(b.focus.el)+' '+b.focus.name+'　'+b.focus.hp+' / '+b.focus.max+'　<span>身法 '+b.focus.spd+'</span></div>'+

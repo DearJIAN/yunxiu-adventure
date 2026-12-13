@@ -162,7 +162,7 @@ function impact(f){
   // 冰与毒提供一次跨角色追击窗口。消耗对应状态换取爆发。
   const link=!u.foe&&first&&(s.el===0&&x.status.ice?'破冰':s.el===3&&x.status.poison?'燃毒':'');
   if(link)x.status[link==='破冰'?'ice':'poison']=0;
-  const raw=(weather8()===3&&s.el===0?1.35:1)*(link?1.65:1)*Math.max(3,u.atk-x.def*(x.pierce?.45:1))*s.power*mult*scale*(crit?1.6:1)*(x.block?.15:1)*(s.execute&&x.hp*2<=x.max?2:1);
+  const raw=(weather8()===3&&s.el===0?1.35:weather8()===1&&s.el===2?1.15:weather8()===2&&s.el===2?1.1:weather8()===2&&s.el===3?.9:1)*(link?1.65:1)*Math.max(3,u.atk-x.def*(x.pierce?.45:1))*s.power*mult*scale*(crit?1.6:1)*(x.block?.15:1)*(s.execute&&x.hp*2<=x.max?2:1);
   const damage=Math.round(damage13(b,u,x,f,dragonDamage10(x,s,Math.max(1,Math.round(raw/s.hits))))),absorb=Math.min(damage,x.shield),taken=Math.min(x.hp,damage-absorb);
   x.shield-=absorb;hurt10(x,taken);
   if(!u.foe){b.combo++;const n=Math.round(taken*u.v[6]/100);if(n)u.hp=Math.min(u.max,u.hp+n)}

@@ -12,13 +12,15 @@ function tick8(dt){
  for(const id of ['day8','hour8'])if($(id).textContent!==title)$(id).textContent=title;
  if(s.room>0)return;
  if(!light8()&&t-lastBird8>8){lastBird8=t;[1680,2020,1940].forEach((v,i)=>wave12(v,v*1.13,.15,.014,.11*i,'sine',2))}
- if([1,3].includes(weather8())&&t-rumble8>8){rumble8=t;wave12(70,38,2,.15,0,'sine',2);hiss12(142,1.3,2.2,.6,.22,2)}
+ if(weather8()===3&&t-rumble8>8){rumble8=t;wave12(70,38,2,.15,0,'sine',2);hiss12(142,1.3,2.2,.6,.22,2)}
+ if(weather8()===1&&t-rumble8>3.2){rumble8=t;hiss12(900,1.6,3,.05,.5,2)}
+ if(weather8()===2&&t-rumble8>5){rumble8=t;hiss12(320,.8,2.6,.04,.8,2)}
 }
 function changeHour8(i){
  const h=[390,720,1050,1230][i];if(h<=workshop().hour)tale().day++;workshop().hour=h;skyClock=0;tracks8=[];save();closePanel();flash('已到'+hours8[i]+' · '+skies8[weather8()]);chime()
 }
 function waitMenu8(){
- modal('time8','听风候时','<p class="gold">第 '+(tale().day+1)+' 日　·　'+time8()+'　'+skies8[weather8()]+'</p><p>清晨听鸟鸣，黄昏看归雁。顾伯入夜巡桥，浓雾里藏着一颗明珠。</p><div class="actions">'+hours8.map((s,i)=>btn('wait8_'+i,s+' '+['06:30','12:00','17:30','20:30'][i])).join('')+'</div><p class="sub">选择下一次时辰。雨天采草额外获得一株，雷暴时雷伤提升 35%。</p>')
+ modal('time8','听风候时','<p class="gold">第 '+(tale().day+1)+' 日　·　'+time8()+'　'+skies8[weather8()]+'</p><p>清晨听鸟鸣，黄昏看归雁。顾伯入夜巡桥，浓雾里藏着一颗明珠。</p><div class="actions">'+hours8.map((s,i)=>btn('wait8_'+i,s+' '+['06:30','12:00','17:30','20:30'][i])).join('')+'</div><p class="sub">选择下一次时辰。雨天采草额外获得一株、水系威力 +15%；雪天水系 +10%、火系 −10%；雷暴时雷伤提升 35%。</p>')
 }
 function ambience8(room,p){
  const c=ctx,l=light8();c.save();
