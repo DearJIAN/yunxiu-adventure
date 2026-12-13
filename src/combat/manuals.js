@@ -19,13 +19,14 @@ const ranks22=['入门','纯熟','化境'],heartName22=['逐风','济世','御�
 heart22.forEach((s,i)=>{s.icon=24+i;s.art22=i});
 const learned22=()=>state.heart,academy22=()=>battle?.o.class22!=null;
 const rank22=i=>learned22().merit[i]>=7?2:learned22().merit[i]>=3?1:0;
-const scroll22=(h,i)=>i<6?books[h][i]:i<22?scrolls9[h][i-6]:heart22[h*3+i-22];
-const own22=(a,h,i)=>i>=0&&i<25&&(i<6||i>=22?i<6||learned22().open.includes(h*3+i-22):a.known.includes(i-6)&&!scrolls9[h][i-6].passive);
+const scroll22=(h,i)=>i<6?books[h][i]:i<22?scrolls9[h][i-6]:i<25?heart22[h*3+i-22]:artsList4[i-25];
+const own22=(a,h,i)=>i>=0&&i<45&&(i<6?true:i>=25?state.arts4.known[h].includes(i-25):i>=22?learned22().open.includes(h*3+i-22):a.known.includes(i-6)&&!scrolls9[h][i-6].passive);
 let student22=0,select22=0;
 function init22(s){
  const a=s.heart||{};
+ s.arts4={known:[0,1,2,3].map(h=>surveyed(s.arts4?.known?.[h],20))};
  const valid=(row,h)=>{
-  const train=s.training[h],v=surveyed(row,25).filter(i=>i<6||i>=22&&s.heart.open.includes(h*3+i-22)||i>=6&&i<22&&train.known.includes(i-6)&&!scrolls9[h][i-6].passive);
+  const train=s.training[h],v=surveyed(row,45).filter(i=>i<6||i>=25&&s.arts4.known[h].includes(i-25)||i>=22&&i<25&&a.open?.includes(h*3+i-22)||i>=6&&i<22&&train.known.includes(i-6)&&!scrolls9[h][i-6].passive);
   return [...new Set([...v,0,1,2,3,4,5])].slice(0,6)
  };
  s.heart={open:surveyed(a.open,12),merit:heart22.map((_,i)=>Math.min(7,lifeNum(a.merit?.[i]))),builds:[]};

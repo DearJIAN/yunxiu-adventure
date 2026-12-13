@@ -8,7 +8,7 @@ function initGrowth9(s){
  const old=Array.isArray(s.training)?s.training:[];
  s.training=people.map((_,h)=>{
   const a=old[h]||{},num=(n,m,f=0)=>Math.min(lifeNum(n,f),m),known=surveyed(a.known,16).sort((x,y)=>x-y).filter((i,_,list)=>i%4===0||Array.from({length:i%4},(_,k)=>list.includes(i-1-k)).every(Boolean));
-  const list=surveyed(a.page,25).filter(i=>i<6||i>=22||known.includes(i-6)&&!scrolls9[h][i-6].passive);
+  const list=surveyed(a.page,45).filter(i=>i<6||i>=22||known.includes(i-6)&&!scrolls9[h][i-6].passive);
   return {stage:num(a.stage,29),xp:num(a.xp,1e7,s.lv*15),points:num(a.points,9999,2+s.lv),veins:channels9.map((_,j)=>num(a.veins?.[j],5)),known,page:[...new Set([...list,0,1,2,3,4,5])].slice(0,6)}
  })
 }
