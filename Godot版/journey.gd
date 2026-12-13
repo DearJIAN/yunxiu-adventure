@@ -142,14 +142,19 @@ func init_game():
  register("drama",preload("res://systems/drama.gd"))
  register("town",preload("res://systems/town.gd"))
  register("village",preload("res://systems/village.gd"))
+ register("river",preload("res://systems/riverside.gd"))
+ register("neighbors",preload("res://systems/neighbors.gd"))
+ register("street_art",preload("res://systems/street_art.gd"))
+ modules.river.install()
  var items=[3,2,1,0,1,1,0,1,1,0,0,0]
- while items.size()<36: items.append(0)
+ while items.size()<db.bagItems.size(): items.append(0)
  s={"version":1,"area":0,"pos":db.maps[0].start.duplicate(),"level":1,"xp":0,"cash":180,"dust":160,
  "phase":0,"step":0,"choices":{},"done":{},"time":0.0,"items":items,"owned":db.baseWear.duplicate(),
  "wear":db.starting.duplicate(true),"party":[0],"lead":0,"known":[[],[],[],[]],"rank":[0,0,0,0],
  "hp":[120,120,120,120],"mp":[42,42,42,42],"brew":0,"fights":0,"picked":0,"made":0,"leaf":0,"ore":0,
  "quests":[0,0,0,0,0,0,0],"points":[3,3,3,3],"veins":[],"schools":[[],[],[],[]],"heart":[],"cult":[15,15,15,15],"incense":0,"up":{},"music":true}
  for h in range(4): s.veins.append([0,0,0,0,0,0])
+ s.quay=modules.river.DEFAULTS.duplicate(true)
  s.ext=db.initial.duplicate(true)
  s.ext.progress.legacy=false
  s.clock=390.0
@@ -365,7 +370,7 @@ func item_block(i):
  return ""
 
 func consume(i):
- if i>=36 or i<0 or s.items[i]<=0: return
+ if i>=db.bagItems.size() or i<0 or s.items[i]<=0: return
  var blocked=item_block(i)
  if blocked: return message(blocked)
  var recipe=db.recipes28.get(str(i))

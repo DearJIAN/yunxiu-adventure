@@ -42,6 +42,7 @@ func nav(total,capacity,left=1006):
  choice("下页",left,535,57,scroll.bind(capacity),false,33,15,offset+capacity<total)
 
 func follow(which):
+ if which in ["search29","bell29"]: return g.modules.river.seek(which=="search29")
  if which=="story": return g.track()
  if which=="book": return enter("book")
  if which=="board": return g.open_quests()
@@ -70,6 +71,7 @@ func rows():
  else:
   v.append(["问道长生 · "+(d.scenes9[s.step].name if s.step<35 else "长歌已尽"),d.scenes9[s.step].title if s.step<35 else "查看结局","book","章节"])
   v.append(["序章 · 云桥旧梦","已结",""])
+ v.append_array(g.modules.river.logs())
  v.append_array([
   ["春宴 · 一盏人间","%d / 7　·　云桥七席"%x.invites.rows.filter(func(q):return q.end>=0).size(),"feast","请帖簿"],
   ["同伴 · 四时同游","%d / 4　·　专属招式与往事"%x.seasons.filter(func(q):return q.step>=7).size(),"seasons","去同游"],

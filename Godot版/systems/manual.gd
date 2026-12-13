@@ -50,6 +50,7 @@ func practice():
   8: open("frost","demo")
   20: open("hub","atlas")
   21: g.open_page(6)
+  23: g.modules.town.enter(g.modules.river.QUAY)
   _: open({6:"practice",7:"chapters",9:"house",10:"tides",11:"seasons",13:"sail",14:"fish",15:"case",16:"spire",17:"feast",18:"album",19:"manuals",22:"theatre"}[lesson])
 
 func draw():

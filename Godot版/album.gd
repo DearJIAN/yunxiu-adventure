@@ -12,6 +12,7 @@ var zones=[]
 var browse=false
 var direct_book=false
 var audio=AudioStreamPlayer.new()
+var audio_output=true
 var slots=[]
 var preview=0.0
 var song=0
@@ -43,6 +44,7 @@ func gear_icon(id,c,w):
  else: tile("market28",id-152,4,4,c,w)
 
 func thing_icon(id,c,w):
+ if id>=36: return modules.street_art.prop(id-32,c,w)
  if id<12: tile("consumables",id,4,3,c,w)
  elif id<28: tile("folk",id-12,4,6,c,w)
  else: tile("market28",id-20,4,4,c,w)
@@ -148,7 +150,7 @@ func person_page(h,n):
 
 func options():
  var ids=[]
- if page==1 and cat==6: return [36,37,38]
+ if page==1 and cat==6: return range(db.bagItems.size(),db.bagItems.size()+3+modules.river.keepsakes().size())
  if page==1 and cat==7: return s.recent.filter(func(i):return s.items[i]>0)
  if page==1 or page==7:
   for it in db.bagItems:
@@ -221,6 +223,7 @@ func stay():
  s.cash-=20
  s.clock=390
  s.ext.story.day+=1
+ modules.town.populate()
  rest()
  store_slot()
  message("一夜好梦，精与神已恢复")

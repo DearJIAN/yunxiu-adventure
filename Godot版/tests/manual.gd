@@ -29,9 +29,9 @@ func run():
  s.step=32
  press(KEY_H)
  var book=g.modules.manual
- check(book.available.size()==23,"handbook")
+ check(book.available.size()==24,"handbook")
  await shot("manual")
- for n in range(23):
+ for n in range(d.lessons.size()):
   var q=d.lessons[n]
   check(g.picture(q[2])!=null,q[2])
   press(KEY_RIGHT)

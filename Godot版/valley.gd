@@ -17,10 +17,13 @@ func _ready():
  audio.stream=load("res://music/00.mp3")
  audio.finished.connect(audio.play)
  modules.music.setup()
- audio.play()
+ if audio_output: audio.play()
  audio.stream_paused=not s.music
  screen="title"
- get_window().title="云岫寻踪 · 万物有灵"
+ get_window().title="云岫寻踪 · 云桥灯火 29.0"
+
+func _exit_tree():
+ if modules.has("music"): modules.music.shutdown()
 
 func start_trip():
  modules.drama.start()
@@ -59,6 +62,7 @@ func interact(direct=false):
  var o=near
  near={}
  if o.type==10 or o.type==12: return modules.land.gate_pass(o.type)
+ if o.type==24: return open_mode("neighbors","wild")
  if o.type==17: return open_mode("realm")
  if o.type==18: return message("分别启动两座机关，解除密道封印")
  if o.type==22: return open_mode("house",o.index)
@@ -208,6 +212,8 @@ func _input(e):
  if screen=="fight":
   modules.arena.key(k)
   return
+ if screen=="field" and s.ext.story.room>=0 and (k==KEY_F3 or k==KEY_ESCAPE and modules.town.scenic):
+  return modules.town.toggle_scenic()
  if k==KEY_ESCAPE:
   if screen=="field": open_page(0)
   else: back_page()
@@ -236,6 +242,8 @@ func _input(e):
   KEY_C:
    if s.ext.story.room<0: open_page(7)
    else: open_mode("shop")
+  KEY_TAB:
+   if s.ext.story.room>=0: open_mode("village","wait")
   KEY_M: open_page(8)
   KEY_J:
    if s.ext.story.room<0: open_mode("realm")

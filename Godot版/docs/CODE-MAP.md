@@ -14,7 +14,7 @@
 | 人物未出现或活动未开启 | [journey.gd](../journey.gd) 的 `gate()`、`party_size()`、`recruit()` | [drama.gd](../systems/drama.gd) 的 `finish_scene()`，查 [gateTable](../data/heritage.json) |
 | 旧卷显示空白 | [records.gd](../systems/records.gd) 的 `read_pack()`、`decode()`、`native()` | [journey.gd](../journey.gd) 的 `decode_html()`，核对普通或测试模式、存档键、文件位置，跑 `archive` |
 | 换装预览的单位或折行 | [cloud.gd](../systems/cloud.gd) 的 `gear_preview()` 与 `gear()` | [cloud 测试](../tests/cloud.gd) 核验林月棠试用赤霞剑、已穿戴状态与 13 项同时变化 |
-| 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan` 和 `-CompareHtml` |
+| 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan`、`cloud` |
 
 ## 画面与旅程
 
@@ -22,13 +22,16 @@
 | --- | --- | --- |
 | [valley.gd](../valley.gd) | 主循环、触发物、采集、接敌、快捷键，`prepare()`、`interact()` | play、land |
 | [land.gd](../systems/land.gd) | 七境道路、寻路、雷达、天气、迷雾、怪物追击，`prepare()`、`route()`、`reveal()`、`tick()` | land、verify |
-| [town.gd](../systems/town.gd) 与 [village.gd](../systems/village.gd) | 云桥街道与室内行走、房间地图、居民和门，`populate()`、`activate()` | town、story |
+| [town.gd](../systems/town.gd) 与 [village.gd](../systems/village.gd) | 两条街、室内行走、可点门牌、寻路与候时，`populate()`、`find()`、`activate()`、`motion()` | town、town_desktop、street_edges |
+| [riverside.gd](../systems/riverside.gd) → `river` | 29.0 地点与食物注册、时段和营业、摆放、信物与追踪，`install()`、`arrange()`、`seek()`、`logs()`、`valid()` | river、quay、river_saves、tastes |
+| [neighbors.gd](../systems/neighbors.gd) 与 [street_dialogue.gd](../systems/street_dialogue.gd) | 街谈、选项键鼠、邱三插话、药铺、饮食、寻人、两处挂铃，`enter()`、`advance()`、`give_bell()`、`speak()` | street、street_edges、river、quay、tastes |
+| [street_art.gd](../systems/street_art.gd) | 晴雨昼夜底图、水纹、河灯、伞面、食物、居民及其前后遮挡，`street()`、`water()`、`occupants()` | street、quay、town_desktop |
 | [drama.gd](../systems/drama.gd) | 封面、序章、对白、支线、入队、35 幕选择与结局，`start()`、`chat()`、`perform()`、`guide()` | story、play、verify |
 | [chapters.gd](../systems/chapters.gd) | 行记、追踪、往事和终章，`follow()`、`recap()` | screens、play |
 | [cartography.gd](../systems/cartography.gd) | 地图和秘境共用此脚本，注册为两个实例 `map` 与 `realm` | land、screens |
 | [hub.gd](../systems/hub.gd) | 百事一览、山河长卷、推荐和称号，`recount()`、`pin()`、`go()` | hub |
 | [guide.gd](../systems/guide.gd) 与 [manual.gd](../systems/manual.gd) | 实景教学的临时进度与操作手册，`demo()`、`end()`、`practice()` | manual |
-| [music.gd](../systems/music.gd) | 场景曲、试听、音量、环境声与动作音，`scene_track()`、`sync()` | screens、desktop |
+| [music.gd](../systems/music.gd) | 场景曲、试听、音量、环境声、叫卖和动作音，`scene_track()`、`sync()`、`street_sound()`、`shutdown()` | screens、desktop、street_sound |
 
 ## 仙册、城镇服务与成长
 
@@ -65,6 +68,8 @@
 
 ## 数据与工具
 
+- 原生 29.0 的新表在 [riverside.gd](../systems/riverside.gd) 的 `install()` 里追加，时机早于新档模板构造。房间 9 为东埠、10–13 为东埠四间铺舍，物品 36–39 为四种小吃。跟踪用的四件信物从任务进度计算。详见[29.0 开发笔记](notes/2026-12-14-yunqiao29.md)。
+- [tests/support/street.gd](../tests/support/street.gd) 提供按道路步进、对话和读档复查。[town_desktop.gd](../tests/town_desktop.gd) 从标题开始，以实窗坐标驱动游戏。`street_sound` 实际启用播放器，只静音测试进程的总线。
 - [catalog.json](../data/catalog.json) 保存装备、战技、物产、地图线段和剧情表。[heritage.json](../data/heritage.json) 保存玩法用表、模块初值和门槛。[layout.json](../data/layout.json) 保存桌面仙册各区域尺寸。
 - [catalog.py](../tools/catalog.py)、[heritage.py](../tools/heritage.py)、[skin.py](../tools/skin.py) 是从基准版重新提取表与装饰的维护工具。它们会更新正式文件。日常启动与回归不需要执行。
 - [reference.py](../tools/reference.py) 生成临时桌面对照图。[compare_html.py](../tools/compare_html.py) 与 [compare_html.gd](../tools/compare_html.gd) 比较同一批条件下两套运行时的结果。

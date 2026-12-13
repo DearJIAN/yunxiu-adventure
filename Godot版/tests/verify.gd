@@ -2,7 +2,7 @@ extends "res://tests/suite.gd"
 ## Resolve every dialogue, choose the first answer, and let the party win
 ## every required battle through actual turns. Navigation has its own suites.
 func run():
- check(d.gear.size()==160 and d.bagItems.size()==36 and d.scenes9.size()==35,"28.0 tables")
+ check(d.gear.size()==160 and d.bagItems.size()==40 and d.scenes9.size()==35,"29.0 tables")
  var drama=g.modules.drama
  var land=g.modules.land
  g.resume_field()

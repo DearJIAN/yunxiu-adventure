@@ -14,6 +14,9 @@ var d: Dictionary:
 func _initialize():
  boot.call_deferred()
 
+func with_sound():
+ return false
+
 func boot():
  seed(28)
  root_path="user://acceptance-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
@@ -25,10 +28,11 @@ func boot():
   quit(1)
   return
  g.save_root=root_path+"normal-"
+ # Muting only after _ready still starts two looping WAVs and an MP3.
+ # Isolated suites load and check the streams without scheduling playback.
+ g.audio_output=with_sound()
  root.add_child(g)
  records=g.modules.records
- g.modules.music.silent=true
- g.audio.volume_db=-75
  await process_frame
  await run()
  check(records.native(g.s.duplicate(true))!=null,"current journey can be reloaded")

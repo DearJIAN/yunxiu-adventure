@@ -68,7 +68,7 @@ func title():
   g.hit(box,[page_from_title.bind(6),open.bind("manual"),open.bind("music")][j])
   if j<2: label("◇",252+j*86,606+dy,13,GOLD)
  choice("♫　音律已开" if s.music else "♪　开启音律",1134,22,111,toggle_music,false,36,14)
- label("云 岫 寻 踪　 /　二 十 八 卷　 万 物 有 灵",35,698,12,WHITE)
+ label("云 岫 寻 踪　 /　二 十 九 卷　 云 桥 灯 火",35,698,12,WHITE)
 
 func toggle_music():
  s.music=not s.music
@@ -290,6 +290,9 @@ func speak(n):
  if n==3 and s.phase==6:
   return chat(3,[[1,"让我看清楚……玉背这行小字，是你母亲教我刻的。",true],[0,"可那块石碑已经立了七百年。",true],[1,"你和月棠一同来的？也罢，钥匙交给两个人保管。" if a.choice else "你一个人藏着这样的秘密，未免太辛苦了。"],[1,"去北边看看吧。竹海里的灯，今夜会再亮一次。"]],end_prologue)
  if s.phase==7 and s.step<35 and d.scenes9[s.step].area==-a.room and d.scenes9[s.step].who==n: return perform()
+ # 同一位店主身兼几段故事时，先应主线，再问随身旧物。
+ if a.room==7 and n==6 and s.quay.search==2: return open("neighbors","parcel")
+ if a.room==5 and n==4 and s.quay.bell==2: return open("neighbors","oldbell")
  if a.room==0:
   if n==7 and not a.child:
    return chat(7,[[1,"我家的风筝掉进桥底下了！",true],[0,"先别下水，我去找根竹竿。"],[1,"捞上来啦！给你这个。起雾时桥心会发光，可别告诉别人。"]],kite)

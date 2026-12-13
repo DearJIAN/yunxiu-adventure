@@ -329,12 +329,15 @@ func browse():
   var start=r.position.x+20
   match page:
    1:
-    if id<36:
+    if id<d.bagItems.size():
      name_text=d.bagItems[id].name
      val=str(s.items[id])
+    elif id>=d.bagItems.size()+3:
+     name_text=g.modules.river.keepsakes()[id-d.bagItems.size()-3][0]
+     val="随身信物"
     else:
-     name_text=["月露草","青晶矿","星砂"][id-36]
-     val=str([s.leaf,s.ore,s.dust][id-36])
+     name_text=["月露草","青晶矿","星砂"][id-d.bagItems.size()]
+     val=str([s.leaf,s.ore,s.dust][id-d.bagItems.size()])
    2:
     name_text=wear_name(id)
     val="已装备" if s.wear[g.hero][g.cat]==id else (str(g.gear_value(id)) if id in s.owned else ("寻访" if id>=144 else "打造"))
@@ -368,21 +371,35 @@ func browse():
   if page==1: items(i,at,art.size.x)
   else: gear(i,at,art.size.x)
 
+func keepsake(i):
+ if i<d.bagItems.size()+3: return false
+ var item=g.modules.river.keepsakes()[i-d.bagItems.size()-3]
+ g.modules.river.seek(item[4])
+ return true
+
 func items(i,at,w):
+ if i>=d.bagItems.size()+3:
+  var mark=g.modules.river.keepsakes()[i-d.bagItems.size()-3]
+  g.modules.street_art.prop(mark[3],at,w)
+  text(mark[1],607,420,487,17)
+  text(mark[2],607,505,488,17)
+  jade("寻访",686,561,103,keepsake.bind(i),false,36,16)
+  jade("散件与信物",874,561,138,g.smith,false,36,16)
+  return
  var story=""
  var desc=""
  var recipe=d.recipes28.get(str(i))
  var info=null
- if i<36:
+ if i<d.bagItems.size():
   g.thing_icon(i,at,w)
   var item=d.bagItems[i]
   desc=item.desc
   story=item.get("story",d.tales26[i] if i<28 else item.name)
   info=d.battleItems[i]
  else:
-  g.tile("icons26",[4,6,7][i-36],4,6,at,w*0.75)
-  story=["月露草","青晶矿","星砂"][i-36]
-  desc=["炼药用的山野灵草","锻造与炼制材料","打造、强化、领悟仙术"][i-36]
+  g.tile("icons26",[4,6,7][i-d.bagItems.size()],4,6,at,w*0.75)
+  story=["月露草","青晶矿","星砂"][i-d.bagItems.size()]
+  desc=["炼药用的山野灵草","锻造与炼制材料","打造、强化、领悟仙术"][i-d.bagItems.size()]
  text(story,607,420,487,17)
  text(desc,607,505,488,17)
  var usable=recipe!=null or i in [24,25,26,34]
@@ -403,13 +420,13 @@ func items(i,at,w):
     line+="　%s%d → %d"%[["精","神"][j],now,next]
    lines.append(line)
   for j in range(lines.size()): label(lines[j],607+j%2*245,532+int(j/2)*18,14,POS)
- if i<36 and (i<4 or i in [24,25,26,34] or d.bagItems[i].cat in ["herb","food","heal"]):
+ if i<d.bagItems.size() and (i<4 or i in [24,25,26,34] or d.bagItems[i].cat in ["herb","food","heal"]):
   var block=g.item_block(i)
   var action="制"+d.bagItems[recipe].name if recipe!=null else "使用"
   var caption=block if block else action
   var width=82 if caption.length()<=3 else 128
   jade(caption,743-width/2,561,width,g.consume.bind(i),false,36,16,usable and block.is_empty())
- else: label("战斗中使用" if i<36 else "随行材料",692,583,16)
+ else: label("战斗中使用" if i<d.bagItems.size() else "随行材料",692,583,16)
  jade("散件与信物",874,561,138,g.smith,false,36,16)
 
 func stat(j,num):
@@ -591,12 +608,15 @@ func journal():
   ["山河",d.names[s.area]+"　探索 %d%%"%percent,g.open_page.bind(8)],
   ["委托","已交付 %d / 7"%s.quests.count(2),g.open_quests],
   ["万物志","装备收集 %d / 160"%s.collection.size(),g.open_mode.bind("journal")],
-  ["云桥镇","歇脚、采买与锻造",g.open_page.bind(7)],
+  ["云桥镇","长街与东埠 · 候时、采买、访友",g.open_page.bind(7)],
   ["百事一览","旅途见闻与活动",g.open_mode.bind("hub")]])
  label("野外采集 %d 次　·　胜战 %d 场"%[s.picked,s.fights],578,501,17)
  center(["此行所向","同行之人","旧事回望"][tab],114,96,397,25,Color("54361f"))
  var lines=[]
- if tab==0: lines=[[progress(s),location(s)+" · 探索 %d%%"%percent]]
+ if tab==0:
+  lines=[[progress(s),location(s)+" · 探索 %d%%"%percent]]
+  for row in g.modules.river.logs(): lines.append([row[0],row[1]])
+  if s.quay.taste: lines.append(["云桥食记","、".join(s.quay.taste.map(func(i):return g.modules.river.FOOD[i][0]))])
  elif tab==1:
   for h in range(g.party_size()):
    lines.append([d.people[h],d.roles[h]+" · "+d.disciplines[d.affinity[h]]+"系　"+("领队" if s.lead==h else ("同行" if h in s.party else "候补"))+("　好感 %d"%x.affinity4[h] if h else "")])
@@ -606,6 +626,8 @@ func journal():
    var q=d.scenes9[j]
    var choice=s.choices.get(str(j),"")
    lines.append([q.name+" · "+q.title,q.lines[-1]+("　曾选「"+choice+"」" if choice else "")])
+  for entry in x.story.history:
+   if entry.begins_with("云桥 · "): lines.append(["云桥灯火",entry.trim_prefix("云桥 · ")])
   lines.reverse()
   if lines.is_empty(): lines=[["云桥旧梦","初入山中，尚无往事。"]]
  var cap=3 if tab==2 else 4
@@ -690,7 +712,8 @@ func key(k):
  if not ids or g.row>=ids.size(): return
  var i=ids[g.row]
  match g.page:
-  1: g.consume(i)
+  1:
+   if not keepsake(i): g.consume(i)
   2: g.select_equipment(i)
   3:
    if g.cat and i not in s.known[g.hero]: g.learn(i)

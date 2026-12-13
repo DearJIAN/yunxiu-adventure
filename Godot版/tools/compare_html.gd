@@ -17,12 +17,12 @@ func run():
   if title=="fresh":
    # Verify that the native initial equipment agrees even without migration.
    same(s.wear,row.data.builds,"starting gear")
-   same(s.items,row.items,"starting bag")
+   same(s.items,row.items+[0,0,0,0],"starting bag with empty local meals")
    same(s.owned,row.data.owned,"starting ownership")
   records.activate(v)
   same(s.party,row.data.party,"party")
   same(s.lead,row.data.hero,"leader")
-  same(s.items,row.items,"36 items")
+  same(s.items,row.items+[0,0,0,0],"36 original items and 4 empty local meals")
   same(s.owned,row.data.owned,"ownership")
   same(g.party_size(),row.team.size(),"recruits")
   same(g.quality_limit(),row.cap,"catalogue")

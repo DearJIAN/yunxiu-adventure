@@ -25,8 +25,8 @@ Godot MCP Toolkit 在 [addons/godot_mcp_toolkit](../addons/godot_mcp_toolkit) �
 # 缩小排查范围，读取已导入的资源
 .\tools\verify.ps1 -SkipImport -Only desktop,controls,screens,archive
 
-# 另行对照同一外层仓库中的 HTML 28.0
-.\tools\verify.ps1 -CompareHtml
+# 云桥灯火的八组专项，使用已导入的资源
+.\tools\verify.ps1 -SkipImport -Only street,street_edges,town_desktop,street_sound,river,quay,tastes,river_saves
 
 # 需要保留本次的截图时再使用
 .\tools\verify.ps1 -Only cloud,screens -UpdateShots
@@ -34,8 +34,9 @@ Godot MCP Toolkit 在 [addons/godot_mcp_toolkit](../addons/godot_mcp_toolkit) �
 
 - [verify.ps1](../tools/verify.ps1) 先用 headless 模式导入，再按文件启动独立的桌面渲染进程。检查退出码、错误日志与最终检查数。默认结果和图片进入 `.godot/acceptance/`。只有显式指定 `-UpdateShots` 且本次测试全通过，才将本次新图写到 `docs/shots/日期/`。
 - [tests/suite.gd](../tests/suite.gd) 使用随机种子和每次独立的 `user://acceptance-…/` 临时目录。成功后清理本次数据。失败时可根据对应日志复查。测试不应读取或写入玩家的正式档和普通浏览器配置。
-- `-CompareHtml` 额外需要 Node.js 22+、本地 Chrome 及带 Playwright 的 Python。本机解释器为 `D:\TOOLS\miniconda_envs\newyolo\python.exe`。换机器时通过 `-Python` 和 `-Engine` 传入绝对路径。如果两版不在同一外层目录，传 `-HtmlPath` 指向 28.0 网页目录。
-- 跨版比较启动随机端口的临时 Node 服务，在全新的 Chrome 会话中采集四种进度。输出仅在 `.godot/acceptance/html28.json`。关服后，Godot 读取这些样本逐项比较。基准版若有意改变数值，先复核变更，再记录差异和新的基线。
+- 29.0 起只跑原生工程。历史采样工具 `-CompareHtml` 保留供追溯 28.0 迁移，日常验证无需启动网页、浏览器、Node.js 或 Python。旧版 JSON 导入回归使用原生工程自带样例。
+- `town_desktop` 用实际视口坐标从标题进入长街，检查候时、地图、键鼠交替、赏景、打烊、快存与出镇，再按正常步速依次完成「隔水三声」「双鱼铃」，核对两个结局都写进同一份手卷。`street_edges` 另测跨日、到店关门和同一人物同时涉及两段故事。
+- 通常在主场景进入树之前关闭测试音频输出，仍检查资源。`street_sound` 单独启用播放器，并且只静音当前 Godot 进程的总线，检查声道切换。退出时发现对象泄漏、残留资源或任何标准错误均视为失败。
 - `desktop` 测 1280×720、1920×1080、1600×1200 和 3840×1906。画面留边不应改变点选区域。测试时依次悬停队列、切仙术、回行囊。再人工检查同一存档下的长说明、候补人物和底部图标。
 - `play` 从新档连续走主线。对白快进、自动战斗和同伴代解会缩短耗时。其它用例可预置进度、控制种子或直接触发回调以检查边界。不要将自动化耗时当作人工游玩时长。
 
@@ -57,9 +58,12 @@ Windows 用户目录为 `%APPDATA%\Godot\app_userdata\云岫寻踪 · 听泉谷�
 3. 载入有误时先看「回退记录」，不要反复重开。损坏的自动档不会被周期保存覆盖。确认从其它进度恢复时，程序先在原处保留一份带 `.unreadable-时间` 后缀的原文件。无法备份时取消载入。无法辨认的手卷保留原样，另选空卷。
 4. 从浏览器迁入后，两版不共享存盘。Godot JSON 使用原生结构，建议保留迁入前的浏览器导出。测试档操作结束要点「退出并恢复普通档」，单按 Esc 只退到测试场景。
 
+### 29.0 原生旧卷
+
+28.0 归档继续使用 version 1。旧卷缺少 `quay` 且物品数恰好为 36 时，补上四个零和城镇初值。读取手卷不会自动改写源文件。新卷需有 40 项非负整数库存、有效房间和自洽的街坊进度。用 `river_saves` 核对扩容、旧手卷哈希、覆盖回退、信物、合卷、无效数据和导出再导入。个人存档目录保持原名。
+
 ## 维护素材与提交
 
-- 需要重新提取网页数据时，在本机单独启动对应的 HTML 28.0 服务。可为当前 PowerShell 设置 `$env:YUNXIU_HTML` 指向该地址。默认是 `http://127.0.0.1:25325/`。先确认端口对应预期版本。
-- `tools/reference.py` 生成临时参考图。`catalog.py`、`heritage.py` 和 `skin.py` 分别重写目录表、扩展表与菜单装饰。执行前检查本地变更，执行后复核 JSON、图片和 Godot 导入描述，验证新档、旧档和画面。
+- 新版数据与资源直接放在原生目录。28.0 提取工具会覆盖目录表和装饰，29.0 日常开发无需运行。修改新地点、小吃与交互时检查 `systems/riverside.gd`、`systems/street_art.gd`、`assets/` 和配套导入描述。
 - 游戏代码、资源与文档随本目录维护。更新 README、CHANGELOG、代码地图和相关笔记。截图写入本版的 `docs/shots/`。检查文件链接、`git diff --check` 和 `git status`，排除个人存档、编辑器缓存、工具连接信息和临时产物。
-- 在外层仓库选择本次改动，提交并按授权推送。复核本地与远端 `main` 的提交 ID 及两版入口。日常给出工程路径和验证结果，默认不打包。
+- 在外层仓库选择本次改动，提交并按授权推送。复核本地与远端 `main` 的提交 ID、Godot 启动入口以及冻结目录无改动。日常给出工程路径和验证结果，默认不打包。

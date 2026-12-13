@@ -31,6 +31,9 @@ func enter(arg):
  if arg==1:
   index=-1
   return open("practice",4)
+ if arg==3 and not g.modules.river.trading(6):
+  index=-1
+  return open("neighbors",["closed",6])
  index=-1 if arg==null else arg
 
 func back():
@@ -63,6 +66,7 @@ func wallet(y):
  center("铜钱 %d　 月露草 %d　 青晶矿 %d　 凝露丹 %d　 星砂 %d"%[s.cash,s.leaf,s.ore,s.items[0],s.dust],258,y,765,15,GOLD)
 
 func greet(id):
+ if id==3 and not g.modules.river.trading(6): return open("neighbors",["closed",6])
  index=id
  greeting=true
 
@@ -91,8 +95,10 @@ func town():
   var box=Rect2(pos-Vector2(62,23),Vector2(124,46))
   g.draw_rect(box,Color("60351de5") if box.has_point(mouse) else Color("301d13ee"))
   g.draw_rect(box,GOLD,false,1)
-  center(d.townNames[j]+" "+["休息","委托","锻造","买卖","炼药"][j],box.position.x,pos.y+6,124,16,GOLD)
+  var kind=["休息","委托","锻造","买卖" if g.modules.river.trading(6) else "歇业","炼药"][j]
+  center(d.townNames[j]+" "+kind,box.position.x,pos.y+6,124,16,GOLD)
   g.hit(box,greet.bind(j))
+ choice("东埠 · 当铺　茶馆　书肆　水神庙  ›",484,492,312,g.modules.town.enter.bind(9),false,38,16)
  for j in range(5):
   choice(["步行逛街","图鉴成就","寻草","采矿","出城探索"][j],329+j*126,577,115,[g.modules.town.enter.bind(0),open.bind("journal"),hunt.bind(19),hunt.bind(20),g.modules.town.enter.bind(-1)][j],j==4,38,16)
 

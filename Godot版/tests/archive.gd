@@ -23,7 +23,7 @@ func run():
  check(s.step==35 and s.phase==7 and g.party_size()==4,"old completed")
  check(x.theatre.plays[3].ends==3 and x.chronicle.ending==3,"endings")
  check(x.wildbook.best[0].score==93 and x.tides.birds.size()==7,"photo & letters")
- check(s.items[0]==148 and s.items.size()==36,"legacy medicine")
+ check(s.items[0]==148 and s.items.size()==40 and s.items.slice(36)==[0,0,0,0],"legacy medicine")
  check(g.store_slot(1),"slot")
  var last=s.cash
  for i in range(6):

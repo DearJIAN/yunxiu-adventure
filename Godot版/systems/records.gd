@@ -51,6 +51,7 @@ func remember(tag,data):
  return true
 
 func write_slot(id,v):
+ if id not in range(NAMES.size()): return false
  if id==0 and failed_auto:
   say("自动卷损坏，已暂停覆盖，请先手动另存")
   return false
@@ -75,6 +76,7 @@ func activate(v):
  g.modules.land.clear_view()
  g.modules.town.populate()
  g.modules.town.nearest=""
+ g.modules.town.scenic=false
  g.modules.hub.recount()
  g.hero=s.lead
  g.resume_field()
@@ -192,7 +194,7 @@ func valid_extensions(ext):
  shape.house.items={}
  if not fill(shape,ext) or not valid_workshop(ext.workshop) or not valid_house(ext.house) or not valid_spire(ext.starlit.run): return false
  if ext.world.size()!=7 or ext.seasons.size()!=4 or ext.theatre.plays.size()!=4: return false
- if ext.story.room not in range(-1,9) or ext.chronicle.ending not in range(4): return false
+ if not ext.story.room is int or ext.story.room not in range(-1,d.places8.size()) or ext.chronicle.ending not in range(4): return false
  if ext.album23.region not in range(8) or ext.album23.pin not in range(-1,20) or ext.album23.title not in range(-1,11): return false
  for row in ext.story.history:
   if not row is String: return false
@@ -224,12 +226,20 @@ func native(v):
  if not indices(v.party,4) or v.party.is_empty() or v.party.size()>3 or not v.lead in v.party: return null
  if not indices(v.owned,160) or not indices(v.get("heart",[]),12): return null
  if not v.area is int or v.area not in range(7) or not v.step is int or v.step not in range(36) or not v.phase is int or v.phase not in range(8): return null
+ # 28.0 原生档的药食栏到 35 为止。只有完整旧表才可扩容。
+ if not v.items is Array: return null
+ if not v.has("quay"):
+  if v.items.size()!=36: return null
+  v.items.append_array([0,0,0,0])
+ if v.items.size()!=d.bagItems.size(): return null
+ for count in v.items:
+  if not count is int or count<0: return null
  var shape=g.template.duplicate(true)
  shape.erase("ext")
  shape.owned=[]
  shape.party=[]
  if not fill(shape,v): return null
- if v.items.size()!=36 or v.level<1 or not indices(v.rank,30) or not indices(v.quests,3): return null
+ if v.level<1 or not indices(v.rank,30) or not indices(v.quests,3): return null
  for h in range(4):
   if not indices(v.wear[h],160) or v.wear[h].size()!=6: return null
   for j in range(6):
@@ -244,10 +254,10 @@ func native(v):
     v.ext.chronicle.decisions[k]=d.scenes9[int(k)].choice.find(v.choices[k])
   v.collection=v.owned.duplicate()
   v.flags.intro=true
- if not valid_extensions(v.ext): return null
+ if not valid_extensions(v.ext) or not g.modules.river.valid(v): return null
  if v.heading not in range(8) or v.lens not in range(4) or v.speed not in [1,2,4]: return null
  if v.flags.get("anchor",0) not in range(3) or not pair(v.flags.get("origin",[0,0])): return null
- if not indices(v.collection,160) or not indices(v.recent,36) or not pair(v.pos): return null
+ if not indices(v.collection,160) or not indices(v.recent,d.bagItems.size()) or not pair(v.pos): return null
  for key in v.up:
   if not key.is_valid_int() or int(key) not in range(160) or v.up[key] not in range(16): return null
  for key in v.done:
@@ -566,7 +576,7 @@ func energy():
 
 func settings():
  shell("云 岫 寻 踪",556,670)
- center("万物有灵 28.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
+ center("云桥灯火 29.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
  choice("舒适设置",500,146,132,enter.bind(2))
  choice("存档与回退",644,146,139,g.open_page.bind(6))
  var hints=[

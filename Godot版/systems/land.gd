@@ -3,7 +3,7 @@ extends "res://systems/page.gd"
 const CANVAS=Vector2(1280,720)
 const TILE=Vector2(1536,1024)
 const HOURS=["清晨","正午","黄昏","夜晚"]
-const HEIGHT=[84,80,80,80,57,49,66,102,44,73,54,48,54,49,40,48,44,60,50,34,36,64,59,64]
+const HEIGHT=[84,80,80,80,57,49,66,102,44,73,54,48,54,49,40,48,44,60,50,34,36,64,59,64,85]
 const DIRECTIONS=[Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]
 var camera=Vector2.ZERO
 var zoom=1.44
@@ -31,23 +31,41 @@ func set_pos(p):
  if room>=0: x.story.pos={"x":p.x,"y":p.y}
  else: s.pos=[p.x,p.y]
 
-func weather():
+func weather_at(minute,day):
  if g.laboratory: return x.workshop.sky
  if room<0 and s.area==5: return 2
- return [0,1,0,4,3,0,2,1][(int(s.clock/180)+6+x.story.day)%8]
+ return [0,1,0,4,3,0,2,1][(int(minute/180)+6+day)%8]
+
+func weather():
+ return weather_at(s.clock,x.story.day)
+
+func next_rain():
+ for i in range(int(s.clock/180)+1,16):
+  var n=i*180
+  if weather_at(n%1440,x.story.day+i/8) in [1,3]: return n
+ return -1
 
 func time_label():
  var n=int(s.clock)
- var period=3 if n<300 or n>=1140 else (0 if n<540 else (2 if n>=990 else 1))
- return "%s %02d:%02d · %s"%[HOURS[period],n/60,n%60,d.skies8[weather()]]
+ var hour=HOURS[g.modules.river.period]
+ if n<300 or n>=1380: hour="深夜"
+ elif n>=480 and n<660: hour="上午"
+ elif n>=780 and n<990: hour="午后"
+ return "%s %02d:%02d · %s"%[hour,n/60,n%60,d.skies8[weather()]]
 
 func take_break(i):
- var n=[390,720,1050,1230][i]
- if n<=s.clock: x.story.day+=1
- s.clock=n
- x.workshop.hour=n
- g.rest()
+ return wait_until([390,720,1050,1230][i])
+
+func wait_until(n):
+ if n<0: return
+ if n<=s.clock or n>=1440: x.story.day+=1
+ s.clock=n%1440
+ x.workshop.hour=s.clock
+ if room<0 or room==3: g.rest()
  g.resume_field()
+ stop()
+ g.modules.town.nearest=""
+ g.modules.town.populate()
  say("已到"+time_label())
  save()
 
@@ -67,7 +85,7 @@ func clear_view():
  camera_follow(0)
 
 func camera_follow(dt):
- var extent=TILE if room<=0 else TILE*0.5
+ var extent=TILE if room<0 or g.modules.river.outdoors else TILE*0.5
  zoom=1.44 if room<0 else 1280.0/extent.x
  var visible=CANVAS/zoom
  var aim=(pos()-visible*Vector2(0.5,0.59 if room<0 else 0.56)).clamp(Vector2.ZERO,(extent-visible).max(Vector2.ZERO))
@@ -117,6 +135,9 @@ func prepare():
   var o=site.duplicate()
   o.key="grass%d:%d"%[s.area,o.index%4]
   g.objects.append(o)
+ if s.area==0:
+  var p=g.modules.river.GATHERER
+  g.objects.append({"type":24,"key":"picker29","x":p.x,"y":p.y})
  g.objects.append({"type":10,"key":"exit","x":area.end[0],"y":area.end[1]})
  if s.area>0: g.objects.append({"type":12,"key":"return","x":area.start[0],"y":929 if s.area<3 else area.start[1]+41})
  if not open_seal and area.has("door"):
@@ -147,6 +168,7 @@ func prepare():
 func available(o):
  var kind=o.type
  if o.has("lab"): return true
+ if kind==24: return s.quay.search==3 and not g.practicing
  if kind==22: return g.gate("house") and not x.house.pets[o.index].caught
  if kind==23: return g.gate("album")
  if kind in [19,20]: return max(s.done.get(o.key,0),x.life.timers[o.index])<=s.time
@@ -224,6 +246,7 @@ func reveal(radius=132):
    say("发现隐秘宝箱")
 
 func pursue(dest,tag=""):
+ if tag=="picker29": dest=confine(dest+Vector2(-59,-5))
  path=g.modules.town.route(pos(),dest) if room>=0 else route(pos(),dest)
  goal=tag
  if not path:
@@ -303,8 +326,10 @@ func move(dt,dir,fast=false):
  var at=pos()
  var old=at
  var speed=(260 if fast else 177)*s.pace/100.0*g.stats(s.lead)[4]/100.0
- if room>=0: speed=(212 if room==0 else 151)*(1.55 if fast else 1.0)*s.pace/100.0
- var distance=minf(dt,0.075)*speed
+ if room>=0: speed=(212 if g.modules.river.outdoors else 151)*(1.55 if fast else 1.0)*s.pace/100.0
+ # 切场后偶有极短帧。小于一步的位移是有效移动，不能当作撞墙清空寻路。
+ var planned=minf(dt,0.075)*speed
+ var distance=planned
  while distance>0 and (path or dir.length()>0.01):
   var delta=min(3.0,distance)
   distance-=delta
@@ -314,7 +339,7 @@ func move(dt,dir,fast=false):
   if path and at.distance_to(path[0])<1.2:
    path.pop_front()
    if not path: break
- g.walking=at.distance_to(old)>0.05
+ g.walking=at!=old
  if g.walking:
   var v=at-old
   g.heading=posmod(roundi(atan2(v.x,-v.y)*4/PI),8)
@@ -327,7 +352,7 @@ func move(dt,dir,fast=false):
    if footsteps.size()>18: footsteps.pop_front()
    last_step=40
   last_step-=v.length()
- elif path: stop()
+ elif path and planned>0.05: stop()
  if not path and goal!="":
   var tag=goal
   goal=""
@@ -364,6 +389,13 @@ func tag(t,pt,c=GOLD,size=17):
  center(t,center_pt.x-half,center_pt.y+size*0.32,half*2,size,c)
  return Rect2(center_pt-Vector2(half,14),Vector2(2*half,28))
 
+# 每行三个步态。四张图各自留出的脚底透明区不同，按帧对齐脚印。
+const FOOT_MARGIN=[
+ [3,1,3,4,2,3,5,7,8,0,0,0,11,9,11],
+ [5,5,5,5,6,5,5,10,11,7,10,7,8,9,8],
+ [2,2,3,3,1,2,5,8,8,0,0,0,10,9,9],
+ [2,1,2,3,1,2,5,6,7,9,11,10,9,8,8]]
+
 func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
  var row_index=absi(4-heading)
  var frame=[1,0,2,0][int(face_time if lead else elapsed*8)%4] if moving else 0
@@ -371,11 +403,11 @@ func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
  var slide=[0.012,0.066,0.105,0.085,0.018][row_index]
  g.draw_set_transform(feet,0,Vector2(1,0.29))
  g.draw_circle(Vector2.ZERO,side*0.3,Color("071c1d62"))
- if lead:
+ if lead and (room<0 or not g.modules.town.scenic):
   for j in range(2):
    g.draw_arc(Vector2.ZERO,side*(0.36+j*0.05),0,TAU,44,Color("fffadc9e") if j==0 else Color("139988a6"),2,true)
  g.draw_set_transform(feet,0,Vector2(-1 if heading>4 else 1,1))
- var offset=3.0-(frame%2*3 if moving else sin(elapsed*2))
+ var offset=side*FOOT_MARGIN[h][n]*0.01+1.0-(frame%2*1.5 if moving else sin(elapsed*2))
  part(["steps","girlwalk","hanwalk","zhaowalk"][h],n,3,5,Rect2(-side*(0.5+slide),offset-side,side,side),tint)
  g.draw_set_transform(Vector2.ZERO)
 
@@ -389,16 +421,16 @@ func draw_path():
  if path: g.draw_arc(prior,13+sin(elapsed*4),0,TAU,28,GOLD,2,true)
 
 func climate():
- if room>0: return
+ if room>0 and not g.modules.river.outdoors: return
  var w=weather()
  var n=int(s.clock)
  if n<300 or n>=1140:
-  g.draw_rect(VIEW,Color("10264e79"))
+  if room<0: g.draw_rect(VIEW,Color("10264e79"))
   var at=view(pos())
   g.modules.cloud.gradient("lamp",Rect2(at-Vector2(194,172),Vector2(388,304)),[Color("ffd57f56"),Color("ffda7400")],2)
  elif n>=990: g.draw_rect(VIEW,Color("d9774329"))
  if w==4: g.draw_rect(VIEW,Color("c6e8e94a"))
- if w in [1,3]: g.draw_rect(VIEW,Color("1f425342"))
+ if w in [1,3]: g.draw_rect(VIEW,Color("1f425342") if room<0 else Color("1f425321"))
  if w==3 and fmod(elapsed,9.0)<0.1: g.draw_rect(VIEW,Color("feffff7a"))
  for i in range(104 if w in [1,2,3] else 34):
   var rain=w in [1,3]
@@ -424,6 +456,7 @@ func herb_id(o):
 func name_of(o):
  var k=o.type
  if k in [4,5,6,7]: return d.titles[k]+"　Lv. %d"%o.n
+ if k==24: return "采药人 · 方青"
  if k==10:
   if s.area==6: return "双龙祭坛"
   if s.area==2: return "天门"
@@ -444,6 +477,10 @@ func draw_obj(o):
  if k==0:
   if x.house.follows>=0 and g.modules.has("house"): g.modules.house.tail(p)
   walker(s.lead,p,84*zoom,g.heading,g.walking,true)
+  return
+ if k==24:
+  g.modules.street_art.person(9,p,85*zoom)
+  tag("方青",p-Vector2(0,101*zoom),Color("b0ffee"),18)
   return
  var h=HEIGHT[k]*zoom
  var close=g.xy(o).distance_to(pos())<190
@@ -484,9 +521,9 @@ func draw_obj(o):
  elif k not in [8,9,11,16,19,20] or close and k in [19,20] or o==g.near:
   tag(name_of(o),p-Vector2(0,h+(12 if k not in [19,20] else 0)),Color("ffab87") if o.get("chasing",false) else c,17)
 
-func draw():
+func draw(interactive=true):
  if room>=0:
-  g.modules.town.draw()
+  g.modules.town.draw(interactive)
   return
  var origin=view(Vector2.ZERO)
  pic(d.scenes[s.area],origin.x,origin.y,1536*zoom,1024*zoom)
@@ -499,8 +536,9 @@ func draw():
  visible.sort_custom(func(a,b):return a.y<b.y)
  for obj in visible: draw_obj(obj)
  climate()
- if g.laboratory: g.modules.lab.overlay()
- hud()
+ if interactive:
+  if g.laboratory: g.modules.lab.overlay()
+  hud()
 
 func can_pass():
  if g.laboratory: return true
@@ -572,7 +610,7 @@ func radar():
  for o in g.objects:
   var offset=(g.xy(o)-pos())*scale
   if offset.length()>76 or not available(o): continue
-  if o.type not in [9,10,13,15,17] and g.xy(o).distance_to(pos())>155: continue
+  if o.type not in [9,10,13,15,17,24] and g.xy(o).distance_to(pos())>155: continue
   g.draw_circle(center_pt+offset,1.9,Color("ffc685") if o.type in [4,5,6,7] else WHITE)
  g.draw_line(center_pt-Vector2(30,0),center_pt+Vector2(30,0),WHITE,1)
  g.draw_line(center_pt-Vector2(0,31),center_pt+Vector2(0,31),WHITE,1)

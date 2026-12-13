@@ -1,15 +1,20 @@
 extends "res://systems/page.gd"
-## 云桥镇与八间屋子共用野外移动控制。街道在河的两岸，只有桥心相连。
+## 两条街与十二处室内共用野外移动。桥心、码头和室内台阶各有独立通行边界。
 const HOSTS=[-1,2,-1,-1,3,4,5,6,-1]
 const INDOOR=[Vector2(226,251),Vector2(390,216),Vector2(395,221),Vector2(300,235),Vector2(477,248)]
 var room: int:
  get: return x.story.room
 var land:
  get: return g.modules.land
+var river:
+ get: return g.modules.river
+var art:
+ get: return g.modules.street_art
 var sites={}
 var nearest=""
 var update_at=0.0
 var fade=0.0
+var scenic=false
 
 func project(point):
  var best=INF
@@ -56,31 +61,37 @@ func add(id,pt,title):
  sites[id]={"at":pt,"title":title,"id":id,"h":32}
 
 func actor(who,a,b,title,h,period=10.0):
+ if who==1 and s.lead==1: return
  var id="npc"+str(who)
- var phase=elapsed*TAU/period+who
+ var phase=s.clock*TAU/(2.0*period)+who
  add(id,a.lerp(b,(1.0-cos(phase))*0.5),title)
  sites[id].merge({"who":who,"h":h,"moving":a!=b,"dir":2 if (b.x-a.x)*sin(phase)>0 else 6},true)
 
 func populate():
  sites.clear()
  if room<0: return
+ river.arrange()
+ if room==river.QUAY: return
  if room==0:
-  for q in d.doors8:
-   add("door"+str(q[2]),Vector2(q[0],q[1]),d.places8[q[2]].get_slice(" · ",0))
+  for q in d.doors8: river.door(q)
   add("out",Vector2(771,966),"出城")
   if land.weather()==4 and not x.story.mist: add("mist",Vector2(771,630),"桥下微光")
-  if s.clock<300 or s.clock>=1140:
+  if river.period==3:
    actor(3,Vector2(632,405),Vector2(921,405),"顾伯 · 夜巡",89,22)
+  elif river.wet:
+   actor(7,Vector2(548,351),Vector2(548,351),"阿满",60)
+   actor(1,Vector2(1084,428),Vector2(1150,424),"林月棠",82,12)
   elif s.clock>=990:
-   actor(7,Vector2(663,440),Vector2(420,520),"阿满 · 归家",58,11)
-   actor(5,Vector2(477,902),Vector2(360,860),"阿锦 · 收摊",77,15)
-   actor(1,Vector2(1116,355),Vector2(890,399),"林月棠",82,13)
+   actor(7,Vector2(674,412),Vector2(568,450),"阿满 · 归家",58,11)
+   actor(5,Vector2(447,902),Vector2(336,892),"阿锦 · 收摊",77,15)
+   actor(1,Vector2(1153,355),Vector2(1020,387),"林月棠",82,13)
   else:
-   actor(7,Vector2(344,440),Vector2(663,440),"阿满",58,9)
+   actor(7,Vector2(285,390),Vector2(406,448),"阿满",58,9)
    actor(5,Vector2(335,905),Vector2(477,902),"阿锦",77,17)
-   actor(1,Vector2(890,399),Vector2(1116,355),"林月棠",82,13)
-  actor(6,Vector2(994,899),Vector2(1177,899),"",78,17)
-  actor(4,Vector2(1206,439),Vector2(1356,398),"",86)
+   actor(1,Vector2(1003,382),Vector2(1150,346),"林月棠",82,13)
+  if river.period!=3 and not river.wet:
+   actor(6,Vector2(994,899),Vector2(1130,899),"",78,17)
+   actor(4,Vector2(1187,439),Vector2(1299,415),"",86)
   return
  add("back",Vector2(385,411 if room==2 else 408),["","回到街上","下楼","回廊","出门"][min(room,4)])
  match room:
@@ -91,20 +102,29 @@ func populate():
    if not x.story.box and land.pos().distance_to(Vector2(151,288))<175: add("box",Vector2(151,288),"旧木匣")
   5: add("forge",Vector2(518,243),"锻造")
   7: add("brew",Vector2(603,247),"炼药")
+ if room>8: return
  var who=HOSTS[room]
  if who>0: actor(who,INDOOR[who-2],INDOOR[who-2],g.CAST[who],96)
 
+func toggle_scenic():
+ scenic=not scenic
+ g.zones.clear()
+ if scenic: say("赏景中　·　再按 F3 或 Esc 恢复地名")
+ else: g.timer=0
+
 func enter(place=0,spawn=null):
+ scenic=false
  g.resume_field()
  var prev=room
  x.story.room=place
  if room>=0:
+  if spawn==null and room==river.QUAY: spawn=Vector2(226,512)
   if spawn==null: spawn=Vector2(384,354) if room>0 else Vector2(767,799)
   land.set_pos(project(spawn))
   g.heading=0
  if room<0 and g.map_id!=s.area: g.prepare()
  nearest=""
- fade=0.3 if prev==0 and room>0 else 0
+ fade=0.28 if prev>=0 and room>=0 and prev!=room else 0
  land.clear_view()
  populate()
  save()
@@ -112,7 +132,8 @@ func enter(place=0,spawn=null):
 func up():
  if room<0: return
  var q=null
- for a in d.doors8:
+ if room==river.QUAY: q=Vector2(1330,435)
+ for a in d.doors8+river.EAST:
   if a[2]==room: q=Vector2(a[0],a[1]+40)
  if room==2: q=Vector2(592,260)
  if room==3: q=Vector2(383,278)
@@ -122,13 +143,22 @@ func find(id):
  populate()
  if not sites.has(id): return say("此刻未见踪影，点击时辰候时")
  update_at=elapsed+0.38
- land.pursue(project(sites[id].at),id)
+ var item=sites[id]
+ var dest=project(item.at)
+ if id!="float" and (item.has("face") or item.has("who") or item.has("companion") or item.has("prop")):
+  var dx=59 if land.pos().x>=dest.x or id=="food" else -59
+  var next=project(dest+Vector2(dx,19))
+  if next.distance_to(dest)<45: next=project(dest+Vector2(-dx,19))
+  if next.distance_to(dest)<75: dest=next
+ land.pursue(dest,id)
 
 func follow():
+ if room==river.QUAY: return find("west")
  if s.phase in [1,3,6] and room>0 and room!=(4 if s.phase==6 else 1): return find("back")
  g.track()
 
 func tap(p):
+ if sites.has("float") and p.distance_to(art.wish_point(room==river.QUAY))<38: return find("float")
  var best=46.0
  var tag=""
  for o in sites.values():
@@ -145,7 +175,13 @@ func activate(id):
  var o=sites[id]
  if land.pos().distance_to(project(o.at))>78: return find(id)
  land.stop()
- if id.begins_with("door"): return enter(int(id.substr(4)))
+ var dir=o.at-land.pos()
+ if dir.length()>8: g.heading=posmod(roundi(atan2(dir.x,-dir.y)*4/PI),8)
+ if id!="back" and not river.trading(room): return river.visit(room)
+ if id.begins_with("door"): return river.visit(int(id.substr(4)))
+ if id=="east": return enter(river.QUAY)
+ if id=="west": return up()
+ if o.has("event"): return open("neighbors",id)
  if o.has("who"): return g.modules.drama.speak(o.who)
  match id:
   "back","out": up()
@@ -173,20 +209,12 @@ func tick(dt):
    nearest=o.id
    best=dist
  var goal=sites.get(land.goal)
+ if goal==null and land.goal!="":
+  land.stop()
+  say("街坊已换地方，去街巷图看看。")
  if goal!=null:
   if project(goal.at).distance_to(land.pos())<(49 if goal.has("who") else 16): return activate(goal.id)
   if goal.get("moving",false) and elapsed>update_at: find(land.goal)
-
-func river():
- for q in [[0,680],[895,641]]:
-  for n in range(0,99,3):
-   var shift=2*sin(n*0.43+elapsed*3.2)+1.5*sin(n*0.27-elapsed*2.2)
-   crop("bridge",Rect2(q[0],540+n,q[1],3),Rect2(land.view(Vector2(q[0]+shift,540+n)),Vector2(q[1],3.4)*land.zoom))
- for i in range(44):
-  var h=fmod(i*173+elapsed*21,1536)
-  if h>660 and h<900: continue
-  var p=land.view(Vector2(h,551+i*67%79))
-  g.draw_line(p,p+Vector2(4+sin(elapsed*4+i)*3,0),Color("fff9cda8"),1.4)
 
 func workshop():
  var steel=room==5
@@ -203,45 +231,89 @@ func workshop():
   g.draw_rect(Rect2(-62,-12,16,24),Color("37404c"))
   g.draw_set_transform(Vector2.ZERO)
 
-func draw():
+# 优先保住人物和门的位置。人名落在画上，路牌才有底色，密集时就近错开。
+func tags():
+ var busy=[Rect2(0,0,1280,61),Rect2(317,652,659,68)]
+ var standing=land.view(land.pos())
+ var h=75 if river.outdoors else 160
+ busy.append(Rect2(standing-Vector2(h*0.26,h),Vector2(h*0.52,h)))
+ if nearest in sites: busy.append(Rect2(521,591,238,54))
+ for o in sites.values():
+  if not o.has("face") and not o.has("who"): continue
+  var height=land.zoom*o.h
+  busy.append(Rect2(land.view(o.at)-Vector2(height*0.3,height),Vector2(0.6*height,height*0.89)))
+ for o in sites.values():
+  var base=land.view(o.at)
+  if o.title=="" or base.y<0 or base.y>820: continue
+  var human=o.has("face") or o.has("who") or o.has("companion")
+  var above=o.h+(24 if river.outdoors else 16)
+  if o.has("companion"): above=110
+  if o.get("umbrella",false) or (o.get("moving",false) and river.wet and river.outdoors): above+=11
+  var at=land.view(o.at-Vector2(0,above))
+  var size=16 if river.outdoors else 19
+  var half=g.font.get_string_size(o.title,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x*0.5+(9 if human else 19)
+  var bounds=Rect2()
+  var best=INF
+  var center_at=at
+  for delta in [Vector2.ZERO,Vector2(0,-34),Vector2(0,-69),Vector2(-half-20,0),Vector2(half+20,0),Vector2(0,34),Vector2(-half-23,-36),Vector2(half+23,-36),Vector2(-half-23,36),Vector2(half+23,36)]:
+   var point=(at+delta).clamp(Vector2(half+10,81),Vector2(1270-half,684))
+   var rect=Rect2(point-Vector2(half,16),Vector2(2*half,32))
+   var weight=point.distance_to(at)
+   for other in busy:
+    if rect.intersects(other): weight+=rect.intersection(other).get_area()
+   if weight<best:
+    best=weight
+    center_at=point
+    bounds=rect
+   if best<0.01: break
+  if not human and base.y>744 and center_at.y>=680: continue
+  var color=Color("daffef") if human else GOLD
+  if o.id.begins_with("door") and not river.trading(int(o.id.substr(4))): color=Color("d3d0be")
+  if o.id==nearest or o.id==land.goal or bounds.has_point(mouse): color=Color("fff193")
+  if center_at.distance_to(at)>36:
+   var end=at if not human else base-Vector2(0,land.zoom*o.h)
+   g.draw_line(center_at,end,Color("081a1e98"),3,true)
+   g.draw_line(center_at,end,Color(color,0.86),1,true)
+  if human:
+   var top=Vector2(center_at.x-half,center_at.y+size*0.32)
+   g.draw_string_outline(g.font,top,o.title,HORIZONTAL_ALIGNMENT_CENTER,2*half,size,5,Color("0e2827f4"))
+   center(o.title,top.x,top.y,2*half,size,color)
+  else: land.tag(o.title,center_at,color,size)
+  busy.append(bounds.grow(2))
+  g.hit(bounds,find.bind(o.id))
+
+func draw(interactive=true):
  if sites.is_empty(): populate()
- if room==0:
-  g.draw_texture_rect(g.picture("bridge"),Rect2(land.view(Vector2.ZERO),Vector2(1536,1024)*land.zoom),false)
-  river()
+ if river.outdoors:
+  var street=art.street(room==river.QUAY,river.period,river.wet)
+  g.draw_texture_rect(g.picture(street),Rect2(land.view(Vector2.ZERO),Vector2(1536,1024)*land.zoom),false)
+  art.water(room==river.QUAY)
  else:
   var tile=d.inn8[room]
   crop(tile[0],Rect2(tile[1]*768+2,tile[2]*512+2,764,508),Rect2(land.view(Vector2.ZERO),Vector2(768,512)*land.zoom))
-  if room in [5,7]: workshop()
- land.draw_path()
- var ppl=sites.values().filter(func(o):return o.has("who"))
- ppl.append({"at":land.pos(),"who":-1})
- ppl.sort_custom(func(a,b):return a.at.y<b.at.y)
- for o in ppl:
-  if o.who<0:
-   land.walker(s.lead,land.view(o.at),(89 if room==0 else 103)*land.zoom,g.heading,g.walking,true)
-  else:
-   var h=[0,1,1,2,0,3,1,0][o.who]
-   land.walker(h,land.view(o.at),o.h*land.zoom,o.dir if o.moving else 4,o.moving)
- for o in sites.values():
-  if o.title=="" or land.view(o.at).y<0 or land.view(o.at).y>825: continue
-  var at=land.view(o.at-Vector2(0,o.h+15))
-  var rgb=Color("afffee") if o.has("who") else GOLD
-  var size=14 if room==0 else 26
-  var r=land.tag(o.title,at,rgb,size)
-  g.hit(r.grow(4),find.bind(o.id))
- if not room: land.climate()
+  if room in [5,7] and not g.prefs[3]: workshop()
+ if river.outdoors:
+  land.climate()
+  art.light_street(room==river.QUAY)
+ else: art.inside(room)
+ if interactive and not scenic: land.draw_path()
+ art.occupants(sites)
+ if not interactive or scenic: return
  var cloud=g.modules.cloud
- cloud.gradient("town-top",Rect2(0,0,1280,129),[Color("02191fb5"),Color("02191f00")],1)
- cloud.gradient("town-bottom",Rect2(0,591,1280,129),[Color("00171b00"),Color("00171bd8")],1)
- choice("百事",17,17,69,open.bind("hub"),false,39,16)
- choice(land.time_label(),363 if room==0 else 311,17,174,open.bind("village","wait"),false,39,16)
- center(d.places8[room],649,47,414,28,GOLD)
- choice("行记 N",1176,17,87,g.open_page.bind(5))
- choice("操作手册" if not room else "返回上一层",416,663,119,open.bind("manual") if room==0 else up)
- choice("街巷图",544,663,92,open.bind("village","map"))
- choice("商铺速览",645,663,102,open.bind("shop"))
- choice("出城探索",755,663,104,enter.bind(-1))
+ cloud.gradient("town-top",Rect2(0,0,1280,128),[Color("02191fc7"),Color("02191f00")],1)
+ cloud.gradient("town-bottom",Rect2(0,600,1280,120),[Color("00171b00"),Color("00171be0")],1)
+ tags()
+ choice("百事 O",17,17,85,open.bind("hub"),false,39,16)
+ choice(land.time_label(),113,17,194,open.bind("village","wait"),false,39,16)
+ center(d.places8[room],420,47,440,28,GOLD)
+ choice("赏景 F3",1071,17,93,toggle_scenic,false,39,16)
+ choice("行记 N",1176,17,87,open.bind("chapters","log"))
+ choice("操作手册" if not room else ("回长街" if room==river.QUAY else "返回上一层"),369,663,119,open.bind("manual") if room==0 else up)
+ choice("街巷图 M",497,663,108,open.bind("village","map"))
+ choice("商铺 C",614,663,88,open.bind("shop"))
+ choice("候时 Tab",711,663,108,open.bind("village","wait"))
+ choice("出城",828,663,83,enter.bind(-1))
  if nearest!="" and sites.has(nearest):
   var title=sites[nearest].title
-  choice((title if title else "交谈")+" · 空格",555,598,170,interact,true)
+  choice((title if title else "交谈")+" · 空格",527,598,226,interact,true)
  if fade>0: g.draw_rect(VIEW,Color(0.05,0.07,0.09,fade*1.7))

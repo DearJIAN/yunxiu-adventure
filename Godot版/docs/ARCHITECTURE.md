@@ -10,6 +10,9 @@ flowchart TD
   Config --> Scene["valley.tscn · ListeningValley"]
   Scene --> Root["valley.gd · 输入、更新和绘制"]
   Root --> World["land / town / drama · 行旅"]
+  World --> River["river / village · 日程、街巷与候时"]
+  River --> Visit["neighbors / street_dialogue · 街谈与支线"]
+  River --> Art["street_art / music · 灯影与声场"]
   Root --> Book["album.gd / cloud · 七卷仙册"]
   Root --> Fight["duel.gd / clash / arena · 战斗"]
   Root --> Mode["systems/page.gd · 各玩法"]
@@ -36,11 +39,19 @@ flowchart TD
 | 状态 | 数据和返回方式 |
 | --- | --- |
 | `title` | 封面、继续、教学、存档、手册与曲集。由封面打开存档时记住返回位置 |
-| `field` | 野外与城镇共用。房间值为 -1 时在野外，0 是云桥镇街道，1–8 是镇内地点 |
+| `field` | 野外与城镇共用。房间值为 -1 时在野外，0 是云桥长街，1–8 是原镇内地点，9 是东埠，10–13 是当铺、茶馆、书肆、水神庙 |
 | `dialogue` | 对话字速、分支选择和剧情回调。快进不会自动替玩家决定选项 |
 | `album` | 仙册翻卷。快捷键直接打开的页面可一次退出，翻入的子页先回队列 |
 | `mode` | `open_mode()` 通过进度校验后进入具体模块。`current` 指向当前模块，`trail` 记录嵌套，`leave_mode()` 逐层退出 |
 | `fight` | 普通遭遇、剧情战和临时挑战。临时挑战经过 `trial()` 和 `finish_trial()`，先恢复现场，再交由玩法决定结算 |
+
+## 云桥的时间与街坊
+
+`land.tick()` 让城内和野外使用同一个时钟。正常游历每秒前进两分钟，对话、候时选择和菜单停表。跨午夜递增 `ext.story.day`。`weather_at()` 同时驱动实景与候时预报。`river.period_at()` 管摊位与行人，`river.trading()` 单独判断店门。走近时再核对一次营业状态。
+
+`town.populate()` 用地点、天色与经历重建交互点，行人按游戏时间计算位置。寻路使用同一张步行区域表。人物、门、旧物和主角按纵坐标前后绘制。交谈时保留场景，`street_dialogue` 接管答复，F3 赏景只隐藏地名与操作栏。读档或切换地点会退出赏景。
+
+`s.quay` 记录两条可选支线、选择、家宴日期、愿笺、听书段落与街坊往来。任务信物由 `river.keepsakes()` 映射到材料页。食物编号 36–39 是实物库存，战斗和日常使用读同一份数量。新档模板在 `river.install()` 补表后创建。旧档只把完整的 36 项原生物品表补齐，校验交付物与支线阶段后再启用。详见[云桥灯火](notes/2026-12-14-yunqiao29.md)。
 
 ## 入队和解锁
 

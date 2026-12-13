@@ -1,55 +1,44 @@
 <div align="center">
-  <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="260">
+  <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>万物有灵 · 28.0</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
-  <p><a href="Godot版/README.md">Godot 版</a> · <a href="HTML版/README.md">HTML 版</a> · <a href="Godot版/docs/shots/README.md">游戏画面</a> · <a href="#双版本维护">维护方式</a></p>
+  <p><strong>29.0 · 云桥灯火</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
-清晨的听泉谷里，沈听澜又梦见了那座断桥。循着记忆回到临水客栈，结识同行人，走过丹枫渡、望月台和四象秘境。正传之外，可以在云桥镇寻访散件、开炉制药，或出海、垂钓、为灵兽留影。
+清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
-## 从这里开始
+![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
 
-| | [Godot 版](Godot版/) | [HTML 版](HTML版/) |
-| --- | --- | --- |
-| 用途 | 正式原生桌面工程 | 独立维护的浏览器游戏，保留 28.0 画面与设计基线 |
-| Windows 启动 | 双击 [Godot版/启动游戏.cmd](Godot版/启动游戏.cmd)，或导入 [project.godot](Godot版/project.godot) 按 F5 | 双击 [HTML版/启动游戏.cmd](HTML版/启动游戏.cmd)，或在该目录运行 `node start.cjs` |
-| 环境 | Godot 4.7.2 标准版 | Node.js 22+，桌面 Chrome 或 Edge |
-| 游玩 | [操作与存档](Godot版/README.md) | [操作与存档](HTML版/README.md) |
-| 版本 | [变更记录](Godot版/CHANGELOG.md) · [开发笔记](Godot版/docs/notes/README.md) | [变更记录](HTML版/CHANGELOG.md) · [开发笔记](HTML版/docs/notes/README.md) |
-| 开发 | [代码地图](Godot版/docs/CODE-MAP.md) · [工程结构](Godot版/docs/ARCHITECTURE.md) · [模块开发](Godot版/docs/MODULE-DEVELOPMENT.md) | [代码地图](HTML版/docs/CODE-MAP.md) · [工程结构](HTML版/docs/ARCHITECTURE.md) · [模块开发](HTML版/docs/MODULE-DEVELOPMENT.md) |
-| 验收 | [维护手册](Godot版/docs/MAINTENANCE.md) · [同档对照](Godot版/docs/notes/2026-12-13-html28-parity.md) | [维护手册](HTML版/docs/MAINTENANCE.md) · [浏览器回归](HTML版/tests/desktop.py) |
+## 去云桥走走
 
-每个版本都可以单独复制整个文件夹运行。Godot 初次启动需要等待本地资源导入。HTML 默认地址为 <http://127.0.0.1:25325/>。重复启动时会核对已运行的首页、脚本和样式，内容一致时直接打开原地址。保持浏览器配置与地址相同可以沿用网页进度。
+1. 双击 [Godot版/启动游戏.cmd](Godot版/启动游戏.cmd)。首次启动会导入资源。也可以用 Godot 4.7.2 打开 [project.godot](Godot版/project.godot)，按 F5 运行。
+2. 在封面按回车，新档选「先在听泉谷游历」，进入野外后按 **C** 回镇。点击人或地名走过去，也能用 WASD 移动、空格交谈。
+3. **Tab** 等天色或等雨，**M** 看长街与东埠，**N** 翻行记，**F3** 在镇里收起界面。夜里可从两处河岸放灯。
 
-## 两版画面
-
-| Godot 版 | HTML 版 |
+| 清晨的长街 | 东埠夜渡 |
 | --- | --- |
-| ![Godot 版队列](Godot版/docs/shots/2026-12-13/party.webp) | ![HTML 版队列](HTML版/docs/shots/2026-12-13/album27/party.jpg) |
-| ![Godot 版装备](Godot版/docs/shots/2026-12-13/gear.webp) | ![HTML 版装备](HTML版/docs/shots/2026-12-13/album27/gear.jpg) |
-
-两列为各自窗口的验收画面，采用不同分辨率与预置进度。物品和角色数值的核验另用同一批存档完成。
+| ![桥头豆花摊与洗衣人](Godot版/docs/shots/2026-12-14/29_sunrise.webp) | ![东埠夜色](Godot版/docs/shots/2026-12-14/29_quay_night.webp) |
 
 ## 带着旧进度启程
 
-在 HTML 版按 **P** 导出当前或合卷 JSON。在 Godot 版按 **P** 选择「导入文件」，也可以把文件拖到封面。单卷优先写入空手卷，选中后读取。合卷先选记录再确认。普通档和开发者测试档分开。
+原生版沿用试行时的本机存档目录。读取 28.0 旧卷时保留原物品编号，新增食物初始数量为零。双击启动无需网页服务。
 
-两版各自保存，此后的进度不会自动同步。请保留浏览器导出的原文件。Godot 版延续原生试行时的本机存档位置，改名或移动工程无需搬动用户存档。
+已有网页导出的单卷或合卷 JSON，可在 Godot 版按 P 选择「导入文件」，或将文件拖到封面。先核对预览，再确认读取。两套进度不会相互写入，请保留原始导出。详见[存档与迁移](Godot版/README.md#存档与迁移)。
 
-## 双版本维护
+## 工程与版本
 
-`main` 跟踪最外层目录。两个项目均为普通文件夹，包含自己的源码、素材、音乐、示例、启动器、回归测试和文档。克隆一次即可取得两版。原 HTML 基准保留在 [html-28.0](https://github.com/DearJIAN/yunxiu-adventure/tree/html-28.0)，原生分支在 [2691637](https://github.com/DearJIAN/yunxiu-adventure/commit/2691637d274d0a0a3f49aa48f0ed866247dc371c) 并入，后续在 `main` 的对应目录继续维护。
+Git 在最外层跟踪两个独立目录。**从 29.0 起，只开发和验收 [Godot 版](Godot版/README.md)。** [HTML 版](HTML版/README.md)冻结于 28.0，留作历史版本和美术参考。原网页基准见 [html-28.0](https://github.com/DearJIAN/yunxiu-adventure/tree/html-28.0)，原生工程并入记录见 [2691637](https://github.com/DearJIAN/yunxiu-adventure/commit/2691637d274d0a0a3f49aa48f0ed866247dc371c)。
 
-- 改动一个版本时，在相应目录更新变更记录、代码地图和笔记。两版玩法、数值或旧档有联系时，复查另一版并记录必要差异。
-- 两版只按电脑键盘、鼠标和桌面窗口验收。保留原作画面与手感，优先逐段打磨第一章。新内容的规模和顺序见[分阶段方案](Godot版/docs/notes/2026-12-13-roadmap.md)。
-- 开发回归在工程内生成临时结果。选定的实机截图归档到对应版的 `docs/shots/`。日常交付提供工程目录和 Git 提交。
+| Godot 文档 | 用途 |
+| --- | --- |
+| [代码地图](Godot版/docs/CODE-MAP.md) · [工程结构](Godot版/docs/ARCHITECTURE.md) | 场景、数据与存档入口 |
+| [模块开发](Godot版/docs/MODULE-DEVELOPMENT.md) · [维护手册](Godot版/docs/MAINTENANCE.md) | 接入新玩法、桌面窗口验收与回归 |
+| [开发笔记](Godot版/docs/notes/README.md) · [分阶段方案](Godot版/docs/notes/2026-12-13-roadmap.md) | 版本实际完成范围与第一章后续方向 |
 
-在外层目录验证两版时可使用以下本机命令。
+在外层目录用 PowerShell 运行全量原生回归。
 
 ```powershell
-$yunxiuPython = 'D:\TOOLS\miniconda_envs\newyolo\python.exe'
-& $yunxiuPython -X utf8 '.\HTML版\tests\desktop.py'
-& '.\Godot版\tools\verify.ps1' -CompareHtml -Python $yunxiuPython
+& '.\Godot版\tools\verify.ps1'
 ```
 
-测试依赖与可选参数见各版维护手册。普通游玩无需 Python。
+测试使用隔离进度。实机图归档在 [Godot 版图册](Godot版/docs/shots/README.md)，日常交付提供 Git 提交和工程路径。

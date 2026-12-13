@@ -475,7 +475,7 @@ func skill_menu():
   head="行囊物品"
   tabs=CATEGORIES
   list=[]
-  for i in range(36):
+  for i in range(d.battleItems.size()):
    if d.battleItems[i] and s.items[i]>0 and (not cat or d.bagItems[i].cat==ITEMS[cat]): list.append(d.battleItems[i])
  var rows=6 if menu==1 else 5
  var count=min(rows,list.size())
