@@ -327,22 +327,22 @@ function combatDraw(){
   const a=windowFx(f.time,0,Math.min(f.len,1.05),.16);
   if(a>0){
    ctx.save();ctx.globalAlpha=a;
-   const bw=Math.min(W*.46,unit*3.9),bx=W/2,by=H*.21,slide=(1-phase(f.time,0,.22))*unit*.5;
+   const bw=Math.min(W*.28,unit*2.4),bx=W/2,by=H*.31,slide=(1-phase(f.time,0,.22))*unit*.35;
    const g=ctx.createLinearGradient(bx-bw/2,0,bx+bw/2,0);
-   g.addColorStop(0,'transparent');g.addColorStop(.18,actor.foe?'#3a0f14d9':'#0a2a30d9');g.addColorStop(.82,actor.foe?'#3a0f14d9':'#0a2a30d9');g.addColorStop(1,'transparent');
-   ctx.fillStyle=g;ctx.fillRect(bx-bw/2+slide,by-unit*.34,bw,unit*.68);
-   ctx.strokeStyle=spiritColors[s.el]||'#d9be83';ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.moveTo(bx-bw/2+slide,by-unit*.34);ctx.lineTo(bx+bw/2+slide,by-unit*.34);ctx.moveTo(bx-bw/2+slide,by+unit*.34);ctx.lineTo(bx+bw/2+slide,by+unit*.34);ctx.stroke();
-   lettering(actor.name+' · '+s.name+(powerVal(s)?'　威力 '+powerVal(s):''),bx+slide,by,unit*.185,actor.foe?'#ffb3a0':'#ffeec2');
+   g.addColorStop(0,'transparent');g.addColorStop(.2,actor.foe?'#3a0f147a':'#0a2a307a');g.addColorStop(.8,actor.foe?'#3a0f147a':'#0a2a307a');g.addColorStop(1,'transparent');
+   ctx.fillStyle=g;ctx.fillRect(bx-bw/2+slide,by-unit*.21,bw,unit*.42);
+   ctx.strokeStyle=(spiritColors[s.el]||'#d9be83')+'88';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(bx-bw/2+slide,by-unit*.21);ctx.lineTo(bx+bw/2+slide,by-unit*.21);ctx.moveTo(bx-bw/2+slide,by+unit*.21);ctx.lineTo(bx+bw/2+slide,by+unit*.21);ctx.stroke();
+   lettering(actor.name+' · '+s.name,bx+slide,by,unit*.132,actor.foe?'#ffb3a0':'#ffeec2');
    ctx.restore()
   }
  }
  if(b.banner&&c<2.4){
   const a=windowFx(c,0,2.4,.5);
   ctx.save();ctx.globalAlpha=a;
-  ctx.fillStyle='#050f16b3';ctx.fillRect(0,H*.36,W,H*.2);
-  lettering(b.banner.split('').join(' '),W/2,H*.44,unit*.52,'#ffe2aa');
-  lettering('镇 守 现 身',W/2,H*.44+unit*.55,unit*.2,'#d9be83');
+  ctx.fillStyle='#050f1688';ctx.fillRect(0,H*.37,W,H*.17);
+  lettering(b.banner.split('').join(' '),W/2,H*.435,unit*.38,'#ffe2aa');
+  lettering('镇 守 现 身',W/2,H*.435+unit*.42,unit*.16,'#d9be83');
   ctx.restore()
  }
  ctx.restore()
