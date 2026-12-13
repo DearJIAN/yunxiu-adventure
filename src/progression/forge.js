@@ -108,9 +108,9 @@ const up=i=>state.forge[i]||0,stage=i=>Math.floor(up(i)/5),quality=i=>'#e2c896';
 const upCost=i=>2+up(i)+relic[i].q,price=i=>[6,10,16,24,36,50][relic[i].q];
 const value=(i,n=up(i))=>gear[i][2]+Math.round(n*[1,1,3,1.6,1,1][gear[i][1]]+n*gear[i][2]*.025);
 function counts(ids){let a=sets.map(()=>0);ids.forEach(i=>{if(relic[i].s>=0)a[relic[i].s]++});return a}
-function totals(ids=state.wear){
+function totals(ids=state.wear,owner){
  const v=[21+(state.lv-1)*5+boost(0),4+(state.lv-1)*2+boost(1),120+(state.lv-1)*24+boost(2),42+(state.lv-1)*6+boost(3),100,3,0,0,0,0,0,0,0];
- augment9(v,ids);
+ augment9(v,ids,owner);
  for(const i of ids){
   let j=gear[i][1];v[j===5?1:j]+=value(i);
   for(let [k,a] of relic[i].fx)v[k]+=a

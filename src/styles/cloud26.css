@@ -150,3 +150,86 @@
  .page2 .read26{top:32%}
  .alone26 .person26{max-width:65%;flex-basis:65%}
 }
+
+/* 27.0 · 桌面仙册 */
+.rim27,.rim27 svg{position:fixed;inset:0;pointer-events:none}
+.rim27{border:.34em double #e5ce94;z-index:2}
+.rim27 svg{width:9em;height:9em;filter:drop-shadow(0 .1em .1em #17576566)}
+
+.sky26 .mount26{background:linear-gradient(120deg,#17536b36,transparent 42%),linear-gradient(transparent 52%,#e9fffb85);box-shadow:inset 0 0 4em #083a5099}
+.sky26 .mist26{top:27%;background:radial-gradient(ellipse 38% 19% at 22% 62%,#fff9,transparent),radial-gradient(ellipse 42% 12% at 64% 70%,#fff9,transparent)}
+.sky26 .title26{top:13%;padding:1em .26em 1.9em;color:#fff6cc;text-shadow:0 .08em .14em #073745;background:linear-gradient(transparent,#125962ed 15%,#228585dd 72%,transparent);border-inline:1px solid #fff3bb9c}
+.sky26 .glass26{background:linear-gradient(122deg,#fcfffadf,#cce9efed 58%,#edf9f3e6);border:.23em double #216578;border-radius:.18em .96em;box-shadow:inset 0 0 0 .11em #fff8cc,inset 0 0 1.5em #5ebeb66b,0 .32em .75em #0e43583d}
+#panel .sky26 .glass26 h3{color:#fff3cd;text-shadow:0 2px 3px #0e3644;background:linear-gradient(90deg,#0b4e63aa,#398c88aa,#0b4e63aa),var(--sky26) center 45%/cover;border-bottom:.16em double #f8de99;min-height:2.35em}
+#panel .sky26 .glass26 h3 button{color:#ffeaac;text-shadow:none}
+#panel .sky26 button:focus-visible,#panel .sky26 button.kbFocus{outline:2px solid #b57324;outline-offset:-3px}
+#panel .sky26 button:enabled:active{transform:translateY(.1em);filter:brightness(.89)}
+#panel .sky26 :is(.tools26,.save26,.folio27) button{border:.16em double #398888;border-radius:.25em .86em;background:linear-gradient(#fffff7,#a4dcd5);padding:.32em .76em;box-shadow:inset 0 0 0 1px #fff9}
+#panel .sky26 :is(.tools26,.save26,.folio27) button:is(:enabled:hover,[aria-pressed=true]){background:linear-gradient(#fffde0,#f3ce76);border-color:#b37c37}
+#panel .rows26 button[aria-pressed=true],#panel .kit26 button[aria-pressed=true]{background:linear-gradient(90deg,#efc16d77,#fffbca 35%,#fffcdf 64%,#efc16d77);box-shadow:inset .22em 0 #c5812b,inset 0 -1px #c88632;color:#6e350b}
+.sky26 .rail26 button[aria-pressed=true]{background:radial-gradient(ellipse,#ffeda5,transparent 73%)!important}
+.lineup26{gap:.75em;justify-content:center}
+.lineup26:has(> :nth-child(2):last-child) .person26{max-width:40%}
+.alone26{justify-content:start;padding-left:6%}
+.alone26 .person26{max-width:43%}
+.page0 .poem26{right:12%}
+.solo27{position:absolute;right:3%;bottom:9%;width:42%;padding:1.2em 2em;background:linear-gradient(100deg,#fdfcf0d9,#f6fff8ac);border-block:.2em double #3d898b;line-height:1.7}
+.solo27 b,.folio27 b{color:#874423;font-size:1.2em}
+.page0 .paint26{background:linear-gradient(transparent 78%,#edf8f8a6),var(--sky26) 50% 65%/cover}
+.page0 .paint26 .art26{height:172%}
+.page0 .person26 h3 small{font-size:.6em;letter-spacing:.03em}
+.sky26 .base26{grid-template-columns:12% 34% 1fr}
+.sky26 .kit26 small{color:#316568}
+.sky26 .dose27{font-size:.92em;color:#12624d}
+.page1 .prose26,.page3 .prose26{min-height:5.2em}
+.page1 .prose26:last-child{max-height:13em}
+.page2 .prose26{max-height:8em}
+.page4 .prose26{font-size:1em}
+.page4 .bar4{max-width:28em;margin:.4em 0}
+#panel .page4 .bar4 :is(small,em){color:#174653}
+.folio27{position:absolute;inset:5% 57% 5% 2%;padding:2em 2em 1.5em 3em;background:linear-gradient(90deg,#206169 3%,#d7b575 3.5%,#fff6d9 6%,#fffbea 87%,#edddb0);color:#3d433b;box-shadow:.25em .25em #e5d9b9,.4em .4em #38676c,.6em .7em 1.2em #173b4b6b;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1em;transform:rotate(-1deg)}
+.folio27 h4{margin:0;text-align:center;font-size:1.6em;letter-spacing:.4em}
+.folio27>div{overflow:auto;scrollbar-width:thin;background:repeating-linear-gradient(transparent 0 2em,#bb93513d 2em 2.05em);border-block:3px double #b79764}
+.folio27 section{padding:1em .35em;min-height:5em;border-bottom:1px solid #b79764}
+.folio27 img{width:4em;float:left;margin-right:1em;border-radius:50%}
+.folio27 aside{display:flex;justify-content:space-evenly}
+.blank27{aspect-ratio:16/9;background:linear-gradient(#fff7,#fff7),var(--sky26) center/cover;display:grid!important;place-items:center}
+.demo27{position:absolute;inset:6%;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#09293ff2,#174462bf,transparent 72%);pointer-events:none}
+.demo27>i,.demo27 b{position:absolute;color:var(--ink);font:bold 1.4em var(--kai);text-shadow:0 0 .5em currentColor}
+.demo27 b{color:white;font-size:1.8em!important;background:#12394cdb;border-block:1px solid var(--ink)}
+@media(min-aspect-ratio:11/10){
+ .sky26.page3 .body26>.circle26{width:min(46%,38em)}
+ .sky26 .rail26 i{width:2.8em}
+ .sky26 .body26{animation-duration:.15s}
+}
+#panel .sky26 .person26 .tools26{flex-wrap:nowrap;gap:.2em;min-height:3.6em;padding:.4em .25em}
+#panel .sky26 .person26 .tools26 button{padding:.35em .42em;font-size:.92em}
+.sky26 .person26 .bar4 em{width:2.3em;white-space:nowrap}
+.sky26.page0 .person26 .tools26{white-space:nowrap}
+.sky26 .scroll26{inset:1% 0;gap:.45em}
+.sky26 .save26{grid-template-columns:6% 19% 1fr 17% auto auto;padding:.48em .9em}
+
+.sky26.page4 .read26{inset:5% 3% 5% 46%}
+#panel .sky26.page4 .rows26 button{min-height:2.8em!important}
+.sky26 .demo27>i{display:grid;place-items:center}
+.demo27 .trail27{width:.36em;height:2em;border-radius:50%;background:linear-gradient(#fff,var(--ink),transparent);box-shadow:0 0 .6em var(--ink);mix-blend-mode:screen}
+.demo27 .el0{clip-path:polygon(70% 0,100% 0,65% 43%,100% 43%,0 100%,38% 55%,0 55%);width:1em;height:3em}
+.demo27 .el1{width:3em;height:.2em}
+.demo27 .el2{background:linear-gradient(transparent,var(--ink),white)}
+.demo27 .el3{border-radius:90% 10% 60% 40%;background:linear-gradient(transparent,#ff8745,#fff7ad)}
+.demo27 .el4{width:.8em;height:.8em;border-radius:.1em}
+.sky26 .demo27 b{display:grid;justify-items:center;gap:.3em;padding:.35em .7em;box-shadow:0 0 1em var(--ink)}
+.sky26 .demo27 .glyph{width:2.4em;height:2.4em;position:relative}
+.sky26 .body26>.circle26>.jadeIcon{animation:turn27 64s linear infinite}
+@keyframes turn27{to{transform:rotate(360deg)}}
+.sky26.page1 .rail26{top:24%}
+.bust27{height:100%;position:relative;mask-image:linear-gradient(#000 80%,transparent);overflow:hidden}
+.bust27 .art26{position:absolute;inset:0 0 auto;aspect-ratio:1/2}
+.sky26 .base26>div:nth-child(2){line-height:1.45}
+.sky26 .rows26 button b{font-variant-numeric:tabular-nums}
+.sky26 .rows26 button span:has(.glyph){display:flex;align-items:center}
+.sky26 .rows26 button .glyph{width:1.7em;height:1.7em;vertical-align:middle;margin-right:.65em}
+.sky26.page3 .rows26 button{min-height:2.9em!important}
+.sky26 .solo27{border-radius:0 1em}
+.sky26 .solo27:before{content:"行";float:right;color:#a54230;border:3px double;padding:.1em;font-size:1.2em;transform:rotate(8deg)}
+.sky26 .cash26{box-shadow:inset 0 1px 0 #fff}

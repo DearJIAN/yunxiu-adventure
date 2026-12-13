@@ -4,7 +4,7 @@
 
 ## 运行路径
 
-- 26.0 全屏菜单由 `src/ui/cloud26.js` 和 `src/styles/cloud26.css` 负责。Esc、B、P 在 `main.js` 分发，存档沿用 `life.js` 的槽位及确认流程，旧档无缩略图时仍可读取。
+- 27.0 仙册的行记、用药预览、修行进度、观招与方向键操作见 `src/ui/album27.js`。全屏菜单由 `src/ui/cloud26.js` 和 `src/styles/cloud26.css` 负责。Esc、B、P 在 `main.js` 分发，存档沿用 `life.js` 的槽位及确认流程，旧档无缩略图时仍可读取。
 
 | 从哪里进入 | 顺着哪里读 |
 | --- | --- |

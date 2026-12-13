@@ -244,7 +244,7 @@ function lifeAction(k){
  else if(k==='import7')uploadSave();
  else if(k.startsWith('write7_')||k.startsWith('read7_')){
   const write=k.startsWith('write');
-  modal('slotConfirm',write?'保存卷 '+i:'读取卷 '+i,'<p>'+(write?readSlot(i)?'确认覆盖这份记录？':'将当前进度保存为独立记录。':'读取会替换当前自动进度。需要保留时请先存入另一卷。')+'</p>'+btn('slots','取消')+btn((write?'store7_':'load7_')+i,'确认',true))
+  modal('slotConfirm',write?'保存卷 '+i:'读取卷 '+i,'<p>'+(write?readSlot(i)?'即将覆盖 '+escape8(slotInfo27(readSlot(i).data))+'<br>改存为 '+escape8(slotInfo27(state))+'，确认覆盖？':'将当前进度保存为独立记录。':'读取会替换当前自动进度。需要保留时请先存入另一卷。')+'</p>'+btn('slots','取消')+btn((write?'store7_':'load7_')+i,'确认',true))
  }else if(k.startsWith('store7_')){
   try{const old=readSlot(i);if(old?.data)snap24('覆盖卷 '+i+' 前',old.data);save();const entry={data:state,time:Date.now()};
    try{localStorage.setItem(slotKey(i),JSON.stringify({...entry,photo:snapshot26()}))}

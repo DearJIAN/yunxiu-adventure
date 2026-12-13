@@ -3,6 +3,7 @@ const moveCodes=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','
 addEventListener('keydown',e=>{
  if(!gameReady||e.altKey||e.metaKey||e.ctrlKey)return;
  soundStart();const c=e.code;
+ if(mode==='sysMenu'&&navigate27(e))return;
  if(mode==='sysMenu'&&['Escape','KeyB','KeyT','KeyP','KeyQ'].includes(c)){
   e.preventDefault();if(e.repeat)return;
   const page={KeyB:2,KeyP:6,KeyT:0}[c];

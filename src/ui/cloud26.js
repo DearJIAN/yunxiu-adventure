@@ -28,11 +28,11 @@ function team26(){
  const team=joinedHeroes(),single=team.length===1;
  return '<div class="lineup26 '+(single?'alone26':'')+'">'+team.map(h=>{
   const [hp,mp]=vitals(h),v=totals(state.builds[h]),lead=h===state.hero,active=state.party.includes(h);
-  return '<section class="glass26 person26"><h3>'+people[h]+'　<small>'+roles[h]+'</small></h3><div class="paint26">'+art26(h)+'<em>'+state.lv+' 级</em></div><div class="vital26">'+
+  return '<section class="glass26 person26"><h3>'+people[h]+'　<small>'+roles[h]+' · '+status27(h)+'</small></h3><div class="paint26">'+art26(h)+'<em>'+state.lv+' 级</em></div><div class="vital26">'+
    bar4('精',hp,v[2],'#de6953')+bar4('神',mp,v[3],'#219bce')+bar4('经验',state.xp,need(),'#d69436')+
    '<p>攻 '+v[0]+'　防 '+v[1]+'　身法 '+speedOf(h)+'</p></div>'+circle26(h)+
    '<div class="tools26">'+(lead?'<b>领队</b>':key26('lead_'+h,'领队'))+(lead?'':active?(team.length>3?key26('swap_'+h,'换下'):'出战'):key26('join_'+h,'出战'))+key26('kit_'+h,'装备')+key26('magic_'+h,'仙术')+'</div></section>'
- }).join('')+'</div>'+(single?'<div class="poem26">山色入衣袂<br>云深闻泉声</div>':'')
+ }).join('')+'</div>'+(single?'<div class="poem26">山色入衣袂<br>云深闻泉声</div><aside class="solo27"><b>'+people[state.hero]+' · '+disciplines[affinity[state.hero]]+'系</b><p>'+travel27(state)+'</p><p>'+state.builds[state.hero].map(plusName).join('　')+'</p></aside>':'')
 }
 const category26=k=>k==='recent'?'新得':itemCats4[k];
 const types26=['heal','buff','throw','food','herb','odd','mat','recent'];
@@ -52,7 +52,7 @@ function items26(){
   else op='战斗中使用'
  }
  return lotus26(it?.art||'')+'<div class="read26">'+frame26(category26(cat)+'　·　数量',rows26(list,x=>'<span>'+x.name+'</span><b>'+x.count+'</b>'))+
- '<div class="glass26 prose26">'+(tales26[it?.id]||it?.name||(cat==='recent'?'新购、采得与制成的物品会记在这里。':'可在云桥镇补给，或在野外采集。'))+'</div><div class="glass26 prose26">'+(it?.desc||'')+'<div class="tools26">'+op+key26('loose','散件与信物')+'</div></div></div>'+rail26(types26.map((k,i)=>[i,category26(k)]))
+ '<div class="glass26 prose26">'+(tales26[it?.id]||it?.name||(cat==='recent'?'新购、采得与制成的物品会记在这里。':'可在云桥镇补给，或在野外采集。'))+'</div><div class="glass26 prose26">'+(it?.desc||'')+dose27(it)+'<div class="tools26">'+op+key26('loose','散件与信物')+'</div></div></div>'+rail26(types26.map((k,i)=>[i,category26(k)]))
 }
 function choices26(){
  const c=book26;
@@ -61,19 +61,19 @@ function choices26(){
 function equip26(){
  const c=book26,h=c.h,ids=state.builds[h],list=choices26(),i=choose26(list),on=ids[c.cat]===i,g=looseInfo(i);
  const next=[...ids];next[c.cat]=i;
- const v=totals(ids),after=totals(next);
+ const v=totals(ids),after=totals(next,h);
  const changes=v.map((n,j)=>n===after[j]?'':'<span class="'+(after[j]>n?'plus26':'minus26')+'">'+marks[j]+' '+n+'→'+after[j]+unit(j)+'</span>').filter(Boolean);
  return lotus26(gearIcon(i))+'<div class="read26">'+frame26(who26(),rows26(list,id=>'<span>'+plusName(id)+'</span><b>'+(ids[c.cat]===id?'已装备':owned(id)?value(id):looseInfo(id)?'寻访':'打造')+'</b>'))+
- '<div class="glass26 prose26">'+(itemStory[i]||g?.[5]||suits[relic[i].s].name+'一脉，蕴有'+disciplines[relic[i].el]+'灵。')+'<br>'+statText(c.cat===5?1:c.cat,value(i))+'　'+side(i)+' '+(g?.[10]||'')+'</div>'+
+ '<div class="glass26 prose26">'+'<b>'+plusName(ids[c.cat])+(on?' · 穿戴中':' → '+plusName(i))+'</b><br>'+(itemStory[i]||g?.[5]||suits[relic[i].s].name+'一脉，蕴有'+disciplines[relic[i].el]+'灵。')+'<br>'+statText(c.cat===5?1:c.cat,value(i))+'　'+side(i)+' '+(g?.[10]||'')+'</div>'+
  '<div class="glass26 tools26">'+key26('all',c.all?'只看持有':'全部图谱')+key26('detail','详情与强化')+key26('wear',on?'已装备':owned(i)?'装备':g?'寻访':'打造 · '+price(i)+' 星砂',false,on)+'</div></div>'+
- '<section class="glass26 base26"><img src="'+faces[h]+'"><div><b>'+people[h]+'　'+state.lv+' 级</b><p>攻 '+v[0]+'　防 '+v[1]+'　身法 '+speedOf(h)+'</p><div>'+(changes.join('　')||'属性无变化')+'</div></div><div class="kit26">'+ids.map((id,j)=>key26('cat_'+j,gearIcon(id)+plusName(id),c.cat===j)).join('')+'</div></section>'+rail26(slots.map((n,j)=>[8+j,n]))
+ '<section class="glass26 base26"><div class="bust27">'+art26(h)+'</div><div><b>'+people[h]+'　'+state.lv+' 级</b><p>攻 '+v[0]+'　防 '+v[1]+'　身法 '+speedOf(h)+'</p><div>'+(changes.join('　')||'属性无变化')+'</div></div><div class="kit26">'+ids.map((id,j)=>key26('cat_'+j,gearIcon(id)+'<small>'+slots[j]+'</small> '+plusName(id),c.cat===j)).join('')+'</div></section>'+rail26(slots.map((n,j)=>[8+j,n]))
 }
 function spells26(){
  const {h,cat}=book26,list=cat?arts4[cat-1]:learnedSkills(h).exclusive,s=choose26(list);
  const known=state.arts4.known[h],tier=book26.row,have=!cat||known.includes(s.art4);
  const req=have?'已习得':tier&&!known.includes(s.art4-1)?'先悟上一阶':state.lv<artsLv4[tier]?artsLv4[tier]+' 级解锁':'';
- return circle26(h,true)+'<div class="read26">'+frame26(who26(),rows26(list,x=>'<span>'+x.name+'</span><b>'+(!cat||known.includes(x.art4)?'已习得':artsCost4[x.art4%4]+' 星砂')+'</b>'))+
- '<div class="glass26 prose26"><strong>'+s.name+'</strong><p>'+s.desc+'</p></div><div class="glass26 prose26">耗神 '+s.cost+'　·　'+(disciplines[s.el]||'无')+'系　　星砂 '+state.dust+'<div class="tools26">'+(req||key26('learn','领悟 · '+artsCost4[tier]+' 星砂'))+'</div></div></div>'+rail26([[15,'特技'],...disciplines.map((n,j)=>[16+j,n+'系'])])
+ return circle26(h,true)+'<div class="read26">'+frame26(who26(),rows26(list,x=>'<span>'+glyph(x.icon)+x.name+'</span><b>'+(!cat||known.includes(x.art4)?'已习得':artsCost4[x.art4%4]+' 星砂')+'</b>'))+
+ '<div class="glass26 prose26">'+spellInfo27(s)+'</div><div class="glass26 prose26">耗神 '+s.cost+'　·　'+(disciplines[s.el]||'无')+'系　　星砂 '+state.dust+'<div class="tools26">'+key26('demo','观招')+(req||(!inLab&&state.dust<artsCost4[tier]?'尚缺 '+(artsCost4[tier]-state.dust)+' 星砂':'')||key26('learn','领悟 · '+artsCost4[tier]+' 星砂'))+'</div></div></div>'+rail26([[15,'特技'],...disciplines.map((n,j)=>[16+j,n+'系'])])
 }
 function notes26(){
  const h=book26.h,a=trainee(h),grow=book26.page===4,l=stock(),s=tale(),q=current9();
@@ -92,7 +92,7 @@ function notes26(){
   ['云桥镇','歇脚、采买与锻造','town',!street()],
   ['百事一览','旅途见闻与活动','drawer']
  ];
- return '<div class="feature26">'+(grow?art26(h):ico26(5,true))+'</div><div class="read26">'+frame26(grow?who26():'行旅见闻','<div class="rows26">'+lines.filter(([,,,ok=true])=>ok).map(([name,text,k])=>key26(k,'<strong>'+name+'</strong><span>'+text+'</span>')).join('')+'</div>')+'<div class="glass26 prose26">'+(grow?'月露草 '+l.leaf+'　青晶矿 '+l.ore+'　星砂 '+state.dust:'野外采集 '+l.picked+' 次　·　胜战 '+l.fights+' 场')+'</div></div>'
+ return (grow?'<div class="feature26">'+art26(h)+'</div>':journal27())+'<div class="read26">'+frame26(grow?who26():'行旅见闻','<div class="rows26">'+lines.filter(([,,,ok=true])=>ok).map(([name,text,k])=>key26(k,'<strong>'+name+'</strong><span>'+text+'</span>')).join('')+'</div>')+'<div class="glass26 prose26">'+(grow?practice27(a):'野外采集 '+l.picked+' 次　·　胜战 '+l.fights+' 场')+'</div></div>'
 }
 function snapshot26(){
  try{
@@ -102,8 +102,8 @@ function snapshot26(){
 }
 function slot26(i){
  const a=readSlot(i),s=a?.data,photo=typeof a?.photo==='string'&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(a.photo)?a.photo:'';
- const text=s?(streetName26(s)+'　·　'+(scenes9[s.chronicle?.step]?.title&&s.story?.phase===7?scenes9[s.chronicle.step].title:'云桥旧梦')):'空白卷轴';
- return '<div class="save26"><b>卷 '+i+'</b><div>'+(s?(s.party||[s.hero]).slice(0,3).map(j=>'<img src="'+faces[j]+'" alt="'+people[j]+'">').join(''):'')+'</div><div>'+escape8(text)+'<small>'+(s?'等级 '+s.lv+'　'+new Date(a.time).toLocaleString():'尚未记录')+'</small></div>'+(photo?'<img class="snap26" src="'+photo+'">':'<small>'+(s?'旧档无留影':'—')+'</small>')+key26('write_'+i,'保存')+key26('read_'+i,'读取',false,!s)+'</div>'
+ const text=s?(streetName26(s)+'　·　'+travel27(s)):'空白卷轴';
+ return '<div class="save26"><b>卷 '+i+'</b><div>'+(s?(s.party||[s.hero]).slice(0,3).map(j=>'<img src="'+faces[j]+'" alt="'+people[j]+'">').join(''):'')+'</div><div>'+escape8(text)+'<small>'+(s?'等级 '+s.lv+'　历时 '+stamp26(s.elapsed||0)+'　'+new Date(a.time).toLocaleString():'尚未记录')+'</small></div>'+(photo?'<img class="snap26" src="'+photo+'">':'<small class="blank27">'+(s?'旧档无留影':'—')+'</small>')+key26('write_'+i,'保存')+key26('read_'+i,'读取',false,!s)+'</div>'
 }
 function streetName26(s){return s.story?.room>=0?places8[s.story.room]||'云桥镇':names[s.area]||'山野'}
 function archives26(){
@@ -117,13 +117,15 @@ function show26(){
  menuOrigin=false;c.child=false;rememberLead();syncParty();
  const body=[team26,items26,equip26,spells26,notes26,notes26,archives26][c.page]();
  const title=[pages26[0],category26(types26[c.cat]),slots[c.cat],c.cat?disciplines[c.cat-1]+'系仙术':'特技','修行','行记','系统'][c.page];
- modal('sysMenu',pages26[c.page],'<div class="sky26 page'+c.page+'"><div class="mount26"></div><div class="mist26"></div><strong class="title26">'+title+'</strong>'+
+ modal('sysMenu',pages26[c.page],'<div class="sky26 page'+c.page+'"><i class="rim27" aria-hidden="true">'+corner27+'</i><div class="mount26"></div><div class="mist26"></div><strong class="title26">'+title+'</strong>'+
  '<div class="cash26">'+key26('help',ico26(11,true)+'帮助')+'<b>铜钱 '+stock().cash+'</b><small>野外历时</small>'+stamp26(state.elapsed)+'<small>本次游玩</small><time id="clock26">'+stamp26(performance.now()/1000)+'</time></div>'+
  '<div class="body26">'+body+'</div><footer>'+pages26.map((n,j)=>key26('page_'+j,ico26(j,true)+'<span>'+n+'</span>',c.page===j)).join('')+key26('back',ico26(10,true)+'返回')+'</footer></div>');
- $('panel').querySelector('.rows26 [aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ const selected=$('panel').querySelector('.rows26 [aria-pressed=true]');
+ selected?.scrollIntoView({block:'nearest'});
+ if(selected&&[1,2,3].includes(c.page))selected.focus({preventScroll:true});
 }
 function open26(page=0,direct=false){
- Object.assign(book26,{page,h:state.hero,cat:0,row:0,all:false,direct});
+ rows27.clear();Object.assign(book26,{page,h:state.hero,cat:0,row:0,all:false,direct});
  if(page===2)pickWorn26();
  show26()
 }
@@ -146,16 +148,18 @@ function child26(fn){
 function action26(key){
  if(!key.startsWith('c26_'))return false;
  const c=book26,[k,val]=key.slice(4).split('_'),n=Number(val),team=joinedHeroes(),h=c.h;
- if(!eco75)note(k==='back'?330:k==='page'?660:520,.1,.025);
+ if(!eco75)note(({back:330,page:660,row:495,cat:585,wear:880,use:740,demo:990})[k]||520,k==='row'?.055:.13,.025);
+ if(k==='demo'){demo27();return true}
+ if(c.page===1)rows27.set(c.cat,c.row);
  if(k==='back'){back26();return true}
  if(k==='page'){
   if(n===c.page)return true;
-  Object.assign(c,{page:n,cat:0,row:0,all:false,direct:false});
+  Object.assign(c,{page:n,cat:0,row:n===1?rows27.get(0)||0:0,all:false,direct:false});
   if(n===2)pickWorn26();
   show26();return true
  }
  if(k==='help'){
-  child26(()=>modal('help26','云海仙册','<p>底部切换七卷，右侧选择分类。方向键移动，回车确认，Esc 逐级返回。</p><p>队列中点装备或仙术可查看指定队员。装备页点击下方部位，预览属性后再确认。强化与琢玉沿用领队操作。</p><p>行囊中显示持有物，食物与药品在探索时作用于领队。药材可直接制药。</p>'+btn('close','返回')));return true
+  child26(()=>modal('help26','云海仙册','<p>底部切换七卷，右侧选择分类。↑↓ 选条目，←→ 切分类，Tab 移动，回车确认，Esc 逐级返回。</p><p>队列中点装备或仙术可查看指定队员。装备页点击下方部位，预览属性后再确认。强化与琢玉沿用领队操作。</p><p>行囊中显示持有物，食物与药品在探索时作用于领队。药材可直接制药。</p>'+btn('close','返回')));return true
  }
  if(k==='lead'){changeLead(n);c.h=n}
  if(k==='swap'||k==='join'){
@@ -165,8 +169,8 @@ function action26(key){
  }
  if(k==='kit'||k==='magic'){c.h=n;c.page=k==='kit'?2:3;c.cat=c.row=0;c.all=false}
  if(k==='prev'||k==='next'){c.h=team[(team.indexOf(h)+(k==='next'?1:-1)+team.length)%team.length];c.row=0}
- if(k==='cat'||k==='el'){if(k==='el'){c.page=3;c.h=Number(key.split('_')[3]??h)}c.cat=n+(k==='el'?1:0);c.row=0}
- if(k==='row')c.row=n;
+ if(k==='cat'||k==='el'){if(k==='el'){c.page=3;c.h=Number(key.split('_')[3]??h)}c.cat=n+(k==='el'?1:0);c.row=c.page===1?rows27.get(c.cat)||0:0}
+ if(k==='row'){c.row=n;if(c.page===1)rows27.set(c.cat,n)}
  if(k==='all')c.all=!c.all;
  if(c.page===2&&['kit','prev','next','cat','all'].includes(k))pickWorn26();
  if(k==='wear'||k==='detail'){

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪 · 灯影拾年</h1>
-  <p><strong>26.0 云海仙册 · 开发预览</strong> · 原创单机仙侠 RPG · Windows / Chrome / Edge</p>
+  <p><strong>27.0 云海仙册 · 开发预览</strong> · 原创单机仙侠 RPG · Windows / Chrome / Edge</p>
   <p><a href="#快速启动">快速启动</a> · <a href="#游戏操作">游戏操作</a> · <a href="#存档与迁移">存档迁移</a> · <a href="CHANGELOG.md">版本历史</a> · <a href="docs/CODE-MAP.md">代码地图</a></p>
 </div>
 
@@ -32,6 +32,7 @@ node start.cjs
 | 整理装备和备份 | Esc 打开云海仙册，B 打开装备，P 打开存档。Q 在队列页切换领队，在装备、仙术和修行页切换查看对象 |
 | 玩最新内容 | 野外按 5 进入皮影戏。数字 1–3 选影，左右键旋转，F 翻面 |
 | 更多玩法 | 6 心诀，7 留影，8 春宴，9 星阙，V 航海，Z 垂钓，X 探案 |
+| 仙册选物与观招 | 行囊、装备、仙术用 ↑↓ 选条目，←→ 换分类，Tab 移到操作按钮，回车确认。仙术的「观招」只演示，不消耗神或星砂 |
 | 调整声音和阅读 | I 打开曲集。Esc → 系统 → 系统设置，可调对白速度、字号和镜头震动 |
 
 ## 存档与迁移
@@ -58,7 +59,7 @@ node start.cjs
 
 | 文档 | 用途 |
 | --- | --- |
-| [版本变更](CHANGELOG.md) | 从首版到 26.0 的开发历史、迁移与验收 |
+| [版本变更](CHANGELOG.md) | 从首版到 27.0 的开发历史、迁移与验收 |
 | [工程结构](docs/ARCHITECTURE.md) | 启动顺序、运行时、资源与存档设计 |
 | [代码地图](docs/CODE-MAP.md) | 按功能定位目录、入口函数和调用链 |
 | [模块开发与解耦](docs/MODULE-DEVELOPMENT.md) | 新增玩法、抽取逻辑和维护跨模块边界 |
