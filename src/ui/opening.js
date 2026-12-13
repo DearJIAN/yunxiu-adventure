@@ -57,9 +57,22 @@ const short15=[
  ['growBtn','修行','U',2],['story8','任务行记','N',7],['raid10','寒渊','R',13],['estate11','洞府','F',19],
  ['loop13','归潮','K',16],['listen13','曲集','I',23],['companions14','四时同游','E',21],['devBtn','开发者','F2',10]
 ];
+const drawerGates15={journal:'journal',growBtn:'grow',raid10:'frost',estate11:'house',loop13:'tides',companions14:'seasons'};
 function drawer15(){
- const links=short15.map(([id,name,key,n])=>'<button data-do="nav15_'+id+'">'+stamp15(id)+'<span>'+name+'</span><kbd>'+key+'</kbd></button>').join('');
- modal('drawer15','行囊百事','<div class="lead14"><span>'+subtitle15()+'　·　'+(inLab?'测试档':'第 '+arc13().cycle+' 周目')+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'</span></div><button class="travel23" data-do="atlas23"><strong>山河长卷　·　0</strong><span>'+(worn23()||"全境进度 · 置顶目标")+'　›</span></button><div class="activities17"><button class="sailEntry16" data-do="sea16"><strong>潮生六屿</strong>　远航 · V</button><button class="sailEntry16 second17" data-do="sport17"><strong>鱼跃星河</strong>　垂钓 · Z</button><button class="sailEntry16 third18" data-do="files18"><strong>雨夜灯谜</strong>　探案 · X</button><button class="sailEntry16 fourth19" data-do="spire19"><strong>九重星阙</strong>　登塔 · 9</button></div><div class="twins21"><button class="post20" data-do="home20"><strong>一盏人间　·　8</strong><span>春宴请帖　'+joined20()+' / 7</span></button><button class="post20 snapshot21" data-do="album21"><strong>山野灵迹　·　7</strong><span>留影　'+known21()+' / 14</span></button></div><button class="travel23" data-do="foyer25"><strong>灯影拾年　·　5</strong><span>点灯 '+seen25()+' / 12　›</span></button><div class="tiles15">'+links+'</div><div class="actions">'+(inLab?'':btn('home15','回到封面'))+btn('close','返回旅途',true)+'</div>')
+ const links=short15.filter(([id])=>!drawerGates15[id]||gateOpen(drawerGates15[id])).map(([id,name,key,n])=>'<button data-do="nav15_'+id+'">'+stamp15(id)+'<span>'+name+'</span><kbd>'+key+'</kbd></button>').join('');
+ const cards=[
+  ['sail','<button class="sailEntry16" data-do="sea16"><strong>潮生六屿</strong>　远航 · V</button>'],
+  ['fish','<button class="sailEntry16 second17" data-do="sport17"><strong>鱼跃星河</strong>　垂钓 · Z</button>'],
+  ['case','<button class="sailEntry16 third18" data-do="files18"><strong>雨夜灯谜</strong>　探案 · X</button>'],
+  ['spire','<button class="sailEntry16 fourth19" data-do="spire19"><strong>九重星阙</strong>　登塔 · 9</button>']
+ ].filter(([g])=>gateOpen(g)).map(([,h])=>h).join('');
+ const twins=[
+  ['feast','<button class="post20" data-do="home20"><strong>一盏人间　·　8</strong><span>春宴请帖　'+joined20()+' / 7</span></button>'],
+  ['album','<button class="post20 snapshot21" data-do="album21"><strong>山野灵迹　·　7</strong><span>留影　'+known21()+' / 14</span></button>']
+ ].filter(([g])=>gateOpen(g)).map(([,h])=>h).join('');
+ const theatre=gateOpen('theatre')?'<button class="travel23" data-do="foyer25"><strong>灯影拾年　·　5</strong><span>点灯 '+seen25()+' / 12　›</span></button>':'';
+ const locked=Object.keys(gateTable).some(g=>!gateOpen(g));
+ modal('drawer15','行囊百事','<div class="lead14"><span>'+subtitle15()+'　·　'+(inLab?'测试档':'第 '+arc13().cycle+' 周目')+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'</span></div><button class="travel23" data-do="atlas23"><strong>山河长卷　·　0</strong><span>'+(worn23()||"全境进度 · 置顶目标")+'　›</span></button>'+(cards?'<div class="activities17">'+cards+'</div>':'')+(twins?'<div class="twins21">'+twins+'</div>':'')+theatre+'<div class="tiles15">'+links+'</div>'+(locked?'<p class="sub">更多玩法随主线推进开启</p>':'')+'<div class="actions">'+(inLab?'':btn('home15','回到封面'))+btn('close','返回旅途',true)+'</div>')
 }
 function followLabel15(){
  if(tale().phase<7)return tale().phase?aims8[tale().phase]:'到客栈开启序章';

@@ -2,7 +2,8 @@
 const moveCodes=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
 addEventListener('keydown',e=>{
  if(!gameReady||e.altKey||e.metaKey||e.ctrlKey)return;
- soundStart();const c=e.code;if(titleKeys15(e,c)||key25(e,c)||key23(e,c)||key22(e,c)||key21(e,c)||keys20(e,c)||key19(e,c)||key18(e,c)||key17(e,c)||pilot16(e,c))return;
+ soundStart();const c=e.code;
+ if(mode==='field'&&!e.repeat&&gateKeys[c]&&!(street()&&c==='KeyJ')&&!gateOpen(gateKeys[c])){e.preventDefault();gateFlash(gateKeys[c]);return}if(titleKeys15(e,c)||key25(e,c)||key23(e,c)||key22(e,c)||key21(e,c)||keys20(e,c)||key19(e,c)||key18(e,c)||key17(e,c)||pilot16(e,c))return;
  if(mode==='listen12'&&e.target.matches('input[type=range]')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(c))return;
  if(!e.repeat&&seasonKey14(c)){e.preventDefault();return}
  if(!e.repeat&&c==='KeyK'&&['field','tides13'].includes(mode)){mode==='field'?hall13():closePanel();return}

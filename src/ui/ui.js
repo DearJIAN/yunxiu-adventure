@@ -18,6 +18,7 @@ function hud(){
  $('mission').textContent=['溪谷寻灵','枫林解印','月下守门','壹 · 竹影寻踪','贰 · 洞天星河','叁 · 踏雪问道','肆 · 双龙镇印'][state.area];
  updateGuide();$('goal').textContent=objective();$('place').textContent=names[state.area];$('mute').style.display=musicOn?'none':'';
  $('explore').hidden=!!battle;$('fight').hidden=!battle;$('profile').hidden=!!battle;
+ for(const [id,gate] of Object.entries(gateButtons))$(id).style.display=gateOpen(gate)?'':'none';
  $('action').hidden=true;nearby=null;radarAt=-1
 }
 function modal(type,title,html){
@@ -59,6 +60,7 @@ $('veil').onclick=e=>{
  if(mode==='chat8'&&(!key||key==='close'))return;
  if(e.target===$('veil')||key==='close')return back18()||back17()||back16()||closePanel();
  if(!key)return;
+ if(gateActions[key]&&!gateOpen(gateActions[key]))return gateFlash(gateActions[key]);
  if(key==='practice7')titleOrigin15=false;
  if(key==='eco75')return setEco75();
  if(action25(key)||action24(key)||action23(key)||action22(key)||action21(key)||lanternAction20(key)||action19(key)||action18(key)||action17(key)||action16(key)||nav15(key)||seasonAction14(key)||tidesAction13(key)||action12(key)||estateAction11(key)||action10(key)||chronicleAction(key)||growAction(key)||storyAction8(key)||workshopAction(key)||lifeAction(key)||journeyAction(key)||partyAction(key)||labAction(key)||wardAction(key))return;

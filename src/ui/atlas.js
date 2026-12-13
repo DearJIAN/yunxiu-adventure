@@ -33,6 +33,8 @@ const cards23=[
  [7,'行囊与装备','B',2,'收集并试穿装备，强化、镶嵌或比较套装。这里显示收集过的装备总数。',()=>[stock().collection.length,120],()=>bag()],
  [0,'灯影拾年','5',22,'云桥纸影戏。对齐纸影，点亮十二幕，选择八段后记。',()=>[seen25(),12],()=>foyer25()]
 ];
+// 与 cards23 同序的进度门。长卷保留全图作旅程预告，只拦「前往」。
+const cardGates23=[null,'case','feast','seasons','manuals','grow','team','spire','tides','tides','frost','frost','album','realm','sail','fish',null,'house',null,'theatre'];
 const titles23=[
  ['初过云桥','完成序章',()=>tale().phase>=7],
  ['知音','同游四段往事',()=>solved14()===4],
@@ -88,6 +90,7 @@ function quick23(){
 }
 function go23(i){
  if(!cards23[i])return;
+ if(cardGates23[i]&&!gateOpen(cardGates23[i]))return gateFlash(cardGates23[i]);
  closePanel();cards23[i][6]()
 }
 function action23(key){

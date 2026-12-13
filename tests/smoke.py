@@ -40,6 +40,8 @@ def check_game(page, url, downloads):
     assert page.evaluate("Object.keys(images).length === 81")
     click(page, "continue15")
     page.evaluate("save()")
+    # 新档进度门：主线未推进时各系统未开启。
+    assert page.evaluate("!gateOpen('team') && !gateOpen('sail') && !gateOpen('theatre')")
     page.keyboard.press("F2")
     normal_save = json.loads(page.evaluate("localStorage.getItem(saveKey)"))
     page.locator("#wlv").fill("18")
@@ -131,17 +133,24 @@ def check_game(page, url, downloads):
         )
         raise AssertionError((audio, errors)) from error
     page.keyboard.press("Escape")
+    # 纸影戏对新档有进度门，开发者模式不拦，在测试档中检查。
+    page.keyboard.press("F2")
+    page.keyboard.press("Escape")
     page.keyboard.press("5")
     click(page, "play25_0")
     assert page.evaluate("mode === 'show25' && drama25 === 0")
     page.keyboard.press("Escape")
     page.keyboard.press("Escape")
+    page.keyboard.press("F2")
+    click(page, "leaveLab")
     page.keyboard.press("p")
     with page.expect_file_chooser() as chooser:
         click(page, "import7")
     chooser.value.set_files(ROOT / "examples" / "灯影拾年-散场后.json")
     click(page, "applySave")
     assert page.evaluate("!inLab && state.lv === 22")
+    # 示例存档是进度门上线前的老档，导入后全部开启、不回退。
+    assert page.evaluate("state.progress.legacy && gateOpen('sail') && gateOpen('theatre')")
     assert not errors, errors
     assert not bad_responses, bad_responses
 
