@@ -54,7 +54,7 @@ func begin(kind,n,count,key):
  next_actor()
 
 func raining():
- return int(s.time/150)%4==1
+ return modules.land.weather()==1
 
 func next_actor():
  turn=turn.filter(func(t): return s.hp[t.id]>0 if t.id<4 else mobs[t.id-4].hp>0)
@@ -75,6 +75,7 @@ func next_actor():
   offset=0
 
 func retreat():
+ if fight_key=="guide": return modules.guide.end()
  s=snapshot.duplicate(true)
  s.incense=max(5,s.incense)
  screen="field"
@@ -82,6 +83,7 @@ func retreat():
  message("退回交战前，整备后再来")
 
 func victory():
+ if fight_key=="guide": return modules.guide.end(true)
  s.fights+=1
  for h in range(4): s.cult[h]+=20*mobs.size()
  s.cash+=25*mobs.size()
@@ -91,10 +93,12 @@ func victory():
  for h in s.party: s.hp[h]=max(1,s.hp[h])
  level_up()
  if fight_key=="plot":
-  advance()
+  modules.drama.won()
  else:
   screen="field"
   s.done[fight_key]=true
+  if fight_key.begins_with(str(s.area)+":"):
+   s.ext.world[s.area].respawn[fight_key.get_slice(":",1)]=s.time+75
   store_slot()
   message("胜战　经验 +%d　铜钱 +%d　凝露丹 +1"%[30*mobs.size(),25*mobs.size()])
 

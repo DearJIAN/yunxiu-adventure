@@ -15,6 +15,79 @@ var toast = ""
 var timer = 0.0
 var save_root = "user://journey-"
 var target = Vector2.INF
+var modules={}
+var current=""
+var trail=[]
+var laboratory=false
+var practicing=false
+var original_root=""
+var temporary={}
+var prefs=[1,2,0,0,60,65,40]
+var return_book=""
+var elapsed=0.0
+var cursor=Vector2.ZERO
+var origin="field"
+var blur=null
+var intro=false
+var previous_area=-1
+
+func register(id,script):
+ modules[id]=script.new(self)
+
+func gate(id):
+ if not db.gateTable.has(id) or laboratory or practicing or s.ext.progress.legacy: return true
+ var rule=db.gateTable[id]
+ return s.phase>=rule.get("phase",0) and s.step>=rule.get("step",0)
+
+func open_mode(id,arg=null):
+ if not gate(id): return message(db.gateTable[id].hint)
+ if not modules.has(id): return message("此地尚未开启")
+ if screen=="field":
+  cache_scene()
+  modules.land.stop()
+ if screen=="mode" and current!=id: trail.append(current)
+ elif screen!="mode":
+  origin=screen
+  trail.clear()
+ current=id
+ screen="mode"
+ target=Vector2.INF
+ modules[id].enter(arg)
+
+func cache_scene():
+ if DisplayServer.get_name()=="headless": return
+ var image=get_viewport().get_texture().get_image()
+ if image==null or image.is_empty(): return
+ image.resize(240,135,Image.INTERPOLATE_BILINEAR)
+ modules.cloud.captured=image.save_webp_to_buffer(true,0.76)
+ modules.cloud.captured_meta=modules.cloud.location(s)
+ image.resize(126,71,Image.INTERPOLATE_LANCZOS)
+ blur=ImageTexture.create_from_image(image)
+
+func leave_mode():
+ if trail.size():
+  current=trail.pop_back()
+  screen="mode"
+  return
+ screen=origin if origin in ["field","album","title"] else "field"
+ current=""
+ target=Vector2.INF
+
+func resume_field():
+ screen="field"
+ current=""
+ trail.clear()
+ return_book=""
+ target=Vector2.INF
+
+func announce_gates():
+ if laboratory or practicing or s.ext.progress.legacy: return
+ var opened=[]
+ for id in db.gateTable:
+  if gate(id) and not id in s.ext.progress.seen:
+   s.ext.progress.seen.append(id)
+   opened.append(db.gateTable[id].name)
+ if opened: message("新开启　"+" · ".join(opened)+"　按 O 查阅")
 
 func normalize(v):
  if v is float and v==floor(v): return int(v)
@@ -30,6 +103,22 @@ func read_data(path):
 
 func init_game():
  db = read_data("res://data/catalog.json")
+ db.merge(read_data("res://data/heritage.json"))
+ original_root=save_root
+ register("records",preload("res://systems/records.gd"))
+ register("cloud",preload("res://systems/cloud.gd"))
+ register("land",preload("res://systems/land.gd"))
+ register("journal",preload("res://systems/journal.gd"))
+ register("manual",preload("res://systems/manual.gd"))
+ register("guide",preload("res://systems/guide.gd"))
+ register("hub",preload("res://systems/hub.gd"))
+ register("map",preload("res://systems/cartography.gd"))
+ register("realm",preload("res://systems/cartography.gd"))
+ register("music",preload("res://systems/music.gd"))
+ register("chapters",preload("res://systems/chapters.gd"))
+ register("drama",preload("res://systems/drama.gd"))
+ register("town",preload("res://systems/town.gd"))
+ register("village",preload("res://systems/village.gd"))
  var items=[3,2,1,0,1,1,0,1,1,0,0,0]
  while items.size()<36: items.append(0)
  s={"version":1,"area":0,"pos":db.maps[0].start.duplicate(),"level":1,"xp":0,"cash":180,"dust":160,
@@ -38,7 +127,22 @@ func init_game():
  "hp":[120,120,120,120],"mp":[42,42,42,42],"brew":0,"fights":0,"picked":0,"made":0,"leaf":0,"ore":0,
  "quests":[0,0,0,0,0,0,0],"points":[3,3,3,3],"veins":[],"schools":[[],[],[],[]],"heart":[],"cult":[15,15,15,15],"incense":0,"up":{},"music":true}
  for h in range(4): s.veins.append([0,0,0,0,0,0])
+ s.ext=db.initial.duplicate(true)
+ s.ext.progress.legacy=false
+ s.clock=390.0
+ s.weather=0
+ s.owned=db.initial.life.collection.duplicate()
+ s.collection=s.owned.duplicate()
+ s.recent=[]
+ s.checkpoints={}
+ s.flags={}
+ s.deaths=0
+ s.auto_battle=false
+ s.speed=1
+ s.pace=100
+ s.nameplate=""
  template=s.duplicate(true)
+ modules.records.preferences()
  if restore_slot(0): return
  var old=read_data("user://valley-v1.json")
  if old is Dictionary and old.get("stage",0)>0:
@@ -50,26 +154,24 @@ func message(t):
  timer=2.3
 
 func store_slot(id=0):
- var path=save_root+str(id)+".json"
- var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
- if not f:
-  message("未能写入行旅记录")
-  return false
- f.store_string(JSON.stringify(s))
- f.close()
- if DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))!=OK:
-  message("存档替换失败")
-  return false
- return true
+ if practicing or not temporary.is_empty(): return false
+ s.ext.story.phase=s.phase
+ s.ext.chronicle.step=s.step
+ for i in s.owned:
+  if i not in s.collection: s.collection.append(i)
+ if id>0:
+  var copy=s.duplicate(true)
+  copy.saved_at=Time.get_datetime_string_from_system(false,true)
+  var cloud=modules.cloud
+  if cloud.captured!=null and cloud.captured_meta==cloud.location(s):
+   copy.preview_webp=Marshalls.raw_to_base64(cloud.captured)
+  return modules.records.write_slot(id,copy)
+ return modules.records.write_slot(id,s)
 
 func restore_slot(id):
- var v=read_data(save_root+str(id)+".json")
- if not v is Dictionary or not v.has_all(s.keys()) or v.version!=1 or v.items.size()!=36 or v.area<0 or v.area>=7:
-  return false
- s=v
- hero=int(s.lead)
- target=Vector2.INF
- screen="field"
+ var v=modules.records.slot(id)
+ if v==null: return false
+ modules.records.activate(v)
  return true
 
 func pos():
@@ -78,12 +180,29 @@ func pos():
 func xy(o):
  return Vector2(o.x,o.y)
 
-func visit(i):
- s.area=i
- s.pos=db.maps[i].start.duplicate()
- target=Vector2.INF
- screen="field"
+func return_realm():
+ var anchor=s.flags.get("anchor",0)
+ var pt=s.flags.get("origin",db.maps[anchor].start).duplicate()
+ visit(anchor)
+ s.pos=pt
+ self.call("prepare")
  store_slot()
+
+func visit(i):
+ if s.area<3 and i>=3:
+  s.flags.anchor=s.area
+  s.flags.origin=s.pos.duplicate()
+ s.ext.story.room=-1
+ s.area=i
+ self.set("map_id",-1)
+ s.pos=db.maps[i].start.duplicate()
+ rest()
+ resume_field()
+ store_slot()
+
+func gear_value(i):
+ var k=db.gear[i][1]
+ return db.gear[i][2]+roundi(s.up.get(str(int(i)),0)*([1,1,3,1.6,1,1][k]+db.gear[i][2]*0.025))
 
 func stats(h,ids=null):
  if ids==null: ids=s.wear[h]
@@ -106,7 +225,7 @@ func stats(h,ids=null):
   var g=db.gear[i]
   var r=db.relic[i]
   var k=int(g[1])
-  v[1 if k==5 else k]+=g[2]+round(s.up.get(str(int(i)),0)*([1,1,3,1.6,1,1][k]+g[2]*0.025))
+  v[1 if k==5 else k]+=gear_value(i)
   for fx in r.fx: v[fx[0]]+=fx[1]
   if r.s>=0: sets[r.s]=sets.get(r.s,0)+1
  for j in sets:
@@ -122,6 +241,7 @@ func rest():
   s.mp[h]=v[3]
 
 func party_size():
+ if laboratory or practicing or s.ext.progress.legacy: return 4
  return 1+int(s.phase>=5)+int(s.step>=15)+int(s.step>=20)
 
 func recruit():
@@ -163,22 +283,30 @@ func obtain(id):
  message("收入行囊 · "+db.gear[id][0])
  store_slot()
 
+func note_item(i):
+ s.recent.erase(i)
+ s.recent.push_front(i)
+ if s.recent.size()>36: s.recent.pop_back()
+
 func consume(i):
- if s.items[i]<=0: return
+ if i>=36 or i<0 or s.items[i]<=0: return
  var recipe=db.recipes28.get(str(i))
  if recipe!=null:
   s.items[recipe]+=1
+  note_item(recipe)
   s.brew+=1
   message("制得 "+db.bagItems[recipe].name)
  elif i==24:
   visit(s.area)
  elif i==25:
   for key in s.done.keys():
-   if key.begins_with("grass%d:"%s.area) and int(key.get_slice(":",1))%3!=2: s.done.erase(key)
+   if key.begins_with("grass%d:"%s.area) and int(key.get_slice(":",1))%2==0: s.done.erase(key)
+  for o in db.matSites[s.area]:
+   if o.type==19: s.ext.life.timers[o.index]=0
  elif i==26:
   s.incense=45
  elif i==34:
-  s.done["lit"+str(int(s.area))]=true
+  modules.land.reveal(300)
  elif db.bagItems[i].cat in ["heal","food"]:
   var b=db.battleItems[i]
   var changed=false
@@ -213,22 +341,10 @@ func objective():
  var q=db.scenes9[s.step]
  return q.title+" · "+("云桥镇" if q.area<0 else db.names[q.area])
 
-func advance():
- var prev=party_size()
- if s.phase<7: s.phase+=1
- elif s.step<db.scenes9.size(): s.step+=1
- else: return
- s.cash+=35
- s.xp+=25
- for h in range(4): s.cult[h]+=35
- s.dust+=15
- level_up()
- if party_size()>prev:
-  recruit()
-  message(db.people[party_size()-1]+" 加入队伍")
- else: message(objective())
- screen="field"
- store_slot()
+func gain(xp):
+ for h in range(4):
+  s.cult[h]+=xp if h in s.party else ceili(xp*0.5)
+  if h in s.party: s.points[h]+=1
 
 func level_up():
  while s.xp>=45+25*(s.level-1):
@@ -249,6 +365,7 @@ func decode_html(d):
   if not d[key] is Dictionary: return null
  if d.builds.size()!=4 or d.items.size()<28: return null
  var v=template.duplicate(true)
+ if not modules.records.from_html(v,d): return null
  v.level=max(1,number28(d.lv,999))
  v.phase=number28(d.story.get("phase"),7)
  v.step=number28(d.chronicle.get("step"),35)
@@ -268,7 +385,7 @@ func decode_html(d):
   var forge=d.get("forge")
   if forge is Dictionary: v.up[str(i)]=number28(forge.get(str(i)),15)
   if forge is Array and forge.size()>i: v.up[str(i)]=number28(forge[i],15)
- var count=1+int(v.phase>=5)+int(v.step>=15)+int(v.step>=20)
+ var count=4 if v.ext.progress.legacy or laboratory else 1+int(v.phase>=5)+int(v.step>=15)+int(v.step>=20)
  v.lead=number28(d.get("hero"),count-1)
  v.party=[v.lead]
  var members=d.get("party",[])
@@ -315,5 +432,6 @@ func decode_html(d):
  var previous=s
  s=v
  rest()
+ modules.records.losses(d)
  s=previous
  return v

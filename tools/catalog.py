@@ -13,7 +13,7 @@ with sync_playwright() as pw:
       gear,relic,suits,looseGear,gifts28,itemStory,slots,marks,baseWear,people,roles,books,artsList4,artsCost4,artsLv4,
       bagItems,battleItems:battleItems4(),recipes28,disciplines,affinity,swift,beats,boxes,titles,
       titles12,commissions:commissions(),names,scenes,aims8,scenes9,realms75,channels9,scrolls9,heart22,starting:state.builds,
-      maps:levels.map(l=>({start:l.start,end:l.end,things:l.things,lines:l.lines}))
+      maps:levels.map(l=>({start:l.start,end:l.end,things:l.things,lines:l.lines,samples:l.samples,secret:l.secret,door:l.door}))
     },(k,v)=>k==="edges"?undefined:v))""")
     print(result['starting'],result['names'],list(result['maps'][0]['lines'][0]),result['gear'][0],result['bagItems'][0])
     print({k:len(v) for k,v in result.items()})
