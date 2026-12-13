@@ -10,7 +10,7 @@ function hud(){
 
  $('whoName').textContent=people[state.hero];
  if(faces[state.hero]&&$('portrait').dataset.who!=state.hero){$('portrait').src=faces[state.hero];$('portrait').dataset.who=state.hero}$('portrait').alt=people[state.hero];
- $('devBtn').textContent=inLab?'开发者 · 管理':'开发者模式';$('devBtn').classList.toggle('on',inLab);
+ $('devBtn').textContent=inLab?'开发者 · 管理':'开发者模式';$('devBtn').classList.toggle('on',inLab);$('devBtn').hidden=!inLab;
  $('lv').textContent='Lv. '+state.lv;
  $('exp').textContent='EXP '+state.xp+' / '+need();
  for(let [id,v,max] of [['hp',state.hp,hpMax()],['mp',state.mp,mpMax()],['xp',state.xp,need()]]){
@@ -28,11 +28,14 @@ function modal(type,title,html){
  $('panel').innerHTML='<button class="close" aria-label="关闭" data-do="close">×</button><h2>'+title+'</h2>'+html;
  $('panel').scrollTop=0
 }
+let menuOrigin=false;
 function closePanel(){
  if(guide15?.step===2&&mode==='lesson15')return quitGuide15(false);
  if(mode==='title15'){titleOrigin15=false;startSeen15=true;try{sessionStorage.setItem(hint15,'1')}catch{}}
  if(titleOrigin15&&['manual','listen12','slots7'].includes(mode))return welcome15();
  titleOrigin15=false;
+ if(menuOrigin&&mode!=='sysMenu'){menuOrigin=false;return systemMenu()}
+ menuOrigin=false;
  if(mode==='field'||mode==='fight')return;hideTip();endDrag();$('panel').onchange=null;
  $('veil').hidden=true;mode='field';$('panel').innerHTML='';stop();hud()
 }
@@ -54,6 +57,57 @@ let tab=0;
 function settings(){
  modal('settings','云岫寻踪','<div class="sub">灯影拾年 25.0　·　'+(saveOK?'探索进度自动保存在本机浏览器':'浏览器存储不可用，本次进度仅在当前页保留')+'</div><div class="actions">'+btn('comfort24','舒适设置',true)+btn('slots','存档与回退')+'</div><div class="help"><p><b>音律</b>　I 试听场景曲，调节乐曲、音效和环境声。右上角音符可一键静音。</p><p><b>栖云</b>　F 回洞府。点灵兽谱追踪灵兽，备一枚凝露丹。B 选装备，琢玉阁可洗练与觉醒。</p><p><b>寒渊</b>　R 进入蛟龙挑战。合击按 V，战诀内查看弱点与连锁。演练不消耗正式进度。</p><p><b>问道</b>　序章后按 Y 查看章节。按 U 管理境界、经脉及流派。新式领悟后需配置进六个出战位。突破大境前请先将该角色编入队伍。</p><p><b>云桥</b>　C 入镇，N 开始序章或追踪委托。点击地名行走进门，空格交谈。点时辰候时。</p><p><b>探路</b>　WASD 或方向键移动，Shift 加速。点击道路自动行走，靠近目标按空格互动，也可直接走到目标上。</p><p><b>秘境</b>　J 进出四层秘境，G 寻路，M 查看地图与迷雾，＋/− 缩放雷达。点亮两座机关，进入密道取印。绕后接敌可抢先行动。</p><p><b>寻灵</b>　在听泉谷和丹枫渡各点亮两座灵台，从北侧山门进入下一境。在望月台击败玄霄麟。</p><p><b>修行</b>　按 T 编队，身法越高出手越快。点选敌人后施术，单体治疗先选技能再点队友。点亮灵台、升级和返回入口都能回满状态。</p><p><b>装备</b>　点击选中，双击穿戴，或拖至人物。星砂可用于打造和强化，战胜幻境镜像可反复赚取。套装以穿在同一人身上的件数为准。</p><p><b>标准手柄</b>　左摇杆移动，RB 加速，A 互动，B 返回，X 行记，Y 城镇。战斗中方向键出前四式，LB / RT 出五六式，A 普攻，X 自动，Y 倍速，RB 换目标。</p><p><b>快捷键</b>　M 地图　B 装备　Q 换人　F2 开发者　Esc 返回　T 队伍　1–6 仙术　空格普攻　A 自动　X 倍速</p></div><div class="actions">'+btn('listen12','栖云曲集 · I')+btn('eco75',eco75?'省电 · 30 帧':'画质 · 流畅')+btn('manual','操作手册')+(inLab?'':btn('teach15','实景教学')+btn('home15','回到封面'))+btn('slots','存档管理')+btn('team','队伍与仙术')+btn('dev','开发者模式')+btn('camp','回本境入口')+btn('export','导出存档')+btn('import','导入存档')+btn('reset','重新开始')+btn('close','继续探索',true)+'</div>')
 }
+function systemMenu(){
+ menuOrigin=false;rememberLead();syncParty();
+ const joined=joinedHeroes(),place=street()?(places8[tale().room]||'云桥镇'):names[state.area];
+ const nav=[
+  ['sys_team','队伍 · 编队',true],
+  ['sys_bag','装备 · 换装',true],
+  ['sys_arts','仙术 · 技能',true],
+  ['sys_grow','修行 · 心诀',gateOpen('grow')],
+  ['sys_log','行记 · 任务',true],
+  ['sys_map','山河 · 地图',true],
+  ['sys_town','云桥 · 城镇',!street()],
+  ['sys_house','栖云 · 洞府',gateOpen('house')],
+  ['sys_music','音律 · 曲集',true],
+  ['sys_settings','系统 · 设置',true],
+  ['sys_slots','存档 · 读档',true],
+  ['sys_home','回到封面',!inLab]
+ ].filter(([,on])=>on).map(([k,label])=>'<button data-do="'+k+'">'+label+'</button>').join('');
+ const cards=joined.map(i=>{
+  const [hp,mp]=vitals(i),v=totals(state.builds[i]),w=state.builds[i][0],a=state.builds[i][1];
+  const tag=i===state.hero?'领队':state.party.includes(i)?'出战':'候补';
+  const bench=joined.filter(j=>!state.party.includes(j));
+  const swapBtn=state.party.includes(i)?(i!==state.hero&&bench.length?'<button class="miniBtn" data-do="sysSwap_'+i+'">换下</button>':''):'<button class="miniBtn" data-do="sysSwapIn_'+i+'">出战</button>';
+  return '<div class="sysHero'+(i===state.hero?' lead':'')+'"><img src="'+faces[i]+'" alt="'+people[i]+'"><div class="sysHeroInfo"><div class="sysHeroHead"><b>'+people[i]+'</b><small>'+roles[i]+' · '+elText(affinity[i])+'</small><em>'+tag+'</em></div>'
+   +bar4('精',hp,v[2],'#e5484d')+bar4('神',mp,v[3],'#3e8ef7')+bar4('经验',state.xp,need(),'#f5c542')
+   +'<div class="sysAttrs"><span>攻 '+v[0]+'</span><span>防 '+v[1]+'</span><span>身法 '+speedOf(i)+'</span><span>'+gear[w][0]+' · '+gear[a][0]+'</span></div>'
+   +'<div class="sysHeroOps">'+(i===state.hero?'':'<button class="miniBtn" data-do="sysLead_'+i+'">领队</button>')+swapBtn+'<button class="miniBtn" data-do="sysBag_'+i+'">换装</button><button class="miniBtn" data-do="sysArts_'+i+'">仙术</button></div></div></div>'
+ }).join('');
+ const head='<div class="lead14"><span>'+place+'　·　'+time8()+' '+skies8[weather8()]+'</span><span>铜钱 '+stock().cash+'　星砂 '+state.dust+'　凝露丹 '+state.herb+'</span></div>';
+ modal('sysMenu','云岫寻踪 · 系统',head+'<div class="sysGrid"><aside class="sysNav">'+nav+'</aside><section class="sysCards">'+cards+'</section></div><div class="actions">'+btn('sys_drawer','百事一览')+btn('close','返回旅途',true)+'</div>')
+}
+function sysAction(key){
+ if(key==='sys_team'){menuOrigin=true;teamPanel();return true}
+ if(key==='sys_bag'){menuOrigin=true;bag();return true}
+ if(key==='sys_arts'){menuOrigin=true;artsWheel4(state.hero);return true}
+ if(key==='sys_grow'){menuOrigin=true;growAction('grow9');return true}
+ if(key==='sys_log'){menuOrigin=true;log8();return true}
+ if(key==='sys_map'){menuOrigin=true;street()?map8():worldMap();return true}
+ if(key==='sys_town'){closePanel();town();return true}
+ if(key==='sys_house'){menuOrigin=true;cottage11();return true}
+ if(key==='sys_music'){menuOrigin=true;soundMenu12();return true}
+ if(key==='sys_settings'){menuOrigin=true;settings();return true}
+ if(key==='sys_slots'){menuOrigin=true;slotsMenu();return true}
+ if(key==='sys_drawer'){menuOrigin=true;drawer15();return true}
+ if(key==='sys_home'){welcome15();return true}
+ if(key.startsWith('sysLead_')){changeLead(+key.slice(8));systemMenu();return true}
+ if(key.startsWith('sysBag_')){menuOrigin=true;changeLead(+key.slice(7));bag();return true}
+ if(key.startsWith('sysArts_')){menuOrigin=true;artsWheel4(+key.slice(8));return true}
+ if(key.startsWith('sysSwap_')){const id=+key.slice(8),bench=joinedHeroes().find(j=>!state.party.includes(j));if(bench!=null){state.party[state.party.indexOf(id)]=bench;syncParty();save();systemMenu()}return true}
+ if(key.startsWith('sysSwapIn_')){const id=+key.slice(10);if(state.party.length<3)state.party.push(id);else state.party[state.party.length-1]=id;syncParty();save();systemMenu();return true}
+ return false
+}
 function finale(){
  modal('end','三境归晴','<p class="gold">玄霄麟俯首，天门重开。<br>'+people[state.hero]+'回望来路，山下已是万家灯火。</p><div class="info"><b>等级 '+state.lv+'</b><b>遭遇 '+count(o=>o.type>=4&&o.type<=7)+' / '+levels.flatMap(l=>l.things).filter(enemy).length+'</b><b>寻宝 '+count(o=>o.type===8)+' / 7</b></div><p class="sub">已保存通关进度。可从南侧归途返回，继续探索。</p><div class="actions">'+btn('reset','再游三境')+btn('close','继续探索',true)+'</div>')
 }
@@ -66,7 +120,7 @@ $('veil').onclick=e=>{
  if(key.startsWith('study22_')&&!gateOpen('manuals'))return gateFlash('manuals');
  if(key==='practice7')titleOrigin15=false;
  if(key==='eco75')return setEco75();
- if(action25(key)||action24(key)||action23(key)||action22(key)||action21(key)||lanternAction20(key)||action19(key)||action18(key)||action17(key)||action16(key)||nav15(key)||seasonAction14(key)||tidesAction13(key)||action12(key)||estateAction11(key)||action10(key)||chronicleAction(key)||growAction(key)||storyAction8(key)||workshopAction(key)||lifeAction(key)||journeyAction(key)||partyAction(key)||labAction(key)||wardAction(key))return;
+ if(sysAction(key)||action25(key)||action24(key)||action23(key)||action22(key)||action21(key)||lanternAction20(key)||action19(key)||action18(key)||action17(key)||action16(key)||nav15(key)||seasonAction14(key)||tidesAction13(key)||action12(key)||estateAction11(key)||action10(key)||chronicleAction(key)||growAction(key)||storyAction8(key)||workshopAction(key)||lifeAction(key)||journeyAction(key)||partyAction(key)||labAction(key)||wardAction(key))return;
 
  if(key.startsWith('equip')){wear(+key.slice(5));closePanel()}
  if(key==='heal'&&potion()){save();hud();bag(tab,selected);flash('已服用凝露丹')}
@@ -75,7 +129,8 @@ $('veil').onclick=e=>{
  if(key==='confirm'){snap24('重新开始前',state);state=migrate(fresh());tab=0;closePanel();travel(0)}
  if(key==='finish')finale()
 }
-$('profile').onclick=$('bagBtn').onclick=()=>bag();
+$('profile').onclick=$('sysBtn15').onclick=()=>systemMenu();
+$('bagBtn').onclick=()=>bag();
 $('quest').onclick=$('mini').onclick=$('mapBtn').onclick=()=>worldMap();
 $('settings').onclick=settings;$('action').onclick=()=>interact(nearby);
 $('sound').onclick=()=>{enable12(!musicOn);

@@ -56,7 +56,7 @@ addEventListener('keydown',e=>{
   else if(!['reset','slotConfirm','confirmSale','restoreSave','swap13','pact13','rewind13'].includes(mode)&&(c==='Space'||c==='Enter')){e.preventDefault();$('panel').querySelector('.primary')?.click()}
   return
  }
- if(c==='Escape')settings();
+ if(c==='Escape')systemMenu();
  if(c==='KeyB')bag();
  if(c==='KeyM')worldMap();
  if(c==='Space')interact(nearby)

@@ -123,3 +123,27 @@ kbd{border-radius:0;border-color:#8a6f3e}
 .member{background:linear-gradient(180deg,#0d262bd9,#050f14e6);border:1px solid #c9a45c88;border-radius:.9em .9em .3em .3em;padding:.55em .7em;box-shadow:0 8px 22px #000a}
 .member img{border-radius:50% 50% .3em .3em;border:1px solid #d9b977}
 .tag{background:linear-gradient(90deg,transparent,#0a2426cc 25%,#0a2426cc 75%,transparent)!important;padding:.18em 1em!important;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
+/* 探索HUD收拢：去页游按钮，只保留状态、目标、地名、小地图与左下系统菜单钮 */
+#explore nav,#partyBtn,#trails,#quickbar15,#lifeNav,#tips{display:none!important}
+#sysBtn15{position:absolute;left:1.5em;bottom:1.5em;padding:.45em 1.15em;background:linear-gradient(90deg,#0a2426e6,#050f14cc);border:1px solid #c9a45caa;color:#ffeec2;font-size:.92em;letter-spacing:.14em;box-shadow:0 4px 16px #0009}
+#sysBtn15 small{color:#9fc6bd;margin-left:.35em;font-size:.8em}
+#sysBtn15:hover{border-color:#ffe2aa;color:#fff7dc}
+/* Esc 仙剑式系统总菜单 */
+article.sysMenu{width:min(94vw,66em);max-height:90vh;overflow:auto;padding:1.4em 1.6em}
+.sysGrid{display:grid;grid-template-columns:12em 1fr;gap:1.1em;margin:.8em 0}
+.sysNav{display:flex;flex-direction:column;gap:.32em}
+.sysNav button{text-align:left;padding:.48em .85em;background:#08181fcc;border:1px solid #8a6f3e88;color:#e8d9ae;letter-spacing:.12em}
+.sysNav button:hover{border-color:#ffe2aa;color:#fff3c8;background:#1a2c22cc;box-shadow:inset 3px 0 0 #d9b977}
+.sysCards{display:flex;flex-direction:column;gap:.65em}
+.sysHero{display:grid;grid-template-columns:5.2em 1fr;gap:.85em;padding:.65em .8em;background:linear-gradient(90deg,#0d242ad9,#071419cc);border:1px solid #8a6f3e88;align-items:center}
+.sysHero.lead{border-color:#d9b977}
+.sysHero img{width:5.2em;height:6em;object-fit:cover;border:1px solid #c9a45c;border-radius:42% 42% .25em .25em}
+.sysHeroHead{display:flex;align-items:baseline;gap:.55em;margin-bottom:.3em}
+.sysHeroHead b{font-size:1.08em;color:#ffeec2}
+.sysHeroHead small{color:#9fc6bd}
+.sysHeroHead em{margin-left:auto;font-style:normal;font-size:.78em;padding:.1em .5em;border:1px solid #c9a45c88;color:#ffe2aa}
+.sysAttrs{display:flex;flex-wrap:wrap;gap:.8em;font-size:.82em;color:#cbbd97;margin:.3em 0 .4em}
+.sysHeroOps{display:flex;flex-wrap:wrap;gap:.35em}
+.miniBtn{padding:.22em .65em;font-size:.78em;background:#0d2027cc;border:1px solid #8a6f3e;color:#e8d9ae}
+.miniBtn:hover{border-color:#ffe2aa;color:#fff3c8;background:#1a2c22cc}
+@media(max-width:760px){.sysGrid{grid-template-columns:1fr}.sysNav{display:grid;grid-template-columns:repeat(3,1fr)}.sysHero{grid-template-columns:4em 1fr}.sysHero img{width:4em;height:4.6em}}
