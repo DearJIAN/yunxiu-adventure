@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), ctx=$('field').getContext('2d'), images
 const gear=[
  ['竹影剑',0,0],['素云袍',1,0],['青绳结',2,0],
  ['溪光剑',0,6],['流泉衣',1,4],['枫露佩',2,38],['赤霞剑',0,13],['栖霞袍',1,8],['月魄剑',0,20],['天心玉',2,76]
-],slots=['佩剑','衣袍','挂饰'],attrs=['攻击','防御','精上限'];
+],slots=['手持','衣甲','饰物'],attrs=['攻击','防御','精上限'];
 const titles=['','','','','霜尾狐','青芽灵','赤羽鸾','玄霄麟','宝箱','灵台','山门','灵莲','归途'];
 const legacyKey='yunxiu-adventure-v1',v4Key='yunxiu-adventure-v4',v5Key='yunxiu-adventure-v5',v6Key='yunxiu-adventure-v6',v7Key='yunxiu-adventure-v7',v75Key='yunxiu-adventure-v75',v8Key='yunxiu-adventure-v8',v9Key='yunxiu-adventure-v9',v10Key='yunxiu-adventure-v10',v11Key='yunxiu-adventure-v11',v12Key='yunxiu-adventure-v12',v13Key='yunxiu-adventure-v13',v14Key='yunxiu-adventure-v14',v15Key='yunxiu-adventure-v15',v16Key='yunxiu-adventure-v16',v17Key='yunxiu-adventure-v17',v18Key='yunxiu-adventure-v18',v19Key='yunxiu-adventure-v19',v20Key='yunxiu-adventure-v20',v21Key='yunxiu-adventure-v21',v22Key='yunxiu-adventure-v22',v23Key='yunxiu-adventure-v23',v24Key='yunxiu-adventure-v24',saveKey='yunxiu-adventure-v25';
 function fresh(){return {area:0,p:point(levels[0].start),lv:1,xp:0,hp:120,mp:42,owned:[0,1,2],wear:[0,1,2],herb:3,done:[[],[],[]],won:false,progress:{v:1,legacy:false,seen:[]}}}
@@ -98,7 +98,7 @@ function note(freq,len=.65,volume=.065,delay=0){
 function chime(){[523,659,784,1046].forEach((n,i)=>note(n,.8,.06,i*.09))}
 // 六个装备位；队伍共享背包、等级和进度，各自记录穿戴方案。
 gear.push(['竹心冠',3,0],['冰魄冠',3,18],['丹凤冠',3,36],['轻竹履',4,0],['踏浪靴',4,12],['逐日靴',4,25],['青竹披',5,0],['云涛氅',5,3],['凤羽氅',5,6]);
-slots.push('发冠','足履','披风');attrs.push('神上限','移速 %','防御');
+slots.push('头饰','足履','肩背');attrs.push('神上限','移速 %','防御');
 const people=['沈听澜','林月棠','谢寒川','陆昭宁'],baseWear=[0,1,2,10,13,16],extraDrops=[null,null,null,11,14,17,12,15,18],facingText=['北','东北','东','东南','南','西南','西','西北'];
 const labKey=saveKey+'-lab',activeKey=labKey+'-active';
 let inLab=false,normalCopy,labCopy;

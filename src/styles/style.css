@@ -75,6 +75,7 @@ article.map{width:min(96vw,110vh);padding:1em 1.4em}
 @media(max-width:640px){:root{--ui:11px}.stats{width:13.4em}.name{font-size:1.12em}#exp{display:none}.location{top:8.5em;left:auto;right:.6em;transform:none;width:12em}.place{font-size:1.9em}nav button{width:3.35em}#quest{font-size:1em}.portrait{height:5em;width:5em}#mini{bottom:2em;right:1.5em}#action{bottom:14%}#toast{font-size:.96em;top:25%}#commands{display:grid;grid-template-columns:repeat(3,1fr);width:94%;gap:.55em;font-size:1.1em}#log{bottom:calc(5% + 11em)}.turn{top:10em}.enemy{width:13em;right:.6em}.enemy strong{font-size:1.14em}article{font-size:1.16em}.map h2{font-size:1.22em}.legend{gap:.2em .7em}h2:before,h2:after{margin:0 .4em}}
 @media(max-height:480px) and (min-width:641px){:root{--ui:10px}article.map{width:94vh}#mini{font-size:.78em}#quest{top:8.5em}#log{bottom:calc(4.2% + 4.8em)}}
 .tile{display:inline-block;background-repeat:no-repeat;aspect-ratio:1;flex-shrink:0;vertical-align:middle}
+.tile.wardrobe{background-image:var(--wardrobe);background-size:1200% 1200%}
 .items{background-image:var(--items);background-size:400% 300%}
 .skills{background-image:var(--skills);background-size:300% 200%;border-radius:50%}
 article.bag{width:min(94vw,55em);background:radial-gradient(ellipse at top left,#275865,#112e36 53%,#0b2129);padding:1.3em 1.75em}

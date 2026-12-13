@@ -3,18 +3,14 @@
 const faces=[],tiles=new Map();
 const canvasOf=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const rgb=i=>relic[i].color.match(/\w\w/g).map(x=>parseInt(x,16));
-function trimInfo(i){
- let j=gear[i][1],a=relic[i].type,idx=j===0?a:j<3?j*4+Math.min(2,a):(j-3)*3+Math.min(2,a);
- return {idx,kind:j>2?'finery':'items',cols:j>2?3:4}
-}
 function gearIcon(i){
- let {idx,kind,cols}=trimInfo(i);
- return '<span aria-hidden="true" class="tile '+kind+'" style="background-position:'+idx%cols*100/(cols-1)+'% '+Math.floor(idx/cols)*50+'%;filter:hue-rotate('+relic[i].turn+'deg)"></span>'
+ const n=relic[i].art;
+ return '<span aria-hidden="true" class="tile wardrobe" style="background-position:'+n%12*100/11+'% '+Math.floor(n/12)*100/11+'%"></span>'
 }
 function jewel(i){
  if(!tiles.has(i)){
-  let {idx,kind,cols}=trimInfo(i),img=images[kind],size=img.width/cols,cv=canvasOf(320,320),c=cv.getContext('2d');
-  c.filter='hue-rotate('+relic[i].turn+'deg)';c.drawImage(img,idx%cols*size,Math.floor(idx/cols)*size,size,size,0,0,320,320);tiles.set(i,cv)
+  const n=relic[i].art,img=images.wardrobe,size=img.width/12,cv=canvasOf(320,320);
+  cv.getContext('2d').drawImage(img,n%12*size,Math.floor(n/12)*size,size,size,0,0,320,320);tiles.set(i,cv)
  }
  return tiles.get(i)
 }

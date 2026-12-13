@@ -4,7 +4,7 @@ function initLife(s){
  const a=s.life||{},kills=[4,5,6,7].map((k,j)=>lifeNum(a.kills?.[j],levels.reduce((sum,l,i)=>sum+l.things.filter(o=>o.type===k&&s.done[i].includes(o.id)).length,0)));
  s.life={cash:lifeNum(a.cash,180),leaf:lifeNum(a.leaf),ore:lifeNum(a.ore),fights:lifeNum(a.fights,kills.reduce((x,y)=>x+y,0)),kills,
   brewed:lifeNum(a.brewed),made:lifeNum(a.made),picked:lifeNum(a.picked),sold:lifeNum(a.sold),
-  collection:[...new Set([...surveyed(a.collection,120),...s.owned])],quests:Array.from({length:7},(_,i)=>[1,2].includes(a.quests?.[i])?a.quests[i]:0),
+  collection:[...new Set([...surveyed(a.collection,gear.length),...s.owned])],quests:Array.from({length:7},(_,i)=>[1,2].includes(a.quests?.[i])?a.quests[i]:0),
   awards:surveyed(a.awards,12),timers:Array.from({length:28},(_,i)=>Math.min(lifeNum(a.timers?.[i]),Math.ceil(s.elapsed)+60))}
 }
 const bagItems=[
@@ -121,8 +121,8 @@ function shop(i=shopIndex){
  let html='';
  if(i===0)html=row(glyph(7),'客栈歇息','全队精、神回满',control('rest7','20 铜钱',l.cash<20));
  if(i===2){
-  const ids=[3,4,5,6,7,8,9,54,60,78,84,96,108,114];
-  html='<p class="sub">每件消耗青晶矿 × 2，另付工钱。其他装备可在行囊用星砂打造。</p>'+ids.map(j=>row(gearIcon(j),gear[j][0],statText(gear[j][1],value(j)),control('make7_'+j,owned(j)?'已持有':price(j)*2+' 铜钱',owned(j)||l.ore<2||l.cash<price(j)*2))).join('')
+  const ids=[3,4,5,6,7,8,9,54,60,78,84,96,108,114,...suits.slice(20).filter(s=>s.q<=gearQualityCap()).flatMap(s=>s.ids)];
+  html='<p class="sub">每件消耗青晶矿 × 2，另付工钱。其他装备可在行囊用星砂打造。</p>'+ids.map(j=>row(gearIcon(j),gear[j][0],statText(gear[j][1]===5?1:gear[j][1],value(j))+' · '+side(j),control('make7_'+j,owned(j)?'已持有':price(j)*2+' 铜钱',owned(j)||l.ore<2||l.cash<price(j)*2))).join('')
  }
  if(i===4)html=row(itemIcon4(0),'购买凝露丹 × 1','单人恢复 90 精、24 神',control('medicine','25 铜钱',l.cash<25))
   +row(glyph(8),'炼制凝露丹 × 2','月露草 × 2',control('brew','8 铜钱',l.cash<8||l.leaf<2))
@@ -171,7 +171,7 @@ function codexBook(section=0,k=0){
   body='<div class="actions">'+btn('set7_'+(k+19)%20,'‹')+'<b>'+s.name+'　'+(k+1)+' / 20</b>'+btn('set7_'+(k+1)%20,'›')+'</div>'+s.ids.map(i=>'<div class="line7">'+gearIcon(i)+'<div style="color:'+quality(i)+'">'+gear[i][0]+'<small>'+slots[gear[i][1]]+'　'+statText(gear[i][1],value(i))+'　'+relic[i].fx.map(([j,n])=>statText(j,n)).join(' ')+'</small></div>'+control('inspect7_'+i,owned(i)?'已持有':stock().collection.includes(i)?'曾收集':'查看打造')+'</div>').join('')
  }
  if(section===2)body=medals().map(([name,n,m],i)=>'<div class="line7">'+glyph(i*2)+'<div>'+name+'<small>'+Math.min(n,m)+' / '+m+'　'+['胜利','胜利','装备种类','强化等级','采集','炼药','锻造','出售','探索率','秘境','主线首领','交付委托'][i]+'</small></div>'+control('medal7_'+i,stock().awards.includes(i)?'已领取':'领 20 星砂',stock().awards.includes(i)||n<m)+'</div>').join('');
- modal('codex7','云岫万物志','<div class="actions">'+['怪物图鉴','装备 '+stock().collection.length+'/120','成就 '+stock().awards.length+'/12'].map((n,i)=>btn('book7_'+i,n,i===section)).join('')+'</div><div class="list7">'+body+'</div>'+backTown())
+ modal('codex7','云岫万物志','<div class="actions">'+['怪物图鉴','装备 '+stock().collection.length+'/'+gear.length,'成就 '+stock().awards.length+'/12'].map((n,i)=>btn('book7_'+i,n,i===section)).join('')+'</div><div class="list7">'+body+'</div>'+backTown())
 }
 const slotKey=i=>(inLab?labKey:saveKey)+'-slot'+i;
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)))}catch{return null}}

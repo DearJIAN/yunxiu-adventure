@@ -7,9 +7,9 @@ function init75(s){
  const w=s.workshop={rank:number(a.rank,9),points:number(a.points,9999),hour:number(a.hour,1439,390),rate:number(a.rate,60,2),sky:number(a.sky,4),gear:{}};
  initLabTools(a,w);
  for(let k of ['allSkills','instant','monitor','nav','collide','triggers'])w[k]=a[k]===true;
- for(let i=0;i<120;i++){
+ for(let i=0;i<gear.length;i++){
   const b=a.gear?.[i];if(!b||!legal75(b.name))continue;
-  w.gear[i]={name:legal75(b.name),q:number(b.q,5),s:number(b.s,19),value:number(b.value,9999),fx:Array.isArray(b.fx)?b.fx.slice(0,3).map(x=>[number(x?.[0],12),number(x?.[1],999)]):[]}
+  w.gear[i]={name:legal75(b.name),q:number(b.q,5),s:number(b.s,suits.length-1),value:number(b.value,9999),fx:Array.isArray(b.fx)?b.fx.slice(0,3).map(x=>[number(x?.[0],12),number(x?.[1],999)]):[]}
  }
 }
 function bind75(){

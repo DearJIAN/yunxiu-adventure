@@ -3,7 +3,7 @@ let selected=0,comparing=false,ownedOnly=false,dragId=null,pending=null;
 const owned=i=>state.owned.includes(i);
 const side=i=>[...relic[i].fx,...added11(i)].map(([k,n])=>statText(k,n)).join('　');
 const plusName=i=>gear[i][0]+(up(i)?' +'+up(i):'');
-const rank=i=>ranks[relic[i].q]+'品';
+const rank=i=>suits[relic[i].s].name;
 function preview(i){
  let ids=[...state.wear];ids[gear[i][1]]=i;return ids
 }
@@ -20,7 +20,7 @@ function setNotes(i){
 }
 function explain(i){
  const {s,el}=relic[i],j=gear[i][1],d=value(i)-bonus(j);
- return '<div class="focusItem">'+sigil(i)+'<div><strong style="color:'+quality(i)+'">'+plusName(i)+'</strong><div>'+rank(i)+' · '+disciplines[el]+'系 · '+slots[j]+'　'+(state.wear[j]===i?'已穿戴':owned(i)?'已收集':'可打造')+'</div></div></div><div class="mainValue">'+statText(j===5?1:j,value(i))+'<span class="'+(d<0?'down':'mint')+'">'+(d?(d>0?'↑ ':'↓ ')+Math.abs(d)+unit(j===5?1:j):'')+'</span></div><div class="affixes">'+side(i)+'</div>'
+ return '<div class="focusItem">'+sigil(i)+'<div><strong style="color:'+quality(i)+'">'+plusName(i)+'</strong><div>'+disciplines[el]+'系 · '+slots[j]+'　'+(state.wear[j]===i?'已穿戴':owned(i)?'已收集':'可打造')+'</div></div></div><div class="mainValue">'+statText(j===5?1:j,value(i))+'<span class="'+(d<0?'down':'mint')+'">'+(d?(d>0?'↑ ':'↓ ')+Math.abs(d)+unit(j===5?1:j):'')+'</span></div><div class="affixes">'+side(i)+'</div>'
 }
 function hideTip(){if($('gearTip'))$('gearTip').hidden=true}
 function moveTip(e){
@@ -135,6 +135,6 @@ function uploadSave(){
 
 
 function check24(s){let ok=(v,max=1e6)=>Number.isInteger(v)&&v>=0&&v<=max;
-   if(!ok(s.area,6)||!ok(s.hero,3)||!ok(s.lv,99)||!s.lv||!ok(s.heading,7)||![s.xp,s.hp,s.mp,s.herb,s.dust,s.pace].every(v=>ok(v,1e9))||!s.hp||s.pace<50||s.pace>300||![s.p.x,s.p.y].every(Number.isFinite)||s.p.x<0||s.p.x>1536||s.p.y<0||s.p.y>1024||!Array.isArray(s.done)||![3,7].includes(s.done.length)||s.done.some(a=>!Array.isArray(a)||a.some(i=>!ok(i)))||!Array.isArray(s.plus)||s.plus.length!==4||!s.plus.every(v=>ok(v))||!Array.isArray(s.owned)||s.owned.some(i=>!ok(i,119))||!Array.isArray(s.builds)||s.builds.some(a=>!Array.isArray(a)||a.some(i=>!ok(i,119)))||!s.forge||typeof s.forge!=='object'||Object.values(s.forge).some(v=>!ok(v,15)))throw Error();
-   if(Array.isArray(s.forge)||!Number.isFinite(s.p.x+s.p.y)||Object.keys(s.forge).some(k=>!/^\d+$/.test(k)||+k>=120))throw Error();
+   if(!ok(s.area,6)||!ok(s.hero,3)||!ok(s.lv,99)||!s.lv||!ok(s.heading,7)||![s.xp,s.hp,s.mp,s.herb,s.dust,s.pace].every(v=>ok(v,1e9))||!s.hp||s.pace<50||s.pace>300||![s.p.x,s.p.y].every(Number.isFinite)||s.p.x<0||s.p.x>1536||s.p.y<0||s.p.y>1024||!Array.isArray(s.done)||![3,7].includes(s.done.length)||s.done.some(a=>!Array.isArray(a)||a.some(i=>!ok(i)))||!Array.isArray(s.plus)||s.plus.length!==4||!s.plus.every(v=>ok(v))||!Array.isArray(s.owned)||s.owned.some(i=>!ok(i,gear.length-1))||!Array.isArray(s.builds)||s.builds.some(a=>!Array.isArray(a)||a.some(i=>!ok(i,gear.length-1)))||!s.forge||typeof s.forge!=='object'||Object.values(s.forge).some(v=>!ok(v,15)))throw Error();
+   if(Array.isArray(s.forge)||!Number.isFinite(s.p.x+s.p.y)||Object.keys(s.forge).some(k=>!/^\d+$/.test(k)||+k>=gear.length))throw Error();
    return migrate(s)}

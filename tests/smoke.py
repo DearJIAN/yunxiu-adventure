@@ -37,7 +37,10 @@ def check_game(page, url, downloads):
     page.wait_for_load_state("load")
     assert not errors, errors
     page.wait_for_function("gameReady", timeout=25000)
-    assert page.evaluate("Object.keys(images).length === 88")
+    assert page.evaluate("Object.keys(images).length === 89")
+    assert page.evaluate("""gear.length === 144 && new Set(gear.map(g=>g[0])).size === gear.length &&
+        new Set(gear.map((_,i)=>gearIcon(i))).size === gear.length &&
+        relic.every((r,i)=>suits[r.s].ids[gear[i][1]]===i && r.art===r.s*6+gear[i][1])""")
     assert page.evaluate("""() => {
         const grid = document.createElement('div');
         grid.innerHTML = bagItems.map(it => itemIcon4(it.id)).join('');

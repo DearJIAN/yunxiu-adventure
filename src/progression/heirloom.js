@@ -25,7 +25,7 @@ function init11(s){
  s.house={letters,items,gems:gems11.map((_,i)=>Math.min(99999,lifeNum(h.gems?.[i],1))),pets,follows,
   scent:clamp11(h.scent,999),finds:clamp11(h.finds),slots,visitors:surveyed(h.visitors,4).slice(0,2),
   decor:[...new Set([0,1,...surveyed(h.decor,6)])],focus:Math.min(6,lifeNum(h.focus,2)),
-  pots:[0,1,2].map(i=>clamp11(h.pots?.[i],3)),harvest:clamp11(h.harvest),practice:clamp11(h.practice),altar:surveyed(h.altar,120).filter(i=>items[i]?.star).slice(0,3)}
+  pots:[0,1,2].map(i=>clamp11(h.pots?.[i],3)),harvest:clamp11(h.harvest),practice:clamp11(h.practice),altar:surveyed(h.altar,gear.length).filter(i=>items[i]?.star).slice(0,3)}
 }
 const piece11=i=>estate().items[i],sealed11=i=>!!piece11(i)?.lock;
 function roll11(i,exclude=[]){
@@ -65,7 +65,7 @@ const trash11=()=>state.owned.filter(i=>saleable(i)&&!up(i)&&relic[i].q<=2&&piec
 const dust11=ids=>ids.reduce((n,i)=>n+Math.max(2,Math.floor(price(i)*.55+up(i)*2)),0);
 function melt11(ids){
  if(!ids.length)return flash('没有可分解的闲置装备');
- modal('smelt11','分解确认','<p>下列装备将被分解，随机词条和强化会清除，镶嵌的宝石自动返回。图鉴记录保留。</p><p class="sub">'+ids.map(plusName).join('　·　')+'</p><p class="gold">可得星砂 '+dust11(ids)+'</p><div class="actions">'+btn('forge11_'+selected,'保留')+btn('melt11_'+(ids.length===1?ids[0]:120),'分解 '+ids.length+' 件',true)+'</div>')
+ modal('smelt11','分解确认','<p>下列装备将被分解，随机词条和强化会清除，镶嵌的宝石自动返回。图鉴记录保留。</p><p class="sub">'+ids.map(plusName).join('　·　')+'</p><p class="gold">可得星砂 '+dust11(ids)+'</p><div class="actions">'+btn('forge11_'+selected,'保留')+btn('melt11_'+(ids.length===1?ids[0]:gear.length),'分解 '+ids.length+' 件',true)+'</div>')
 }
 function forge11(i){
  if(!owned(i))return;
@@ -77,7 +77,7 @@ function forge11(i){
  const hint=starAble11(i)?p.star===3?'神器已觉醒至三重':up(i)<5?'强化至 +5 后可觉醒':p.star===2?'最后一重需龙鳞与霜角各一':'每重需龙鳞一枚，寒渊胜利可得':'橙、红装备与飞霜剑可觉醒';
  const value=p.roll.map(([k,a])=>statText(k,a)).join('　');
  const same=state.wear.filter(j=>relic[j].s===s&&piece11(j).gem===gem&&gem>=0).length;
- modal('forge11','琢玉阁',wallet()+'<div class="temple11"><div class="forgeSide11"><div class="show11 '+(p.star?'divine11':'')+'">'+sigil(i)+'</div><h3 style="color:'+quality(i)+'">'+plusName(i)+'</h3><p>'+rank(i)+' · '+r.name+'套装　'+(p.star?'觉醒 '+p.star+' 重':'')+'</p><p>穿戴预览</p><div class="preview11">'+description+'</div><div class="actions">'+btn('lock11',p.lock?'已收藏 · 解锁':'锁定收藏')+control('scrap11','分解此件',!saleable(i))+'</div><p class="sub">'+hint+'</p>'+control('star11','觉醒 · 龙鳞 '+resonance().scale+'　霜角 '+resonance().horn,!starAble11(i)||p.star>=3||up(i)<5||!resonance().scale||p.star===2&&!resonance().horn)+'</div><div class="forgeBody11"><h3>天工词条</h3><p class="gold">'+(value||'老装备可免费开光，紫品及以上有两条属性。')+'</p>'+control('wash11',p.roll.length?'洗练预览 · '+fee+' 星砂':'免费开光',p.roll.length&&!inLab&&state.dust<fee)+'<h3>宝石镶嵌</h3><div class="gems11">'+sockets+'</div><p class="sub">点击宝石镶入或取下，替换无损。同套装每两件镶同一种宝石，额外激活一颗的属性。'+(gem<0?'当前未镶嵌。':'当前 '+gemName11(gem)+'，领队共鸣 '+Math.floor(same/2)+' 次。')+'</p><div class="actions">'+btn('quarry11','青晶矿 × 1 换随机宝石')+btn('house11','洞府')+'</div></div></div><div class="actions">'+control('trash11','一键分解闲置 · '+n+' 件',!n)+btn('backBag11','返回行囊',true)+'</div><small class="sub">批量仅选未强化、未镶嵌的白绿蓝装备。穿戴中、收藏、觉醒与保留装备均受保护。</small>')
+ modal('forge11','琢玉阁',wallet()+'<div class="temple11"><div class="forgeSide11"><div class="show11 '+(p.star?'divine11':'')+'">'+sigil(i)+'</div><h3 style="color:'+quality(i)+'">'+plusName(i)+'</h3><p>'+r.name+'套装　'+(p.star?'觉醒 '+p.star+' 重':'')+'</p><p>穿戴预览</p><div class="preview11">'+description+'</div><div class="actions">'+btn('lock11',p.lock?'已收藏 · 解锁':'锁定收藏')+control('scrap11','分解此件',!saleable(i))+'</div><p class="sub">'+hint+'</p>'+control('star11','觉醒 · 龙鳞 '+resonance().scale+'　霜角 '+resonance().horn,!starAble11(i)||p.star>=3||up(i)<5||!resonance().scale||p.star===2&&!resonance().horn)+'</div><div class="forgeBody11"><h3>天工词条</h3><p class="gold">'+(value||'老装备可免费开光，紫品及以上有两条属性。')+'</p>'+control('wash11',p.roll.length?'洗练预览 · '+fee+' 星砂':'免费开光',p.roll.length&&!inLab&&state.dust<fee)+'<h3>宝石镶嵌</h3><div class="gems11">'+sockets+'</div><p class="sub">点击宝石镶入或取下，替换无损。同套装每两件镶同一种宝石，额外激活一颗的属性。'+(gem<0?'当前未镶嵌。':'当前 '+gemName11(gem)+'，领队共鸣 '+Math.floor(same/2)+' 次。')+'</p><div class="actions">'+btn('quarry11','青晶矿 × 1 换随机宝石')+btn('house11','洞府')+'</div></div></div><div class="actions">'+control('trash11','一键分解闲置 · '+n+' 件',!n)+btn('backBag11','返回行囊',true)+'</div><small class="sub">批量仅选未强化、未镶嵌的基础装备（详见分解清单）。穿戴中、收藏、觉醒与保留装备均受保护。</small>')
 }
 let washPreview11=null;
 function craftAction11(k,v){
@@ -107,7 +107,7 @@ function craftAction11(k,v){
  else if(k==='scrap11'&&saleable(i)){melt11([i]);return true}
  else if(k==='trash11'){melt11(trash11());return true}
  else if(k==='melt11'&&mode==='smelt11'){
-  const list=v===120?trash11():saleable(v)?[v]:[],n=dust11(list);state.dust+=n;list.forEach(discard11);
+  const list=v===gear.length?trash11():saleable(v)?[v]:[],n=dust11(list);state.dust+=n;list.forEach(discard11);
   if(!owned(i))selected=state.wear[gear[i][1]];msg='分解 '+list.length+' 件 · 星砂 +'+n
  }else return false;
  save();hud();forge11(selected);chime();if(msg)flash(msg);return true
