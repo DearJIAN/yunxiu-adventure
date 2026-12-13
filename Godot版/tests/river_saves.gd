@@ -34,7 +34,7 @@ func run():
  altered.erase("quay")
  check(records.native(altered)==null,"modern save missing town data")
  altered=s.duplicate(true)
- altered.ext.story.room=14
+ altered.ext.story.room=d.places8.size()
  check(records.native(altered)==null,"no nonexistent street")
  altered=s.duplicate(true)
  altered.clock=1440

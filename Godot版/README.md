@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪 · Godot 版</h1>
-  <p><strong>29.0 云桥灯火 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
+  <p><strong>30.0 竹径归舟 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
   <p><a href="#快速启动">快速启动</a> · <a href="#游戏操作">游戏操作</a> · <a href="#存档与迁移">存档与迁移</a> · <a href="docs/shots/README.md">实机画面</a> · <a href="docs/CODE-MAP.md">代码地图</a></p>
 </div>
 
@@ -23,6 +23,12 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 ```
 
 游戏资源和逻辑完整保存在本目录。单独运行无需 HTML 服务、浏览器、Node.js、Python 或外部 MCP 服务。两版工程的关系见[仓库首页](https://github.com/DearJIAN/yunxiu-adventure/tree/main)。
+
+## 30.0 竹径归舟
+
+在听泉谷按 C 回云桥，按 M 切到东埠，点击「上山 · 竹径」。也能进水神庙，从庙后沿山道上去。走过荒祠，到水洞北边找天光，便能打开回镇近路。沿途两场战斗均可绕过。详见[路线、道具和存档](docs/notes/2026-12-14-trail30.md)。
+
+![听风竹径](docs/shots/2026-12-14/30_bamboo.webp)
 
 ## 云桥镇的一天
 
@@ -77,7 +83,7 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 
 | 文档 | 用途 |
 | --- | --- |
-| [版本变更](CHANGELOG.md) | 试行工程到 29.0 各阶段的内容与兼容性 |
+| [版本变更](CHANGELOG.md) | 试行工程到 30.0 各阶段的内容与兼容性 |
 | [工程结构](docs/ARCHITECTURE.md) | 运行顺序、场景切换、进度与存档 |
 | [代码地图](docs/CODE-MAP.md) | 查找入口函数、界面、战斗、玩法、数据表与对应测试 |
 | [模块开发与解耦](docs/MODULE-DEVELOPMENT.md) | 如何接入界面、临时挑战、资源和存档 |

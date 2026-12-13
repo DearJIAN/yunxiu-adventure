@@ -2,7 +2,7 @@ extends "res://systems/page.gd"
 ## 长街与东埠共用一张街巷图。图上的地点用真实门位寻路，营业时间由同一份日程判断。
 const TIMES=[390,720,1050,1230]
 const TIPS=["桥头担子冒着热气，方嫂在河边捶衣。","吴先生醒木一响，花馍也该出笼了。","炙鱼裹上荷叶，庙前的灯一盏盏系好。","桥下放灯，客栈灶上温着酒酿圆子。"]
-const PLACE_HINTS={1:"听书 · 同桌 · 住宿",4:"守灯人 · 委托",5:"锻造 · 认旧物",6:"街市买卖",7:"辨药 · 补给",8:"方家的织机",10:"一张未赎的票",11:"一壶旧事",12:"翻阅渡簿",13:"祈水 · 通往听泉谷"}
+const PLACE_HINTS={1:"听书 · 同桌 · 住宿",4:"守灯人 · 委托",5:"锻造 · 认旧物",6:"街市买卖",7:"辨药 · 补给",8:"方家的织机",10:"一张未赎的票",11:"一壶旧事",12:"翻阅渡簿",13:"上竹径 · 去听泉谷"}
 var pane="map"
 var side=0
 var selected=0
@@ -140,6 +140,7 @@ func draw():
   g.draw_line(card.position+Vector2(0,68),card.end,Color("ae9a704c"))
   g.hit(card,action)
  if side==1:
+  map_pin(Vector2(694,357),"水洞近路" if s.done.has("out30") else "上山 · 竹径",g.modules.trail30.go.bind(16,true) if s.done.has("out30") else g.modules.trail30.go.bind(14))
   map_pin(Vector2(552,500),"船夫周篙",visit_person.bind("boat"))
   choice("渡口 · 周篙",833,463,167,visit_person.bind("boat"))
   choice("去听泉谷",1012,463,167,river.exit_to_valley.bind(s.quay.search==3))

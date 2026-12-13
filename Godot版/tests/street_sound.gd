@@ -49,6 +49,15 @@ func run():
  g.elapsed+=3
  g.sync_music()
  check(channels[0].playing and channels[0].stream==music.sounds.clap29,"storyteller at noon")
+ g.modules.trail30.go(16)
+ g.sync_music()
+ var far=music.falls.volume_db
+ land.set_pos(Vector2(790,290))
+ g.sync_music()
+ check(music.falls.playing and music.falls.volume_db>far,"waterfall distance")
+ town.enter(1)
+ g.sync_music()
+ check(not music.falls.playing,"water stays in cave")
  music.chime("bell29")
  check(music.fx.any(func(node):return node.playing),"effect sounds")
  g.sound()

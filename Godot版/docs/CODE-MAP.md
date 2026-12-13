@@ -8,6 +8,7 @@
 
 | 玩家现象 | 第一处检查 | 再往下看 |
 | --- | --- | --- |
+| 山路入口、拾取、近路和战斗 | [trail.gd](../systems/trail.gd) 的 `install`、`places`、`act`、`talk` 和 `scenery` | [town.gd](../systems/town.gd) 共用道路、键鼠、镜头与交互，跑 `trail` 和 `street_sound` |
 | 游戏没进封面 | [启动器](../启动游戏.cmd)、[主场景](../valley.tscn)、[valley.gd](../valley.gd) 的 `_ready()` | [journey.gd](../journey.gd) 的 `init_game()` 读取表、构造模块、恢复自动档 |
 | 鼠标点偏或按键无响应 | [valley.gd](../valley.gd) 的 `_input()`、`_draw()` | [album.gd](../album.gd) 的 `hit()` 与 [page.gd](../systems/page.gd) 的 `click()`、`key()`，跑 `desktop`、`controls` |
 | 返回层级不对 | [journey.gd](../journey.gd) 的 `open_mode()`、`leave_mode()`、`resume_field()` | 仙册自有 `open_page()`、`back_page()`、`close_book()`，活动面板自有 `back()` |

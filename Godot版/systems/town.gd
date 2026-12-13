@@ -70,6 +70,9 @@ func actor(who,a,b,title,h,period=10.0):
 func populate():
  sites.clear()
  if room<0: return
+ if room>=14: return g.modules.trail30.places()
+ if room==13: add("mount30",Vector2(475,239),"上山 · 竹径")
+ if room==9 and s.done.has("out30"): add("return30",Vector2(1370,554),"水洞近路")
  river.arrange()
  if room==river.QUAY: return
  if room==0:
@@ -179,6 +182,7 @@ func activate(id):
  if dir.length()>8: g.heading=posmod(roundi(atan2(dir.x,-dir.y)*4/PI),8)
  if id!="back" and not river.trading(room): return river.visit(room)
  if id.begins_with("door"): return river.visit(int(id.substr(4)))
+ if id.ends_with("30"): return g.modules.trail30.act(id)
  if id=="east": return enter(river.QUAY)
  if id=="west": return up()
  if o.has("event"): return open("neighbors",id)
@@ -284,7 +288,8 @@ func tags():
 
 func draw(interactive=true):
  if sites.is_empty(): populate()
- if river.outdoors:
+ if room>=14: g.modules.trail30.scenery()
+ elif river.outdoors:
   var street=art.street(room==river.QUAY,river.period,river.wet)
   g.draw_texture_rect(g.picture(street),Rect2(land.view(Vector2.ZERO),Vector2(1536,1024)*land.zoom),false)
   art.water(room==river.QUAY)
@@ -295,7 +300,7 @@ func draw(interactive=true):
  if river.outdoors:
   land.climate()
   art.light_street(room==river.QUAY)
- else: art.inside(room)
+ elif room<14: art.inside(room)
  if interactive and not scenic: land.draw_path()
  art.occupants(sites)
  if not interactive or scenic: return
@@ -308,6 +313,13 @@ func draw(interactive=true):
  center(d.places8[room],420,47,440,28,GOLD)
  choice("赏景 F3",1071,17,93,toggle_scenic,false,39,16)
  choice("行记 N",1176,17,87,open.bind("chapters","log"))
+ if room>=14:
+  choice("原路返回",363,663,124,find.bind("down30"))
+  choice("东埠街图 M",498,663,130,open.bind("village","map"))
+  choice("候时 Tab",638,663,113,open.bind("village","wait"))
+  choice(["往荒祠","往水洞","沿天光回镇"][room-14],762,663,151,find.bind("out30" if room==16 else "up30"))
+  if nearest in sites: choice(sites[nearest].title+" · 空格",527,598,226,interact,true)
+  return
  choice("操作手册" if not room else ("回长街" if room==river.QUAY else "返回上一层"),369,663,119,open.bind("manual") if room==0 else up)
  choice("街巷图 M",497,663,108,open.bind("village","map"))
  choice("商铺 C",614,663,88,open.bind("shop"))

@@ -7,6 +7,7 @@ var fx=[]
 var sounds={}
 var wind
 var rain
+var falls
 var ambience_channels=[]
 var last_call=-1
 var last_place=-2
@@ -23,9 +24,9 @@ var generator=RandomNumberGenerator.new()
 var volume=0.0
 
 func sample(tone):
- var noise=tone in ["wind","rain"]
+ var noise=tone in ["wind","rain","falls30"]
  var spec={"choose":[739.99,0.15,0.24],"confirm":[987.77,0.44,0.25],"turn":[493.88,0.24,0.24],"strike":[153,0.21,0.45],"magic":[622.25,0.67,0.26],"step":[85,0.075,0.26],"wind":[0,2.4,0.26],"rain":[0,2.1,0.17],"bird":[1980,0.52,0.09],"win":[783.99,1.1,0.28],
- "clap29":[473,0.31,0.61],"oar29":[128,1.84,0.68],"tile29":[1740,0.32,0.3],"bell29":[828,2.15,0.32]}[tone]
+ "falls30":[0,3.6,0.33],"clap29":[473,0.31,0.61],"oar29":[128,1.84,0.68],"tile29":[1740,0.32,0.3],"bell29":[828,2.15,0.32]}[tone]
  var count=int(spec[1]*RATE)
  var bytes=PackedByteArray()
  bytes.resize(count*2)
@@ -40,6 +41,7 @@ func sample(tone):
   slow=lerpf(slow,low,0.042)
   var v=0.0
   match tone:
+   "falls30": v=(1.6*slow+0.52*low+0.18*a)*(0.85+0.12*sin(4*TAU*f)+0.03*sin(19*TAU*f))*min(1,800*min(f,1-f))
    "wind": v=(slow+0.05*low)*min(1,350*min(f,1-f))
    "rain": v=(low*0.48+a*0.21)*min(1,350*min(f,1-f))
    "bell29": v=sin(m)*0.46+sin(m*1.003)*0.24+sin(m*2.17)*0.19+sin(m*3.08)*0.1
@@ -84,10 +86,12 @@ func setup():
  for j in range(6): fx.append(layer())
  wind=layer(sounds.wind)
  rain=layer(sounds.rain)
+ sounds.falls30=sample("falls30")
+ falls=layer()
  g.audio.volume_db=-80
 
 func shutdown():
- for channel in fx+ambience_channels+[wind,rain,g.audio]:
+ for channel in fx+ambience_channels+[wind,rain,falls,g.audio]:
   if is_instance_valid(channel):
    channel.stop()
    channel.stream=null
@@ -131,10 +135,10 @@ func sync(dt):
  g.audio.stream_paused=not is_on
  volume=move_toward(volume,0.36*g.prefs[4]/100.0,dt*0.74)
  g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
- var outdoors=g.screen=="field" and (x.story.room<0 or g.modules.river.outdoors)
+ var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room==14 or g.modules.river.outdoors)
  var ambience=(1.0 if outdoors else 0.08)*g.prefs[6]/100.0 if is_on else 0.0
  wind.volume_db=linear_to_db(maxf(0.00001,ambience*(0.68+0.23*sin(elapsed*0.6))))
- var wet=g.modules.river.wet
+ var wet=g.modules.river.wet and x.story.room!=16
  rain.volume_db=linear_to_db(maxf(0.00001,ambience*(0.73 if wet else 0.0)))
  street_sound(is_on,wet)
  if outdoors and elapsed>next_bird:
@@ -159,9 +163,24 @@ func street_sound(is_on,wet):
    if channel.playing: channel.stop()
   last_place=room
   next_street=elapsed+2.5
+ if active and room in [14,16]:
+  var near_water=Vector2(180,490) if room==14 else Vector2(790,290)
+  if not falls.playing:
+   falls.stream=sounds.falls30
+   falls.play()
+  var distance=g.modules.land.pos().distance_to(near_water)
+  falls.volume_db=linear_to_db(g.prefs[6]*0.007*clampf(1.0-distance/980,0.12,1))
+ elif falls.playing: falls.stop()
  if not active or room<0: return
  var river=g.modules.river
  var land=g.modules.land
+ if room>=14:
+  if elapsed>=next_street:
+   next_street=elapsed+3.1
+   if room==16: atmosphere(0,"tile29",0.17,0.54)
+   elif room==14: atmosphere(0,"bird",0.43,1.15)
+   elif wet: atmosphere(1,"tile29",0.47)
+  return
  var roof=ambience_channels[1]
  if wet and elapsed>next_tile and not (roof.playing and roof.stream==sounds.bell29):
   next_tile=elapsed+generator.randf_range(0.36,1.43)

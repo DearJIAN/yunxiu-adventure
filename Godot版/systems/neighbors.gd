@@ -17,6 +17,7 @@ func enter(arg):
   closed_id=arg[1]
   var hours=river.hours(closed_id)
   return speak(-1,"门闩已经落下。檐下的木牌上写着「"+hours+" 开门」。巷口有条长凳，可以等一等。",[["等到开门",wait_open],["改日再来",back]],d.places8[closed_id]+" · 歇业")
+ if arg is String and arg.ends_with("30"): return g.modules.trail30.talk(arg,self)
  match arg:
   "washer": washer()
   "boat": boat()
@@ -98,6 +99,7 @@ func boat():
   return speak(8,"河里漂来半根竹筒，还缠着方家那种蓝线。方青昨日过了河，说要赶在花开前进山。",[["他还说了什么",advance.bind(2)],["稍后再问",back]])
  var reply="橹一抬，桥底的月亮就分成了两半。" if river.period==3 else "等第一声鸡叫才解缆。后来有人赶早市，我就把鸡也带上了船。"
  if river.wet: reply="雨打篷顶，听着乱，其实一阵一阵的。等急的那阵过去，船就好摇了。"
+ if s.done.has("out30"): reply="今早从洞口下来三个人，一脚泥，手上却举着干干净净的灯。荒祠那条路，终于又有人走了。"
  if q.search>=4: reply="方家的小子一回来就缠着我要那截竹筒。说是锯短些，还能做支口哨。"
  if q.bell==4: reply="今日雾里有人循着铃声上岸，张口就问这趟还收不收钱。我把旧规矩又说了一遍。"
  if s.step>=35: reply="那夜没有人催我解缆。整条河的灯都在等你们回来。"

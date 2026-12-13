@@ -85,7 +85,7 @@ func clear_view():
  camera_follow(0)
 
 func camera_follow(dt):
- var extent=TILE if room<0 or g.modules.river.outdoors else TILE*0.5
+ var extent=TILE if room<0 or room>=14 or g.modules.river.outdoors else TILE*0.5
  zoom=1.44 if room<0 else 1280.0/extent.x
  var visible=CANVAS/zoom
  var aim=(pos()-visible*Vector2(0.5,0.59 if room<0 else 0.56)).clamp(Vector2.ZERO,(extent-visible).max(Vector2.ZERO))

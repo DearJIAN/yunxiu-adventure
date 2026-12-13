@@ -366,7 +366,7 @@ func victory():
   s.done[fight_key]=true
   if not king and fight_key.begins_with(str(s.area)+":"):
    s.ext.world[s.area].respawn[fight_key.get_slice(":",1)]=s.time+75
-  if king and s.area==2: s.flags.won=true
+  if king and s.area==2 and fight_key!="chief30": s.flags.won=true
  if battle.fog:
   story.fog=true
   s.dust+=20

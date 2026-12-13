@@ -1,13 +1,19 @@
 <div align="center">
   <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>29.0 · 云桥灯火</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><strong>30.0 · 竹径归舟</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
   <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
 清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
 ![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
+
+## 30.0 出镇走一趟
+
+进入云桥镇按 **M**，切到「东埠渡口」，点「上山 · 竹径」。沿听风竹径过栖雨荒祠，在流萤水洞找北面的天光。从那里回到东埠，就能反向走近路。沿途可采药、寻宝、歇脚或挑战潭主。详见[试玩笔记](Godot版/docs/notes/2026-12-14-trail30.md)。
+
+![听风竹径](Godot版/docs/shots/2026-12-14/30_bamboo.webp)
 
 ## 去云桥走走
 

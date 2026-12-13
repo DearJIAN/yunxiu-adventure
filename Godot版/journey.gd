@@ -145,7 +145,9 @@ func init_game():
  register("river",preload("res://systems/riverside.gd"))
  register("neighbors",preload("res://systems/neighbors.gd"))
  register("street_art",preload("res://systems/street_art.gd"))
+ register("trail30",preload("res://systems/trail.gd"))
  modules.river.install()
+ modules.trail30.install()
  var items=[3,2,1,0,1,1,0,1,1,0,0,0]
  while items.size()<db.bagItems.size(): items.append(0)
  s={"version":1,"area":0,"pos":db.maps[0].start.duplicate(),"level":1,"xp":0,"cash":180,"dust":160,
@@ -346,6 +348,9 @@ func count_done(area,kind):
 
 func item_block(i):
  if i not in [24,25,26,34]: return ""
+ if s.ext.story.room>=14 and i in [24,34]:
+  if i==34 and modules.trail30.glow_until>s.time: return "已照亮"
+  return ""
  var outside=s.ext.story.room<0
  match i:
   24:
@@ -379,6 +384,11 @@ func consume(i):
   note_item(recipe)
   s.brew+=1
   message("制得 "+db.bagItems[recipe].name)
+ elif s.ext.story.room>=14 and i==24:
+  modules.trail30.go(9)
+ elif s.ext.story.room>=14 and i==34:
+  modules.trail30.glow_until=s.time+60
+  resume_field()
  elif i==24:
   s.pos=db.maps[s.area].start.duplicate()
   modules.land.clear_view()
