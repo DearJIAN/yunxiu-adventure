@@ -159,7 +159,7 @@ func footer():
   if on: g.hit(r,funcs[j])
 
 func mirror():
- g.begin(4+mini(3,s.level/2),s.level,1,"mirror")
+ g.begin(4+mini(3,s.level/2),s.level,3,"mirror")
 
 func stat_panel():
  g.draw_rect(Rect2(144,16,249,630),Color("0d332cd6"))

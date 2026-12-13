@@ -94,6 +94,7 @@ func scene_track():
   var songs={"house":11,"forge":11,"shop":7,"sail":19,"fish":18,"case":22,"spire":25,"feast":26,"album":16,"manuals":25,"theatre":20,"frost":10,"tides":13}
   if songs.has(g.current): return songs[g.current]
  if g.screen=="fight":
+  if g.battle.has("song"): return g.battle.song
   if custom>=0: return custom
   return 9 if g.mobs and g.mobs[0].type==7 else 8
  return 7 if x.story.room>=0 else s.area

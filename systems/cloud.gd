@@ -275,7 +275,7 @@ func character_header():
 func glyph(skill,at,w):
  var i=skill.get("icon",0)
  if skill.has("art4"): g.tile("artsIcons",skill.art4%4*5+skill.el,5,4,at,w)
- elif skill.has("art22"): g.tile("arts22",skill.art22,3,4,at,w)
+ elif skill.has("art22"): g.tile("arts22",skill.art22,4,3,at,w)
  else: g.tile("tactics",i%24,6,4,at,w)
 
 func browse():

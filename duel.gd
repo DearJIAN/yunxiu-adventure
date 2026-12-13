@@ -1,237 +1,397 @@
 extends "res://journey.gd"
-
+## The battle clock only advances on a completed action. Selecting a target,
+## consulting a move or changing the presentation speed never advances it.
+var allies=[]
 var mobs=[]
-var turn=[]
-var buffs=[]
+var actor={}
 var focus=0
 var ally=0
 var fight_key=""
+var battle={}
+var score={}
 var last_hit=""
-var act=0
-var effect=0.0
 var auto=false
 var pace=1
-var combat_tab=0
-var offset=0
-var guard_id=-1
+var fx={}
+var clock=0.0
+var wait_timer=0.0
+var now=0.0
+var combo=0
+var pops=[]
+var shake=-1.0
 var snapshot={}
-var hit_pos=Vector2.ZERO
+var pause_text=""
+var pause_left=0.0
+var expired=false
+var pet_time=-5.0
 
 func trial(owner,params):
  if not temporary.is_empty() or screen=="fight": return
- temporary={"owner":owner,"record":params.duplicate(true),"before":s.duplicate(true),"origin":origin,"trail":trail.duplicate(),"current":current,"screen":screen}
- begin(params.type,params.n,params.size,"trial")
+ temporary={"owner":owner,"record":params.duplicate(true),"before":s.duplicate(true),"origin":origin,"trail":trail.duplicate(),"current":current,"screen":screen,"hero":hero}
+ begin(params.type,params.n,params.size,"trial",temporary.record)
 
-func finish_trial(won):
+func rule(method,args=[],fallback=null):
+ if not temporary.is_empty():
+  var handler=modules[temporary.owner]
+  if handler.has_method("trial_"+method): return handler.callv("trial_"+method,args)
+ return fallback
+
+func finish_trial(won,lost=false):
  var prev=temporary
+ var data=prev.record
+ data.score=score.duplicate(true)
+ data.score.grade=grade()
+ data.lost=lost
+ data.items=s.items.duplicate()
+ data.remaining=allies.map(func(u):return [u.id,u.hp,u.mp])
  temporary={}
  s=prev.before
  origin=prev.origin
  trail=prev.trail
  current=prev.current
  screen=prev.screen
- auto=false
- modules[prev.owner].result(won,prev.record)
-
-func begin(kind,n,count,key):
- snapshot=s.duplicate(true)
- screen="fight"
- auto=false
- act=0
- offset=0
- combat_tab=0
- effect=0
- guard_id=-1
- mobs=[]
- buffs=[]
- turn=[]
- fight_key=key
- focus=0
- ally=s.party[0]
- last_hit="凝神迎敌"
- for h in range(4):
-  var ids=s.wear[h]
-  var v=stats(h)
-  var ward=0
-  if 151 in ids: ward=0.15
-  if 159 in ids and raining(): ward=0.18
-  buffs.append({"shield":ceil(v[2]*ward),"atk":0,"speed":0,"poison":0,"guard":false})
-  if 150 in ids: s.mp[h]=min(v[3],s.mp[h]+12)
-  if h in s.party:
-   var interval=10000.0/(db.swift[h]+v[4]-100+s.level+4*s.veins[h][4])
-   turn.append({"id":h,"next":interval*(0.75 if 149 in ids else 1),"period":interval})
- for i in range(clampi(int(count),1,5)):
-  var k=int(kind) if i==0 else 4+(i+int(n))%3
-  var lv=max(1,n-int(i>0))
-  var hp=(440+113*lv) if k==7 else (65+41*lv)
-  var interval=10000.0/([99,79,94,106][k-4]+lv*2)
-  mobs.append({"type":k,"hp":hp,"max":hp,"def":lv,"atk":(27 if k==7 else 11)+lv*5,"el":[2,4,3,0][k-4],"skip":0,"poison":0,"burn":0,"pierce":0})
-  turn.append({"id":4+i,"next":interval,"period":interval})
- next_actor()
+ hero=prev.hero
+ auto=s.auto_battle
+ pace=s.speed
+ fx={}
+ modules[prev.owner].result(won,data)
 
 func raining():
  return modules.land.weather()==1
 
-func next_actor():
- turn=turn.filter(func(t): return s.hp[t.id]>0 if t.id<4 else mobs[t.id-4].hp>0)
- turn.sort_custom(func(a,b): return a.next<b.next)
- if not s.party.any(func(h):return s.hp[h]>0):
-  retreat()
-  return
- if not mobs.any(func(m):return m.hp>0):
-  victory()
-  return
- act=turn[0].id
- if mobs[focus].hp<=0: focus=mobs.find_custom(func(m):return m.hp>0)
- if act<4:
-  if guard_id==act: guard_id=-1
-  ally=act
-  buffs[act].guard=false
-  combat_tab=0
-  offset=0
+func encounter(o):
+ var king=o.type==7
+ var size=5 if king else (1+(o.id+s.area*2)%[3,4,5,3,4,5,5][s.area])
+ var dir=xy(o).direction_to(pos())
+ var sneak=not king and not o.get("chasing",false) and dir.dot(o.get("facing",Vector2.ZERO))< -0.42
+ begin(o.type,o.n,size,o.key,{"ambush":sneak,"fog":modules.land.weather()==4 and not king})
 
-func retreat():
- if fight_key=="trial": return finish_trial(false)
- if fight_key=="guide": return modules.guide.end()
- s=snapshot.duplicate(true)
- s.incense=max(5,s.incense)
- screen="field"
- auto=false
- message("退回交战前，整备后再来")
+func unit(id,idx,name_text,el,hp,mp,spd,atk,defense):
+ return {"id":id,"i":idx,"foe":id>=4,"name":name_text,"el":el,"hp":hp,"max":hp,"mp":mp,"cap":mp,"spd":spd,
+ "atk":atk,"def":defense,"turns":0,"shield":0,"status":{},"block":false,"king":false,"next":10000.0/spd,
+ "hurt":-2.0,"pierce":0,"counter":false,"crystal":false,"mark":-1,"trait":"","rest":0,"lotus":0}
 
-func victory():
- if fight_key=="trial": return finish_trial(true)
- if fight_key=="guide": return modules.guide.end(true)
- s.fights+=1
- for h in range(4): s.cult[h]+=20*mobs.size()
- s.cash+=25*mobs.size()
- s.xp+=30*mobs.size()
- s.dust+=12*mobs.size()
- s.items[0]+=1
- for h in s.party: s.hp[h]=max(1,s.hp[h])
- level_up()
- if fight_key=="plot":
-  modules.drama.won()
- else:
-  screen="field"
-  s.done[fight_key]=true
-  if fight_key.begins_with(str(s.area)+":"):
-   s.ext.world[s.area].respawn[fight_key.get_slice(":",1)]=s.time+75
-  store_slot()
-  message("胜战　经验 +%d　铜钱 +%d　凝露丹 +1"%[30*mobs.size(),25*mobs.size()])
-
-func tick_fight(dt):
- effect=maxf(0,effect-dt*pace)
- if effect>0: return
- if act>=4:
-  var m=mobs[act-4]
-  for tag in ["poison","burn"]:
-   if m[tag]>0:
-    m.hp=max(0,m.hp-ceil(m.max*0.08))
-    m[tag]-=1
-  if m.skip>0 or m.hp<=0:
-   m.skip-=1
-   last_hit=db.titles[m.type]+" 暂停一回"
-  else:
-   var h=s.party.filter(func(i):return s.hp[i]>0).pick_random()
-   if guard_id>=0 and s.hp[guard_id]>0: h=guard_id
-   var b=buffs[h]
-   var v=stats(h)
-   var amount=round(max(3,m.atk-v[1])*(0.15 if b.guard else 1))
-   if randf()*100<v[7]: amount=0
-   var taken=max(0,amount-b.shield)
-   b.shield=max(0,b.shield-amount)
-   if m.type==5 and randf()<0.25: b.poison=2
-   s.hp[h]=max(0,s.hp[h]-taken)
-   last_hit=db.titles[m.type]+" → "+db.people[h]+"　−%d"%taken
-   hit_pos=Vector2(210,205+s.party.find(h)*112)
-  finish_turn()
- elif auto:
-  var v=stats(act)
-  if s.hp[act]<v[2]*0.38 and s.items[0]>0: perform(db.battleItems[0])
-  else: perform(db.books[act][0] if s.mp[act]>=db.books[act][0].cost else basic())
-
-func finish_turn():
- var speed=1.0
- if act<4:
-  var b=buffs[act]
-  if b.poison>0:
-   s.hp[act]=max(0,s.hp[act]-ceil(stats(act)[2]*0.06))
-   b.poison-=1
-  if b.speed>0:
-   speed=1.3
-   b.speed-=1
-  b.atk=max(0,b.atk-1)
- turn[0].next+=turn[0].period/speed
- effect=0.65
+func begin(kind,n,count,key,params={}):
+ modules.land.stop()
+ if screen=="field": cache_scene()
+ if key not in ["trial","guide","mirror"]: store_slot()
+ snapshot=s.duplicate(true)
+ screen="fight"
+ timer=0
+ fight_key=key
+ battle=params.duplicate(true)
+ battle.merge({"type":kind,"n":n,"size":count,"title":db.names[s.area],"trial":key=="trial","demo":key=="guide","ambush":false,"fog":false,"rehearse":false})
+ var demo=battle.demo
+ var gentle=battle.trial or key=="mirror"
+ auto=s.auto_battle and not demo
+ pace=1 if demo else s.speed
+ score={"round":0,"links":0,"joints":0,"breaks":0,"outs":0,"damage":0,"peak":0,"moves":0,"seasons":[],"arts":[],"used":[],"chains":[],"kinds":[],"pet":0,"healed":0,"items":0}
+ clock=0.0
+ now=0.0
+ shake=-1.0
+ pet_time=-5.0
+ focus=0
+ pops=[]
+ combo=0
+ fx={}
+ pause_left=0
+ expired=false
+ allies=[]
+ mobs=[]
+ var team=battle.get("party",s.party)
+ for h in team:
+  var v=stats(h)
+  if demo:
+   v[0]=34
+   v[1]=11
+   v[2]=210
+   v[3]=60
+  var spd=db.swift[h]+v[4]-100+s.level+4*s.veins[h][4]
+  var u=unit(h,allies.size(),db.people[h],db.affinity[h],v[2],v[3],spd,v[0],v[1])
+  u.v=v
+  if not demo:
+   u.hp=min(s.hp[h],u.max)
+   u.mp=min(s.mp[h],u.cap)
+   var ids=s.wear[h]
+   if 149 in ids: u.next*=0.75
+   if 150 in ids: u.mp=mini(u.cap,u.mp+12)
+   if 159 in ids and raining(): modules.clash.shield(u,0.18)
+   if 151 in ids: u.shield=ceili(u.max*0.15)
+  if battle.ambush: u.next*=0.38
+  if battle.rehearse:
+   u.max=max(220,u.max)
+   u.hp=u.max
+   u.cap=max(70,u.cap)
+   u.mp=u.cap
+   u.atk=max(46,u.atk)
+   u.def=max(10,u.def)
+  allies.append(u)
+ var lineup=battle.get("lineup",[])
+ for i in range(clampi(int(count if not lineup else lineup.size()),1,5)):
+  var config=lineup[i] if lineup else {}
+  var attrs=config.get("stats",[0,0,0,0])
+  var k=config.get("type",kind if i==0 else 4+(kind+i+n)%3)
+  var king=k==7
+  var lv=config.get("level",maxi(1,n-int(i>0 and not battle.trial)))
+  var hp=440+113*lv+(0 if gentle else 360) if king else roundi((65+41*lv+(16 if k==6 else 0))*(0.76 if i else 1.0)*(1.0 if gentle else 1.0+0.15*(lv-1)))
+  var spd=[99,79,94,106][k-4]+lv*2-i+(0 if gentle else 3*(lv-1))
+  var el=config.get("el",-1)
+  if el<0: el=1 if i==3 and not king else [2,4,3,0][k-4]
+  var atk=(27 if king else 11)+lv*5
+  var u=unit(i+4,i,db.titles[k],el,attrs[0] if attrs[0] else hp,0,attrs[3] if attrs[3] else spd,attrs[1] if attrs[1] else atk,attrs[2] if attrs[2] else lv)
+  u.type=k
+  u.n=lv
+  u.king=king
+  mobs.append(u)
+ var first=mobs[0]
+ if battle.fog:
+  first.name="雾灵 · "+first.name
+  first.max=roundi(first.max*1.25)
+  first.hp=first.max
+  first.spd+=10
+  first.next=period(first)
+  first.el=1
+ if battle.has("el") and battle.el>=0: first.el=battle.el
+ if battle.has("ascend"):
+  var rank=s.rank[battle.ascend]/3
+  first.name=db.realms75[rank+1]+" · 心魔"
+  first.el=rank%5
+  first.max=roundi(first.max*0.72)
+  first.hp=first.max
+ if not demo and not gentle:
+  var title=("双龙镇守" if s.area==6 else "玄霄麟") if kind==7 else ""
+  if key=="plot" and s.phase==7: title=db.scenes9[s.step].title
+  if title: first.name=title
+  if db.bossCards10.has(title): first.trait=title
+ rule("start")
+ modules.arena.enter(null)
+ modules.music.chime("confirm",0.82)
  next_actor()
 
-func basic():
- return {"name":"普攻","el":-1,"power":1,"cost":0,"target":"foe"}
+func period(u):
+ return 10000.0/u.spd/(0.7 if u.status.get("mud",0) else 1.0)/(1.3 if u.status.get("spdUp",0) else 1.0)
 
-func perform(skill):
- if act>=4 or effect>0 or screen!="fight": return
- var h=act
- if s.mp[h]<skill.cost: return message("神不足")
- var id=skill.get("itemId",-1)
- if id>=0 and s.items[id]<=0: return
- var targets=[h]
- if skill.target in ["team","revive"]: targets=s.party.duplicate()
- elif skill.target in ["friend","other","dead"]: targets=[ally]
- if skill.target=="other" and ally==h: return message("请先点选另一名队友")
- if skill.target=="dead" and s.hp[ally]>0: return message("请选择倒下的同伴")
- if skill.target in ["friend","other"] and s.hp[ally]<=0: return message("请先复苏同伴")
- if id>=0: s.items[id]-=1
- s.mp[h]-=skill.cost
- var v=stats(h)
- var b=buffs[h]
- if skill.name=="普攻": s.mp[h]=min(v[3],s.mp[h]+8)
- if skill.name=="防御":
-  b.guard=true
-  s.mp[h]=min(v[3],s.mp[h]+18)
- if skill.has("taunt"): guard_id=h
- if skill.has("selfShield"): b.shield+=ceil(v[2]*skill.selfShield)
- if skill.has("teamShield"):
-  for j in s.party: buffs[j].shield+=ceil(stats(j)[2]*skill.teamShield)
- var damage=0
- if skill.power>0:
-  for m in (mobs if skill.target=="all" else [mobs[focus]]):
-   if m.hp<=0: continue
-   var e=skill.el
-   var factor=1.0
-   if e>=0:
-    factor=(1.4 if db.beats[e]==m.el else (0.75 if db.beats[m.el]==e else 1.0))*(1+v[8+e]/100.0)
-   if b.atk>0: factor*=1.35
-   if randf()*100<v[5]+skill.get("crit",0): factor*=1.6
-   if skill.has("execute") and m.hp*2<=m.max: factor*=2
-   if 157 in s.wear[h] and s.hp[h]*2<v[2]: factor*=1.25
-   if 154 in s.wear[h] and fight_key=="mirror": factor*=1.35
-   if skill.has("pierce"): m.pierce=2
-   var d=round((max(3,v[0]-m.def*(0.45 if m.pierce>0 else 1))*skill.power+skill.get("flatDmg",0))*factor)
-   m.pierce=max(0,m.pierce-1)
-   damage+=min(m.hp,d)
-   m.hp=max(0,m.hp-d)
-   if skill.has("bad") and randf()<skill.get("chance",1)+s.veins[h][5]*0.05:
-    if skill.bad in ["poison","burn"]: m[skill.bad]=3
-    else: m.skip=1
-   for t in turn:
-    if t.id==mobs.find(m)+4: t.next+=skill.get("delay",0)*t.period
-  s.hp[h]=min(v[2],s.hp[h]+round(damage*v[6]/100+skill.get("drain",0)*v[2]))
-  hit_pos=Vector2(950,180+focus*78)
+func live(arr):
+ return arr.filter(func(u): return u.hp>0)
+
+func weakest(arr):
+ var result=arr[0]
+ for u in arr:
+  if u.hp*result.max<result.hp*u.max: result=u
+ return result
+
+func forecast(count=8):
+ var clocks=[]
+ for u in live(allies+mobs):
+  if not u.crystal: clocks.append({"u":u,"t":u.next})
+ var list=[]
+ if not clocks: return list
+ for j in range(count):
+  var head=clocks[0]
+  for tick in clocks:
+   if tick.t<head.t or tick.t==head.t and tick.u.id<head.u.id: head=tick
+  list.append(head.u)
+  head.t+=period(head.u)
+ return list
+
+func pop(u,text,color="fff5ce",big=false):
+ var index=0
+ for p in pops:
+  if p.u.id==u.id and clock-p.at<0.75: index+=1
+ pops.append({"u":u,"text":text,"tint":Color(color),"big":big,"at":clock,"index":index%4})
+
+func pause_banner(t,seconds=1.7):
+ pause_text=t
+ pause_left=seconds
+
+func next_actor():
+ rule("phase")
+ if not live(mobs): return victory()
+ if not live(allies) or expired: return retreat(true)
+ if focus>=mobs.size() or mobs[focus].hp<=0: focus=weakest(live(mobs)).i
+ actor=forecast(1)[0]
+ var u=actor
+ now=u.next
+ u.turns+=1
+ u.pierce=maxi(0,u.pierce-1)
+ u.block=false
+ u.counter=false
+ score.round+=1
+ wait_timer=0.0
+ fx={}
+ modules.arena.reset()
+ if not u.foe: ally=u.id
+ if u.lotus:
+  u.lotus-=1
+  modules.clash.heal(u,u.max*0.08)
+ rule("before",[u])
+ var a=u.status
+ for key in ["atkUp","spdUp"]:
+  if a.get(key,0)>0: a[key]-=1
+ for bad in ["burn","poison"]:
+  if a.get(bad,0):
+   var factor=(0.025 if u.king else 0.08) if bad=="burn" else (0.04 if u.king else 0.09)
+   var damage=mini(u.hp,ceili(u.max*factor))
+   if not u.foe and invincible(): damage=0
+   modules.clash.hurt(u,damage)
+   a[bad]-=1
+   pop(u,("灼" if bad=="burn" else "毒")+" −"+str(damage),"ffb066" if bad=="burn" else "a7ff69")
+ if not u.hp or a.get("ice",0) or a.get("stun",0):
+  last_hit=u.name+" · "+("倒下" if not u.hp else "冰冻 · 无法行动" if a.get("ice",0) else "眩晕 · 无法行动")
+  a.ice=0
+  a.stun=0
+  fx={"skill":{"name":"停顿","power":0,"el":-1},"targets":[],"time":0.0,"len":0.7,"hit":2.0,"hits":0,"skip":true}
  else:
-  for j in targets:
-   if s.hp[j]<=0 and not skill.target in ["dead","revive"]: continue
-   var a=stats(j)
-   var f=buffs[j]
-   if skill.get("clean",false): f.poison=0
-   if s.hp[j]<=0: turn.append({"id":j,"next":turn[0].next+90,"period":90})
-   s.hp[j]=min(a[2],s.hp[j]+round(skill.get("heal",0)*a[2])+skill.get("healAmt",0))
-   s.mp[j]=min(a[3],s.mp[j]+skill.get("mana",0)+skill.get("manaAmt",0))
-   f.shield=min(a[2],f.shield+ceil(skill.get("shield",0)*a[2]*(1+s.veins[j][5]*0.05)))
-   if skill.has("atkUp"): f.atk=skill.atkUp+int(j==h)
-   if skill.has("spdUp"): f.speed=skill.spdUp
-   if id in [22,33] and 156 in s.wear[j]: f.speed=2
-   if skill.has("haste"): f.speed=2
-  hit_pos=Vector2(210,205+s.party.find(targets[0])*112)
- last_hit=db.people[h]+" · "+skill.name+("　伤害 %d"%damage if damage else "")
- finish_turn()
+  last_hit=u.name+" · "+(modules.clash.intent(u).name if u.foe else ("自动出招" if auto else "封印中 · 可普攻、防御或服丹" if a.get("seal",0) else "请选择招式"))
+
+func invincible():
+ return laboratory and s.flags.get("god",false)
+
+func free_magic():
+ return laboratory and s.flags.get("mana",false)
+
+func toggle_auto():
+ auto=not auto
+ modules.arena.reset()
+ if not battle.demo: s.auto_battle=auto
+
+func change_speed():
+ pace=2 if pace==1 else (4 if pace==2 else 1)
+ if not battle.demo: s.speed=pace
+
+func tick_fight(dt):
+ if modules.arena.paused: return
+ if pause_left>0:
+  pause_left-=dt
+  return
+ var delta=dt*pace
+ clock+=delta
+ pops=pops.filter(func(p):return clock-p.at<0.83)
+ if not fx:
+  wait_timer+=delta
+  if (actor.foe or auto) and wait_timer>0.37: modules.clash.ai()
+  return
+ fx.time+=delta
+ if not fx.skip:
+  if not fx.rush and fx.time>=fx.hit-0.2:
+   fx.rush=true
+   modules.music.chime("strike" if fx.skill.el<0 else "magic",0.98+0.04*fx.skill.el)
+  while fx.hits<fx.skill.hits and fx.time>=fx.hit+fx.hits*0.16: modules.clash.impact(fx)
+ if fx.time<fx.len: return
+ var u=actor
+ if u.trait=="天痕之主" and u.hp<=u.max*0.5: u.el=(u.el+1)%5
+ var delay=period(u)
+ if not fx.skip:
+  modules.clash.assist(u)
+  delay*=modules.clash.after_art(u,fx)
+ delay*=rule("after",[u,fx],1.0)
+ for k in ["focus","seal","taunt"]:
+  if u.status.get(k,0): u.status[k]-=1
+ u.next=now+delay
+ if u.status.get("mud",0): u.status.mud-=1
+ next_actor()
+
+func grade():
+ var points=88+mini(12,score.links*4+score.joints*5+score.breaks*6)-score.outs*10-maxi(0,score.round-(44 if battle.get("dragon",false) else 20))
+ return "S" if points>=95 else "A" if points>=80 else "B" if points>=60 else "C"
+
+func mirror_end(win):
+ var prize=24+mini(40,s.level*4) if win else 0
+ s=snapshot
+ s.dust+=prize
+ fx={}
+ resume_field()
+ open_mode("forge")
+ store_slot()
+ message("镜像已破 · 星砂 +"+str(prize) if win else "已离开镜像，状态已还原")
+
+func retreat(lost=false):
+ if screen!="fight": return
+ if fight_key=="trial": return finish_trial(false,lost)
+ if fight_key=="guide": return modules.guide.end()
+ if fight_key=="mirror": return mirror_end(false)
+ fx={}
+ s=snapshot
+ s.auto_battle=auto
+ s.speed=pace
+ if lost: s.deaths+=1
+ visit(s.area)
+ self.call("prepare")
+ modules.land.safe_time=2.5
+ if lost: open_mode("outcome",null)
+ else: message("已在本境入口恢复")
+
+func record_team():
+ var x=s.ext
+ for i in range(6):
+  var pair=db.pairs10[i]
+  if pair[0] in s.party and pair[1] in s.party: x.union.bond[i]=mini(99,x.union.bond[i]+1)
+ for id in score.used:
+  if not id in x.union.uses: x.union.uses.append(id)
+ for id in score.chains:
+  if not id in x.union.chain: x.union.chain.append(id)
+ for id in score.arts:
+  if id in s.heart: x.heart.merit[id]=mini(7,x.heart.merit[id]+1)
+ var house=x.house
+ house.focus=mini(6,house.focus+(2 if 5 in house.slots else 1))
+ for j in range(house.pots.size()):
+  if house.pots[j]: house.pots[j]=mini(3,house.pots[j]+1)
+ if house.follows>=0:
+  var pet=house.pets[house.follows]
+  pet.xp=mini(270,pet.xp+10)
+
+func victory():
+ if screen!="fight": return
+ if fight_key=="trial": return finish_trial(true)
+ if fight_key=="guide": return modules.guide.end(true)
+ if fight_key=="mirror": return mirror_end(true)
+ var king=battle.type==7
+ var story=s.ext.story
+ var blade=6 if king else 2
+ var xp=200 if king else 32+battle.n*14
+ var cash=180 if king else 18+battle.n*4
+ var dust=120 if king else 30
+ var prev=s.level
+ var rows=[["经验","+"+str(xp)],["铜钱","+"+str(cash)],["星砂","+"+str(dust)]]
+ record_team()
+ for u in allies:
+  s.hp[u.id]=u.hp if u.hp else ceili(u.max*0.2)
+  s.mp[u.id]=mini(u.cap,u.mp+12)
+  s.ext.affinity4[u.id]=mini(99,s.ext.affinity4[u.id]+1)
+  s.ext.sword4[u.id]+=blade
+ if fight_key!="plot":
+  s.done[fight_key]=true
+  if not king and fight_key.begins_with(str(s.area)+":"):
+   s.ext.world[s.area].respawn[fight_key.get_slice(":",1)]=s.time+75
+  if king and s.area==2: s.flags.won=true
+ if battle.fog:
+  story.fog=true
+  s.dust+=20
+  rows.append(["雾灵星砂","+20"])
+ if story.hunting and story.hunt<3:
+  story.hunt+=1
+  if story.hunt==3:
+   s.cash+=125
+   story.hunting=false
+   story.paid=true
+   rows.append(["悬赏达成","+125 钱"])
+ s.cash+=cash
+ s.dust+=dust
+ s.fights+=1
+ s.ext.life.kills[battle.type-4]+=1
+ s.xp+=xp
+ gain(xp)
+ level_up()
+ if battle.type in [4,6]:
+  s.items[0]+=1
+  note_item(0)
+  rows.append(["凝露丹","× 1"])
+ rows.append(["同行好感","+1"])
+ rows.append(["剑意","+"+str(blade)])
+ fx={}
+ resume_field()
+ modules.land.safe_time=1.5
+ modules.music.chime("win")
+ if fight_key=="plot": return modules.drama.won()
+ store_slot()
+ open_mode("outcome",{"rows":rows,"level":prev,"boss":king})

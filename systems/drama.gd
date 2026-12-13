@@ -398,8 +398,7 @@ func scene_end(i):
  finish_scene(i)
 
 func battle(_i,foe):
- g.begin(foe.type,foe.n,foe.get("size",1),"plot")
- if foe.has("el"): g.mobs[0].el=foe.el
+ g.begin(foe.type,foe.n,foe.get("size",1),"plot",foe)
 
 func won():
  g.resume_field()

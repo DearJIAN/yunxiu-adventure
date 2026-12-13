@@ -8,7 +8,7 @@ gateTable marks15 chips23 route23 person8 lead12 lessonGates cast8 places8 doors
 paths9 channelDesc9 sigils9 ranks handStats bonusLimit11 fits11 gems11 decor11 scenes11 cups11 familiars lairs11
 folkGoods goods28 stock matSites resources townNames npcNames voices extraDrops
 heroRects ladyRects monsterRects mageRects12 emberRects12 spellRects fxRects4 auraRects4 badges auras spiritColors
-pairs10 chains10 bossCards10 phases10 clues10 tests22 ranks22 trials13 stages13 chapterStart13 vows13 arc13 tales13 finalEcho13 follow13 paths13
+pairs10 chains10 joint10 namesFx normal guard bossCards10 phases10 clues10 tests22 ranks22 trials13 stages13 chapterStart13 vows13 arc13 tales13 finalEcho13 follow13 paths13
 season14 role14 acts14 seasons14 notes14 skills14 clues14 sprites14 orders14 cookLabels14 scents14 bells14 riders14
 bays16 hulls16 bottles16 cargo16 story16 seaVoices16 finds16 tips16 foe16 breeds17 rods17 trophies17
 actors18 acts18 namesGate18 tales18 starMobs19 stars19 floors19 paths19 pathInfo19 skyModes19

@@ -55,7 +55,7 @@ func rise():
  if s.rank[hero]%3==2:
   if not hero in s.party: return say("请先让该角色出战")
   var rank=s.rank[hero]/3
-  g.trial("practice",{"type":7,"n":1+rank*2,"size":1+min(4,rank),"hero":hero,"title":"突破 · 心魔"})
+  g.trial("practice",{"type":7,"n":1+rank*2,"size":1+min(4,rank),"hero":hero,"ascend":hero,"title":"突破 · 心魔"})
  else: promote(hero)
 
 func result(won,record):

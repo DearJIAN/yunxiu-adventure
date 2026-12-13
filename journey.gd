@@ -109,6 +109,11 @@ func init_game():
  register("cloud",preload("res://systems/cloud.gd"))
  register("land",preload("res://systems/land.gd"))
  register("shop",preload("res://systems/shop.gd"))
+ register("manuals",preload("res://systems/manuals.gd"))
+ register("frost",preload("res://systems/frost.gd"))
+ register("arena",preload("res://systems/arena.gd"))
+ register("clash",preload("res://systems/clash.gd"))
+ register("outcome",preload("res://systems/outcome.gd"))
  register("practice",preload("res://systems/practice.gd"))
  register("forge",preload("res://systems/forge.gd"))
  register("craft",preload("res://systems/craft.gd"))
@@ -161,7 +166,6 @@ func store_slot(id=0):
  if practicing or not temporary.is_empty(): return false
  s.ext.story.phase=s.phase
  s.ext.chronicle.step=s.step
- s.ext.chronicle.decisions=s.choices.duplicate(true)
  s.ext.heart.open=s.heart.duplicate()
  for h in range(4):
   var a=s.ext.training[h]
@@ -369,11 +373,11 @@ func gain(xp):
   if h in s.party: s.points[h]+=1
 
 func level_up():
- while s.xp>=45+25*(s.level-1):
+ while s.level<99 and s.xp>=45+25*(s.level-1):
   s.xp-=45+25*(s.level-1)
   s.level+=1
-  for h in range(4): s.points[h]+=2
   rest()
+ s.xp=mini(44+25*(s.level-1),s.xp)
 
 
 func number28(n,limit=99999999):

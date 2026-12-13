@@ -75,7 +75,7 @@ func interact(direct=false):
     return
  if o.type==15 and count_done(s.area,13)<2: return message("点亮此地两座灵台后再来")
  if o.type in [4,5,6,7]:
-  begin(o.type,o.n,1 if o.type!=7 else 3,o.key)
+  encounter(o)
   return
  s.done[o.key]=true
  match int(o.type):
@@ -178,7 +178,8 @@ func _input(e):
    elif screen=="field": modules.land.tap(e.position)
    elif screen=="dialogue" and not modules.drama.complete: modules.drama.forward()
    return
-  if screen=="mode": modules[current].click(cursor,e.button_index,true)
+  if screen=="fight": modules.arena.click(cursor,e.button_index,true)
+  elif screen=="mode": modules[current].click(cursor,e.button_index,true)
   elif screen=="album" and e.button_index in [4,5]:
    var delta=1 if e.button_index==5 else -1
    if page==5: modules.cloud.scroll_folio(delta)
@@ -204,8 +205,7 @@ func _input(e):
   modules.guide.input(k)
   return
  if screen=="fight":
-  if k==KEY_A: toggle_auto()
-  if k==KEY_SPACE: perform(basic())
+  modules.arena.key(k)
   return
  if k==KEY_ESCAPE:
   if screen=="field": open_page(0)
@@ -245,13 +245,14 @@ func _input(e):
 
 func _draw():
  zones.clear()
+ modules.arena.clear_layers()
  match screen:
   "title": modules.drama.title()
   "field": field()
   "dialogue": modules.drama.dialogue()
   "mode": modules[current].draw()
   "album": book()
-  "fight": fight_view()
+  "fight": modules.arena.draw()
  if practicing and screen in ["field","fight"]:
   if screen=="field": zones.clear()
   modules.guide.overlay()

@@ -335,7 +335,7 @@ func enemies(dt):
   o.chasing=alert and dist<(132 if o.chasing else 92) and pos().distance_to(o.home)<225 and clear_path(at,pos())
   if o.chasing and dist<32:
    stop()
-   g.begin(o.type,o.n,1,o.key)
+   g.encounter(o)
    break
   var destination=pos() if o.chasing else o.home+Vector2(30*sin(elapsed*0.41+o.id),20*cos(elapsed*0.7+o.id))
   var next=at.move_toward(destination,dt*(75 if o.chasing else 26))
