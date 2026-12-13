@@ -106,7 +106,7 @@ function action23(key){
   a.pin=a.pin===i?-1:i;quick23();world23(cards23[i][0],i);flash(a.pin===i?'已置顶到探索界面':'已恢复主线入口')
  }
  else if(k==='go23')go23(i);
- else if(k==='show23'&&cards23[i])manual(cards23[i][3]);
+ else if(k==='show23'&&cards23[i]){const g=cardGates23[i];if(g&&!gateOpen(g))gateFlash(g);else manual(cards23[i][3])}
  else if(k==='suggest23'){
   const choices=[0,4,3,1,7,12,14,15,2,19,13,17,8,9,5,10,11,18,6].filter(i=>!finished23(i)&&i!==selected23);
   const q=choices.find(i=>!totals23(i)[0])??choices[0]??0;world23(cards23[q][0],q)

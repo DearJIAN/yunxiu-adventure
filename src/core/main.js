@@ -27,7 +27,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(mode==='fight'){e.preventDefault();battleKey(c);return}
  if(mode==='field'&&['KeyH','KeyC','KeyL','KeyP','F1'].includes(c)){e.preventDefault();({KeyH:manual,F1:manual,KeyC:()=>street()?town():enter8(),KeyL:codexBook,KeyP:slotsMenu})[c]();return}
- if(mode==='manual'&&['ArrowLeft','ArrowRight'].includes(c)){manual((page7+(c==='ArrowRight'?1:lessons.length-1))%lessons.length);return}
+ if(mode==='manual'&&['ArrowLeft','ArrowRight'].includes(c)){const open=lessons.map((_,i)=>i).filter(lessonOpen),pos=open.indexOf(page7);manual(open[(pos+(c==='ArrowRight'?1:open.length-1))%open.length]);return}
  if((mode==='manual'&&c==='KeyH')||(mode==='slots7'&&c==='KeyP')||(mode==='town'&&c==='KeyC')||(mode==='codex7'&&c==='KeyL')){closePanel();return}
  if(c==='Escape'&&['shop','talk','ledger','confirmSale'].includes(mode)){town();return}
  if(mode==='field'&&street()&&['Space','KeyG','KeyM','KeyJ'].includes(c)){

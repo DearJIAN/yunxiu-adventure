@@ -1,5 +1,6 @@
 'use strict';
 function hud(){
+ checkUnlocks();
  compass15();
  const inside=street()&&!battle;
  $('hud').hidden=inside;$('street8').hidden=!inside;

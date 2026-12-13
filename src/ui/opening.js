@@ -76,7 +76,8 @@ function drawer15(){
 }
 function followLabel15(){
  if(tale().phase<7)return tale().phase?aims8[tale().phase]:'到客栈开启序章';
- return current9()?.title||'回顾终章'
+ const q=current9();
+ return q?q.name+' · '+q.title:'回顾终章'
 }
 function gotoStory15(){
  if(mode!=='field'||guide15)return;

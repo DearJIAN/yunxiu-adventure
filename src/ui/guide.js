@@ -105,14 +105,18 @@ lessons.push(['灯影','云桥戏台','stage18','走上戏台',[
  [82,64,'听完故事','回车 / 再选一次','每幕点灯获八星砂。每折有两种后记，可在戏台重新选择。八种后记集齐后，记得回来听散场曲。']
 ]]);
 function manual(p=0,n=0){
+ const open=lessons.map((_,i)=>i).filter(lessonOpen);
+ if(!open.includes(p))p=open[0];
  page7=p;spot7=n;
+ const pos=open.indexOf(p),prev=open[(pos+open.length-1)%open.length],next=open[(pos+1)%open.length];
  const [cat,title,img,go,items]=lessons[p],item=items[n];
  const markers=items.map(([x,y,name],i)=>'<button aria-label="'+name+'" class="spot '+(i===n?'sel':'')+'" style="left:'+x+'%;top:'+y+'%" data-do="tip7_'+i+'">'+(i+1)+'</button>').join('');
- modal('manual','云岫行记 · 操作手册','<div class="tabs7">'+lessons.map(([c],i)=>'<button class="'+(p===i?'sel':'')+'" data-do="page7_'+i+'">'+c+'</button>').join('')+'</div><div class="lesson"><div class="plate" style="background-image:var(--'+img+')">'+markers+'</div><div class="notes"><small>第 '+(p+1)+' 章　/　'+title+'</small>'+items.map((a,i)=>'<button data-do="tip7_'+i+'" class="'+(i===n?'sel':'')+'">'+(i+1)+'　'+a[2]+'</button>'+(i===n?'<div><kbd>'+item[3]+'</kbd><p>'+item[4]+'</p></div>':'')).join('')+'</div></div><div class="actions">'+btn('page7_'+(p+lessons.length-1)%lessons.length,'‹ 上一章')+btn('practice7',p===0&&n===2||p===4&&n>0?'打开地图':p===5&&n===2?'管理存档':cat==='安心'&&n===2?'试读对白':go,true)+btn('page7_'+(p+1)%lessons.length,'下一章 ›')+'</div><small class="manualHelp">点击图中光点查看操作　·　方向键翻页　·　Esc 返回</small>')
+ modal('manual','云岫行记 · 操作手册','<div class="tabs7">'+open.map(i=>'<button class="'+(p===i?'sel':'')+'" data-do="page7_'+i+'">'+lessons[i][0]+'</button>').join('')+'</div><div class="lesson"><div class="plate" style="background-image:var(--'+img+')">'+markers+'</div><div class="notes"><small>第 '+(pos+1)+' 章 / 共 '+open.length+' 章　/　'+title+'</small>'+items.map((a,i)=>'<button data-do="tip7_'+i+'" class="'+(i===n?'sel':'')+'">'+(i+1)+'　'+a[2]+'</button>'+(i===n?'<div><kbd>'+item[3]+'</kbd><p>'+item[4]+'</p></div>':'')).join('')+'</div></div><div class="actions">'+btn('page7_'+prev,'‹ 上一章')+btn('practice7',p===0&&n===2||p===4&&n>0?'打开地图':p===5&&n===2?'管理存档':cat==='安心'&&n===2?'试读对白':go,true)+btn('page7_'+next,'下一章 ›')+'</div><small class="manualHelp">点击图中光点查看操作　·　方向键翻页　·　Esc 返回</small>')
 }
 function teach(k,i){
  if(k==='manual')manual();
  else if(k==='practice7'){
+  if(!lessonOpen(page7))return gateFlash(lessonGates[page7]);
   closePanel();
   if(page7===0&&spot7===2||page7===4&&spot7>0)worldMap();else if(page7===5&&spot7===2)slotsMenu();else if(page7===1)beginFight({demo:true,trial:true,n:3,type:7,size:5});
   else [trackNext,null,bag,teamPanel,realmMenu,()=>enter8(),()=>growAction('grow9'),showBook9,()=>frostStart10(true),()=>cottage11(),hall13,pavilion14,()=>inLab?flash('请先返回普通档体验教学'):beginGuide15(),sea16,()=>fishStart17('field'),files18,spireHome19,home20,album21,()=>study22(),()=>world23(),()=>spot7===2?comfort24():slotsMenu(),foyer25][page7]()

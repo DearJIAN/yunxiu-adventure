@@ -39,15 +39,39 @@ const gateButtons={
  partyBtn:'team',realmBtn:'realm',journal:'journal',growBtn:'grow',
  raid10:'frost',estate11:'house',loop13:'tides',companions14:'seasons'
 };
+function gateOpenFor(s,key){
+ const g=gateTable[key];
+ if(!g)return true;
+ return g.phase?(s.story?.phase||0)>=g.phase:(s.chronicle?.step||0)>=g.step
+}
 function initProgress(s){
- const p=s.progress;
- s.progress={v:1,legacy:p?p.legacy===true:true};
+ const p=s.progress,legacy=p?p.legacy===true:true;
+ // seen 记录已提示过的开启系统；旧档首次见到时把已开启的都记为已提示，不补发通知。
+ const seen=Array.isArray(p?.seen)?p.seen.filter(k=>gateTable[k]):legacy?Object.keys(gateTable):Object.keys(gateTable).filter(k=>gateOpenFor(s,k));
+ s.progress={v:1,legacy,seen};
  return s
 }
 function gateOpen(key){
- const g=gateTable[key];
- if(!g||inLab||guide15||state.progress?.legacy)return true;
- return g.phase?(state.story?.phase||0)>=g.phase:(state.chronicle?.step||0)>=g.step
+ if(!gateTable[key]||inLab||guide15||state.progress?.legacy)return true;
+ return gateOpenFor(state,key)
+}
+// 系统新开启时在探索界面提示一次；奖励弹窗等面板打开期间先排队，回到探索再提示。
+let pendingUnlocks=[];
+function checkUnlocks(){
+ if(inLab||guide15||state.progress?.legacy)return;
+ const seen=state.progress.seen||(state.progress.seen=[]);
+ const fresh=Object.keys(gateTable).filter(k=>gateOpen(k)&&!seen.includes(k));
+ if(fresh.length){seen.push(...fresh);pendingUnlocks.push(...fresh);save()}
+ if(mode==='field'&&pendingUnlocks.length){
+  const names=pendingUnlocks.map(k=>gateTable[k].name);pendingUnlocks=[];
+  flash('新开启：'+names.join('、')+' · 按 O 查看百事',4200)
+ }
+}
+// 操作手册章节与系统同门：未开启系统的章节不出现在手册里。
+const lessonGates=[null,null,null,'team','realm',null,'grow','book','frost','house','tides','seasons',null,'sail','fish','case','spire','feast','album','manuals',null,null,'theatre'];
+function lessonOpen(i){
+ const g=lessonGates[i];
+ return !g||gateOpen(g)
 }
 function gateFlash(key){
  const g=gateTable[key];
