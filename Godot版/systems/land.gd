@@ -13,6 +13,40 @@ var path=[]
 var goal=""
 var last_seen=Vector2.INF
 var face_time=0.0
+var trail=[]
+var running=false
+
+# Retain actual footsteps through bends, never extrapolate through scenery.
+func trace_step(a,b,fast):
+ running=fast
+ face_time+=a.distance_to(b)/(22.0 if fast else 18.0)
+ if room>=0: return
+ if trail.is_empty() or trail[-1].distance_to(a)>40:
+  trail=[a]
+ if trail[-1].distance_to(b)>=4: trail.append(b)
+ if trail.size()>60: trail.pop_front()
+
+func followers(visible):
+ if trail.size()<2 or s.party.size()<2: return
+ var behind=s.party.filter(func(id):return id!=s.lead and s.hp[id]>0)
+ var distance=0.0
+ var next=76.0 if x.house.follows<0 else 110.0
+ var occupied=[pos()]
+ for i in range(trail.size()-1,0,-1):
+  if not behind: break
+  var delta=trail[i]-trail[i-1]
+  distance+=delta.length()
+  if distance<next: continue
+  var at=trail[i-1]
+  if occupied.any(func(p):return p.distance_to(at)<45): continue
+  var dir=posmod(roundi(atan2(delta.x,-delta.y)*4/PI),8)
+  if not g.walking:
+   var look=occupied[-1]-at
+   dir=posmod(roundi(atan2(look.x,-look.y)*4/PI),8)
+  visible.append({"type":0,"friend35":behind.pop_front(),"dir":dir,"x":at.x,"y":at.y})
+  occupied.append(at)
+  next=distance+72
+
 var last_step=0.0
 var safe_time=1.4
 var nodes=AStar2D.new()
@@ -82,6 +116,8 @@ func clear_view():
  last_seen=Vector2.INF
  snap_next=true
  footsteps.clear()
+ trail.clear()
+ running=false
  camera_follow(0)
 
 func camera_follow(dt):
@@ -345,7 +381,7 @@ func move(dt,dir,fast=false):
   g.heading=posmod(roundi(atan2(v.x,-v.y)*4/PI),8)
   set_pos(at)
   if room<0: g.modules.house.walk(v.length())
-  face_time+=dt*(15 if fast else 10)
+  trace_step(old,at,fast)
   if last_step<=0:
    g.modules.music.chime("step",0.95+sin(elapsed*3)*0.06)
    footsteps.append([at,elapsed])
@@ -398,7 +434,8 @@ const FOOT_MARGIN=[
 
 func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
  var row_index=absi(4-heading)
- var frame=[1,0,2,0][int(face_time if lead else elapsed*8)%4] if moving else 0
+ var phase=face_time if lead else (face_time+h*1.3 if room<0 else elapsed*8)
+ var frame=[1,0,2,0][int(phase)%4] if moving else 0
  var n=row_index*3+frame
  var slide=[0.012,0.066,0.105,0.085,0.018][row_index]
  g.draw_set_transform(feet,0,Vector2(1,0.29))
@@ -406,7 +443,12 @@ func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
  if lead and (room<0 or not g.modules.town.scenic):
   for j in range(2):
    g.draw_arc(Vector2.ZERO,side*(0.36+j*0.05),0,TAU,44,Color("fffadc9e") if j==0 else Color("139988a6"),2,true)
- g.draw_set_transform(feet,0,Vector2(-1 if heading>4 else 1,1))
+ var lift=0.0
+ if moving and not g.prefs[3]:
+  var stride=fposmod(phase,2.0)/2.0
+  lift=4*stride*(1-stride)*side*(0.053 if running else 0.026)
+  feet.x+=cos(phase*PI*0.5)*side*0.013
+ g.draw_set_transform(feet-Vector2(0,lift),0,Vector2(-1 if heading>4 else 1,1))
  var offset=side*FOOT_MARGIN[h][n]*0.01+1.0-(frame%2*1.5 if moving else sin(elapsed*2))
  part(["steps","girlwalk","hanwalk","zhaowalk"][h],n,3,5,Rect2(-side*(0.5+slide),offset-side,side,side),tint)
  g.draw_set_transform(Vector2.ZERO)
@@ -475,6 +517,7 @@ func draw_obj(o):
  var p=view(g.xy(o))
  if not VIEW.grow(95).has_point(p): return
  if k==0:
+  if o.has("friend35"): return walker(o.friend35,p,81*zoom,o.dir,g.walking)
   if x.house.follows>=0 and g.modules.has("house"): g.modules.house.tail(p)
   walker(s.lead,p,84*zoom,g.heading,g.walking,true)
   return
@@ -530,6 +573,7 @@ func draw(interactive=true):
  details()
  draw_path()
  var visible=g.objects.filter(available)
+ followers(visible)
  visible.append({"type":0,"x":pos().x,"y":pos().y})
  var pt=g.plot_point()
  if pt.is_finite(): visible.append({"type":21,"x":pt.x,"y":pt.y})

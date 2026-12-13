@@ -149,7 +149,7 @@ func point(v):
  return p
 
 func height(v):
- if v.trait=="逆生竹王": return UNIT*1.37
+ if v.trait=="逆生竹王": return UNIT*1.54
  if b.get("dragon",false) and v.foe: return 286.5 if v.get("dragon",false) else 94
  if not v.foe: return UNIT*1.04
  var n=g.mobs.size()
@@ -185,7 +185,9 @@ func stage(fade,ult):
  var kick=0.0 if g.prefs[3] else UNIT*(0.055 if ult else 0.03)*exp(-14*t)
  var bias=Vector2(sin(t*144),cos(t*125))*kick
  RenderingServer.canvas_item_add_set_transform(canvas,Transform2D(0,Vector2(640,360)*(1-z)+bias).scaled_local(Vector2.ONE*z))
- if room is Array:
+ if g.modules.strokes.bamboo():
+  scenery("bamboo36",Rect2(Vector2.ZERO,g.picture("bamboo36").get_size()),VIEW)
+ elif room is Array:
   scenery(room[0],Rect2(room[1],room[2],room[3],room[4]),VIEW)
  elif room!=null:
   scenery(room,Rect2(Vector2.ZERO,g.picture(room).get_size()),VIEW)
@@ -194,6 +196,7 @@ func stage(fade,ult):
   scenery("stage",Rect2(0,580,1672,361),Rect2(0,294,1280,426))
  RenderingServer.canvas_item_add_rect(canvas,VIEW,Color(0.016,0.071,0.134,0.065+fade*(0.81 if ult else 0.32 if f and f.skill.power else 0.22)))
  g.rule("weather")
+ if g.modules.strokes.bamboo(): g.modules.strokes.grove()
  if ult:
   tile_fx(2,Vector2(665,504),Vector2(1210,432),fade*0.55,0,false,true)
   for i in range(68):
@@ -207,6 +210,12 @@ func person(h,pose,p,size,alpha):
  crop(["hero","linhero","hanfight","zhaofight"][h],src,Rect2(p+Vector2((r[0]-r[4])*scale,-r[3]*scale),src.size*scale),Color(1,1,1,alpha))
 
 func beast(v,p,size,pose,alpha):
+ if v.trait=="逆生竹王":
+  var shade=Color("fff0d2") if v.hp*2<=v.max else Color.WHITE
+  if pose==2: shade=Color("ffa997")
+  if pose==1 and not g.prefs[3]: p.x-=29
+  crop("king36",Rect2(Vector2.ZERO,g.picture("king36").get_size()),Rect2(p-Vector2(size/2,size),Vector2.ONE*size),Color(shade,alpha))
+  return
  if g.rule("sprite",[v,p,size,pose,alpha],false): return
  var box=d.boxes[v.type] if pose<0 else d.monsterRects[4*pose+v.type-4]
  if pose>=0: size*=[0.79,1,1.02][pose]
@@ -249,10 +258,22 @@ func fighter(v,fade):
    var goal=point(f.targets[0])-Vector2(side*size*0.66,0)
    var v0=window(when,-0.36,0.56,0.29)
    p=p.lerp(goal,v0)-Vector2(0,size*0.24*sin(PI*v0))
-   body=1 if when< -0.2 else (2 if when< -0.08 else 4 if when<0.18 else 5 if when<0.34 else 7)
+   body=1 if when< -0.26 else (2 if when< -0.13 else 3 if when< -0.04 else 4 if when<0.15 else 5 if when<0.34 else 7)
+   if not v.foe: g.modules.strokes.swing(p,size,v.id,when)
   else:
    body=7 if skill.get("guard",false) else (4 if when>= -0.15 and when<0.34 and skill.power else 6)
-   p.y-=size*0.17*fade
+   p.y-=size*(0.035 if v.trait=="逆生竹王" else 0.17)*fade
+   if not v.foe and not g.prefs[3] and not skill.get("guard",false):
+    var beat=window(when,-0.41,0.44,0.26)
+    match v.id:
+     0:
+      p.x+=73*beat
+      if skill.power and when< -0.13: body=3
+     1: p+=Vector2(-17,-22)*beat
+     2: p+=Vector2(12,-39)*beat
+     3:
+      p+=Vector2(46,19)*beat
+      if not skill.power: body=7
    tile_fx(skill.el if skill.el>=0 else v.el,p-Vector2(0,size*0.53),Vector2.ONE*size*1.55,fade*0.92,f.time*1.56,true)
   pose=1 if when>= -0.14 and when<0.25 else 0
  p-=Vector2(side*size*0.16,size*0.14)*swing
@@ -293,7 +314,9 @@ func invocation(ult):
   elif el==1 or el==3:
    var at=v.lerp(p,smoothstep(-0.4,0,t))
    tile_fx(el,at,Vector2.ONE*side*1.23,window(t,-0.4,0.4,0.17),0.2*sin(8*t))
-  elif el==0: tile_fx(el,p-Vector2(0,96),Vector2(side*1.25,side*2.27),alpha)
+  elif el==0:
+   # The additive layer sits above the HUD. Keep the flash below the nameplates.
+   tile_fx(el,p,Vector2(side*0.9,minf(side,height(actor)*0.8)),alpha*0.65)
   else: tile_fx(el,p,Vector2.ONE*side*(1.17+t*0.16),alpha)
   if skill.get("bad","")=="ice": tile_fx(7,p,Vector2.ONE*side*1.1,alpha*0.85,0,false,true)
   if skill.has("art22"): part("arts22",skill.art22,4,3,Rect2(v-Vector2.ONE*38,Vector2.ONE*76),Color(1,1,1,0.85*alpha))
@@ -317,6 +340,7 @@ func scene():
   var dx=window(g.clock-g.pet_time,0,0.8,0.35)
   part("pets",x.house.follows,3,2,Rect2(275+dx*108,443,72,72))
  if f and not f.skip:
+  g.modules.strokes.cast(f,u)
   invocation(ult)
   g.modules.cadence.flourish(f,u)
  if ult and f.time<1: return

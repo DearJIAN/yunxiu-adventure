@@ -147,6 +147,7 @@ func init_game():
  register("street_art",preload("res://systems/street_art.gd"))
  register("trail30",preload("res://systems/trail.gd"))
  register("cadence",preload("res://systems/cadence.gd"))
+ register("strokes",preload("res://systems/strokes.gd"))
  register("echoes",preload("res://systems/echoes.gd"))
  modules.cadence.install()
  modules.river.install()

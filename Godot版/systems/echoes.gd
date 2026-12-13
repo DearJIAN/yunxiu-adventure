@@ -120,6 +120,18 @@ func journal(lines):
  if s.done.has("left32"): lines.append(["檐下留灯","我把门掩上，给她留了一线光。"])
  if s.done.has("reply32"): lines.append(["过桥时","月棠说，桥头有人煮茶。" if s.done.has("sat32") else "下回夜里，也替她留一线光。"])
 
+const MOODS={
+ "临水客栈 · 两把伞":[0,0,2,1,1],
+ "临水客栈 · 瓦上有声":[3,0,3,-1],
+ "临水客栈 · 半盅桂花":[3,-1,1,1,-1],
+ "听竹涧 · 水静以后":[3,0,2,3,-1,-1],
+ "云桥 · 过桥时":[0,3,-1]}
+
+func expression():
+ var list=MOODS.get(scene,[])
+ if scene=="听竹涧 · 水静以后" and play.index==2 and not (s.done.has("whistle32") or s.done.has("handle32")): return 0
+ return list[play.index] if play.index<list.size() else 0
+
 func draw():
  var roof_scene=scene.begins_with("临水客栈 · ") and scene!="临水客栈 · 两把伞"
  var river=scene.begins_with("听竹涧")
@@ -127,6 +139,11 @@ func draw():
  var sec=elapsed-began
  var k=1.0 if g.prefs[3] else smoothstep(0,1.1,sec)
  var src=Rect2(64-32*k,20 if roof_scene else 160,1360+64*k,765+36*k)
+ if scene=="临水客栈 · 两把伞" or river:
+  key="bamboo36" if river else "inn34"
+  var extent=g.picture(key).get_size()
+  var frame=Vector2(extent.x,extent.x*9/16.0)*(0.95+0.05*k)
+  src=Rect2((extent-frame)*0.5,frame)
  crop(key,src,VIEW)
  var cloud=g.modules.cloud
  cloud.gradient("sky32",VIEW,[Color("041623b8"),Color("0c263326"),Color("051526df")],1,[0,0.53,1])
@@ -136,18 +153,35 @@ func draw():
   var active_face=side==bool(h)
   var w=300 if active_face else 270
   var px=(776 if h else 201)+(1-k)*(90 if h else -90)
-  if river and play.index>1: px+=-70 if h else 70
-  g.portrait(h,Rect2(px,134 if active_face else 166,w,w*1.9))
+  var progress=1.0 if g.prefs[3] else smoothstep(0,0.54,play.stamp)
+  var toward=-1 if h else 1
+  var y=134 if active_face else 166
+  if river and play.index>=2:
+   var pull=progress if play.index==2 else 1.0
+   px+=toward*(74+86*pull)
+   if h==0: y+=68*(1-pull)
+  elif scene=="临水客栈 · 两把伞" and play.index>=2:
+   px+=toward*(69 if play.index>2 else 69*progress)
+  if active_face and not g.prefs[3]:
+   y+=sin(progress*PI)*(13 if expression()==1 else -6)
+   px+=toward*sin(progress*PI)*(29 if expression()==2 else 6)
+  g.portrait(h,Rect2(px,y,w,w*1.9))
+ if river and s.done.has("handle32") and play.index>=1:
+  var transfer=1.0 if g.prefs[3] or play.index>=3 else (smoothstep(0,0.54,play.stamp) if play.index==2 else 0.0)
+  g.modules.street_art.umbrella(Vector2(545+153*transfer,442),276,1,true)
  g.draw_rect(Rect2(0,0,1280,62),Color("02131dd4"))
  center(scene,0,41,1280,24,GOLD)
  var box=Rect2(68,445,1144,233)
  g.draw_rect(box,Color("061922f5"))
  g.draw_rect(box.grow(-6),Color("b69b65"),false,1)
- var sad=l.size()>2 and l[2]
  var hero=1 if side else 0
- var cell=g.picture("portraits").get_width()/4
- var id=hero*2+int(sad)
- crop("portraits",Rect2(id*cell,0,cell,cell),Rect2(94,475,158,158))
+ var mood=expression()
+ if mood<0:
+  var cell=g.picture("portraits").get_width()/4
+  crop("portraits",Rect2(hero*2*cell,0,cell,cell),Rect2(94,475,158,158))
+ else:
+  var cell=g.picture("emotion35").get_size()/Vector2(4,2)
+  crop("emotion35",Rect2(Vector2(mood,hero)*cell,cell).grow(-3),Rect2(94,475,158,158))
  label(d.people[hero],284,499,25,GOLD)
  text(l[1] if play.complete else l[1].left(int(play.stamp*play.cps())),284,542,873,21,WHITE)
  if play.complete:

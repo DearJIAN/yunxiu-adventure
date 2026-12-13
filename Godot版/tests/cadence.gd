@@ -158,6 +158,9 @@ func resolve(interrupt,speed):
    if not q.cast(skill,aim): break
    trace.append(skill.name)
   g.tick_fight(0.03)
+ check(g.modules.echoes.active and s.step==3,"rescue before settlement")
+ press(KEY_X)
+ check(s.done.has("crossed32"),"party safely across")
  print("竹王 ",speed,"x ",trace," step ",s.step," breaks ",g.score.breaks)
  check(s.step==4 and (g.score.breaks>0 if interrupt else guards>0),"bamboo victory")
  return [trace,s.cash,s.dust,s.xp,s.items.duplicate(),g.score.round,g.score.damage]

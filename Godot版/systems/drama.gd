@@ -85,7 +85,7 @@ func start():
   await RenderingServer.frame_post_draw
   g.intro=false
   if g.screen!="field": return
-  chat(2,[[0,"……又是那个梦。桥断在水雾里，总有人唤我别回头。",true],[0,"一夜没回，沈婆婆怕是又在门口等了。得赶紧回云桥镇的临水客栈。"],[1,"谷口新长了不少月露草，岩边也有青晶矿。若想先逛逛，按 C 随时回镇便是。"]],welcome,["回临水客栈（开启序章）","先在听泉谷游历"])
+  chat(2,[[0,"……又是那个梦。桥断在水雾里，总有人唤我别回头。",true,1],[0,"一夜没回，沈婆婆怕是又在门口等了。得赶紧回云桥镇的临水客栈。"],[1,"谷口新长了不少月露草，岩边也有青晶矿。若想先逛逛，按 C 随时回镇便是。"]],welcome,["回临水客栈（开启序章）","先在听泉谷游历"])
 
 func welcome(i):
  s.flags.intro=true
@@ -155,13 +155,17 @@ func dialogue_key(k):
 func auto_chat():
  playing=not playing
 
-func face(person,sad,active,left):
+func face(person,sad,active,left,mood=-1):
  var size=219
- var key=person*2+int(sad)
+ var key=person*2+int(sad) if mood<0 else 100+person*4+mood
  if not portraits.has(key):
   var tex=g.picture("portraits")
   var length=tex.get_width()/4
   var img=tex.get_image().get_region(Rect2i((key%4)*length,((key/4)%4)*length,length,length))
+  if mood>=0:
+   var sheet=g.picture("emotion35")
+   var cell=sheet.get_size()/Vector2(4,2)
+   img=sheet.get_image().get_region(Rect2i(Rect2(Vector2(mood,person)*cell,cell).grow(-3)))
   if person>=8:
    g.modules.cloud.face(person-6,Rect2(-250,-250,210,210))
    img=g.textures["face%d"%(person-6)].get_image()
@@ -194,8 +198,9 @@ func dialogue():
  center("—　 云 桥　·　人 间 事　 —",300,137,680,25,GOLD)
  var l=lines[index]
  var sad=l.size()>2 and l[2]
- face(0,not l[0] and sad,not l[0],370)
- face(who,l[0] and sad,bool(l[0]),692)
+ var mood=l[3] if l.size()>3 and l[3] is int else -1
+ face(0,not l[0] and sad,not l[0],370,mood if not l[0] else -1)
+ face(who,l[0] and sad,bool(l[0]),692,mood if l[0] and who==1 else -1)
  g.draw_rect(Rect2(329,427,622,115),Color("041820dd"))
  g.draw_rect(Rect2(329,427,622,115),Color("806f4e"),false,1)
  label(g.CAST[who if l[0] else 0],348,461,18,GOLD)
@@ -354,7 +359,7 @@ func rescue():
  a.recover=true
  set_phase(5)
  g.recruit()
- chat(1,[[1,"多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。"],[0,"刚才的笛声，是你吹的？"],[1,"那是我娘留下的曲子。你愿意和我一起进星髓洞吗？",true]],promise,["把梦告诉她，一起寻玉","暂时保密，替她探路"])
+ chat(1,[[1,"多谢。我叫林月棠。这一路我都在找一块刻着人名的玉。"],[0,"刚才的笛声，是你吹的？",false,0],[1,"那是我娘留下的曲子。你愿意和我一起进星髓洞吗？",true]],promise,["把梦告诉她，一起寻玉","暂时保密，替她探路"])
 
 func promise(i):
  a.recover=false
@@ -378,8 +383,8 @@ func homecoming():
  return x.tides.cycle>1 and x.tides.birds.size()==7 and not x.tides.marks.has(0)
 
 func perform():
- if s.phase==4: return chat(1,[[1,"别过来！竹叶背后还有一只青芽灵。",true],[0,"靠着我，先把血止住。"],[1,"那把伞……你是沈家的人？",true]],battle.bind({"type":5,"n":1,"size":2}))
- if s.phase==5: return chat(1,[[1,"看，洞口有一道新裂纹。你手里的伞柄，正好能抵进去。"],[0,"石缝里竟然有块玉，背面刻着……沈听澜。",true],[1,"这洞口七百年前就封死了。怎么可能？",true]],found)
+ if s.phase==4: return chat(1,[[1,"别过来！竹叶背后还有一只青芽灵。",true,2],[0,"靠着我，先把血止住。"],[1,"那把伞……你是沈家的人？",true,3]],battle.bind({"type":5,"n":1,"size":2}))
+ if s.phase==5: return chat(1,[[1,"看，洞口有一道新裂纹。你手里的伞柄，正好能抵进去。"],[0,"石缝里竟然有块玉，背面刻着……沈听澜。",true,3],[1,"这洞口七百年前就封死了。怎么可能？",true]],found)
  if s.phase<7: return guide()
  if s.step>=35: return open("chapters")
  var q=d.scenes9[s.step]

@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="云岫寻踪 · 回澜听戏 34.0"
+config/name="云岫寻踪 · 竹影惊澜 36.0"
 run/main_scene="res://valley.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/云岫寻踪 · 听泉谷试行"

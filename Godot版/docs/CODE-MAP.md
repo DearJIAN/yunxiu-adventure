@@ -8,6 +8,7 @@
 
 | 玩家现象 | 第一处检查 | 再往下看 |
 | --- | --- | --- |
+| 野外同行、表情、五系与竹王 | land.gd 的 followers、drama.gd 与 echoes.gd、[strokes.gd](../systems/strokes.gd) | arena.gd 调用战场绘制。专项 strokes、cadence、story、echoes |
 | 街坊十二事、水台和两处室内 | [bills.gd](../systems/bills.gd) 剧本与 [playhouse.gd](../systems/playhouse.gd) 流程 | town 接地点，neighbors 接应答，chapters 接线索，echoes 接章结。专项 playhouse |
 | 第一章约定、夜宿、桥头回访 | [echoes.gd](../systems/echoes.gd) | drama 接主线，neighbors 接住宿，town 接桥头，cloud 写行记。专项 echoes、story |
 | 破势、净化、转灵、代挡与竹王阶段 | [cadence.gd](../systems/cadence.gd) 的 cast、contact、bamboo、flourish | clash.gd 结算，arena.gd 绘制，outcome.gd 再战。专项 battle、cadence、tactics |

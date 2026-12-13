@@ -576,7 +576,7 @@ func energy():
 
 func settings():
  shell("云 岫 寻 踪",556,670)
- center("回澜听戏 34.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
+ center("竹影惊澜 36.0　·　"+("测试进度独立保存" if g.laboratory else "探索进度自动保存在本机"),368,119,544,16,WHITE)
  choice("舒适设置",500,146,132,enter.bind(2))
  choice("存档与回退",644,146,139,g.open_page.bind(6))
  var hints=[
