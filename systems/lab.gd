@@ -192,7 +192,7 @@ func apply_people():
 
 func people():
  var v=g.stats(s.lead)
- g.portrait(s.lead,Rect2(132,149,80,90))
+ g.modules.cloud.face(s.lead,Rect2(132,154,80,80))
  label(d.people[s.lead]+"　·　"+REALMS[int(s.rank[s.lead]/3)]+"　Lv. %d"%s.level,239,179,23,GOLD)
  label("攻击 %d　防御 %d　精 %d　神 %d"%v.slice(0,4),240,213,18,WHITE)
  choice("换装与换人",969,172,170,g.open_page.bind(2))

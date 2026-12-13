@@ -9,8 +9,8 @@ const TYPES=["回复","辅助","投掷","吃食","药材","奇门"]
 var font=FontVariation.new()
 var textures={}
 var zones=[]
-var confirm=""
 var browse=false
+var direct_book=false
 var audio=AudioStreamPlayer.new()
 var slots=[]
 var preview=0.0
@@ -75,7 +75,7 @@ func button(label,x,y,w,fn,active=false,h=40):
  txt(label,x,y+h*0.5+7,20,Color("8a431a") if active or r.has_point(cursor) else INK,w,HORIZONTAL_ALIGNMENT_CENTER)
  hit(r,fn)
 
-func open_page(n):
+func open_page(n,direct=false):
  if n==7: return modules.town.enter(0)
  if n==8: return open_mode("map") if s.ext.story.room<0 else open_mode("village","map")
  if screen=="field":
@@ -83,9 +83,11 @@ func open_page(n):
   modules.land.stop()
   hero=s.lead
  if screen=="title": return_book="title"
+ if screen!="album": hero=s.lead
+ direct_book=direct or screen=="title"
  modules.music.chime("turn")
  page=n
- modules.cloud.begin_page()
+ modules.cloud.begin_page(screen=="album")
  screen="album"
  current=""
  trail.clear()
@@ -93,14 +95,24 @@ func open_page(n):
  cat=0
  preview=0
  browse=false
- confirm=""
+ modules.cloud.recall()
  target=Vector2.INF
  if n==6:
   slots=[modules.records.slot(1),modules.records.slot(2),modules.records.slot(3)]
   modules.records.thumbnails()
 
+func back_page():
+ if page!=0 and not direct_book:
+  hero=s.lead
+  return open_page(0)
+ close_book()
+
+func turn_page(n):
+ if n==page: return
+ modules.cloud.remember()
+ open_page(n)
+
 func close_book():
- confirm=""
  if return_book=="title":
   return_book=""
   screen="title"
@@ -119,9 +131,10 @@ func select_person(i):
  modules.cloud.recall()
 
 func change_lead(h):
- if not h in s.party: s.party[2]=h
+ if h<0 or h>=party_size() or h==s.lead: return
  s.party.erase(h)
  s.party.push_front(h)
+ if s.party.size()>3: s.party.pop_back()
  s.lead=h
  select_person(h)
  store_slot()
@@ -157,10 +170,11 @@ func quality_limit():
 
 func exclusive(h):
  var list=db.books[h].duplicate()
- for id in s.schools[h]:
-  if not db.scrolls9[h][id].has("passive"): list.append(db.scrolls9[h][id])
- for id in s.heart:
-  if int(id/3)==h: list.append(db.heart22[id])
+ # The album and battle menu list moves in school order, however they were learned.
+ for id in range(db.scrolls9[h].size()):
+  if id in s.schools[h] and not db.scrolls9[h][id].has("passive"): list.append(db.scrolls9[h][id])
+ for id in range(h*3,h*3+3):
+  if id in s.heart: list.append(db.heart22[id])
  return list
 
 func spell_at(id):
@@ -175,7 +189,13 @@ func shift(n):
 
 func toggle_catalog():
  browse=not browse
- row=0
+ modules.cloud.recall()
+
+func select_equipment(id):
+ if id==s.wear[hero][cat]: return
+ if id>=144 and id not in s.owned: return smith()
+ obtain(id)
+ row=maxi(0,options().find(id))
 
 func purchase(i):
  var it=db.bagItems[i]
@@ -207,20 +227,9 @@ func stay():
 
 
 func slot_action(index,write):
- var key=str(index)+str(write)
- if slots[index-1]!=null and confirm!=key:
-  confirm=key
-  return message("再按一次确认"+("覆盖" if write else "读取")+"卷 %d"%index)
- confirm=""
- if write:
-  if store_slot(index):
-   slots[index-1]=modules.records.slot(index)
-   modules.records.thumbnails()
-   message("已记录")
- elif modules.records.slot(index)!=null and modules.records.remember("读取卷 %d 前"%index,s) and restore_slot(index):
-  store_slot()
-  message("已读取行旅记录")
- else: message("此卷空白或无法读取")
+ if index<1 or index>slots.size(): return
+ if not write and slots[index-1]==null: return message("此卷空白或无法读取")
+ modules.records.request_slot(index,write)
 
 func sound():
  s.music=not s.music
@@ -248,12 +257,6 @@ func sync_music(dt=0.016):
 func play_song(n):
  chosen_song=n
  s.music=true
-
-func count_done(area,kind):
- var n=0
- for o in db.maps[area].things:
-  if o.type==kind and s.done.has("%d:%d"%[area,o.id]): n+=1
- return n
 
 func open_quests():
  open_mode("practice",4)

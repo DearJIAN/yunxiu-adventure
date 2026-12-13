@@ -86,27 +86,39 @@ func vertical(t,px,py,size,dy,c):
   center(t[j],px-24,py+dy*j,48,size,c)
 
 func face(h,r):
- if h==0: return pic("face",r.position.x,r.position.y,r.size.x,r.size.y)
- var id="face%d"%h
- if not g.textures.has(id): g.textures[id]=load("res://assets/skins/"+id+".png")
- g.draw_texture_rect(g.textures[id],r,false)
+ var texture=g.picture("face")
+ if h!=0:
+  var id="face%d"%h
+  if not g.textures.has(id): g.textures[id]=load("res://assets/skins/"+id+".png")
+  texture=g.textures[id]
+ if r.position.x<0: return
+ cameo(texture,r)
 
-func row_key():
- return "%d:%d:%d:%d"%[g.page,g.cat,g.hero,int(g.browse)]
+func cameo(texture,r):
+ var points=PackedVector2Array()
+ var uv=PackedVector2Array()
+ for i in range(48):
+  var frac=Vector2.from_angle(i*TAU/48)*0.5+Vector2.ONE*0.5
+  points.append(r.position+frac*r.size)
+  uv.append(frac)
+ g.draw_polygon(points,PackedColorArray([Color.WHITE]),uv,texture)
+ points.append(points[0])
+ g.draw_polyline(points,Color("d4bd7b"),1.4,true)
 
 func remember():
- if g.page in [1,2,3]: rows[row_key()]=g.row
+ if g.page==1: rows[g.cat]=g.row
 
 func recall():
  scroll=0
  action_cursor=-1
- g.row=rows.get(row_key(),0)
+ g.row=rows.get(g.cat,0) if g.page==1 else 0
+ if g.page==2: g.row=maxi(0,g.options().find(s.wear[g.hero][g.cat]))
 
-func begin_page():
+func begin_page(keep_rows=false):
  page_time=elapsed
  sub=0
  action_cursor=-1
- rows.clear()
+ if not keep_rows: rows.clear()
  journal_index=0
  scroll=0
  actions.clear()
@@ -140,7 +152,7 @@ func draw():
  g.hit(Rect2(1141,10,130,33),g.open_mode.bind("manual"))
  for i in range(8):
   var r=rect("footer button",i)
-  g.hit(r,g.open_page.bind(i) if i<7 else g.close_book)
+  g.hit(r,g.turn_page.bind(i) if i<7 else g.back_page)
   if r.has_point(mouse) and page!=i:
    part("jade26",i if i!=7 else 10,4,3,Rect2(r.get_center().x-31.5,629,63,63),Color(1.16,1.16,1.16,0.33))
  match page:
@@ -297,7 +309,6 @@ func browse():
  var heading_rect=rect(".read26 h3")
  if page==1:
   heading(names[g.cat]+"　·　数量",heading_rect)
-  if g.party_size()>1 and g.cat in [0,3,7]: jade(d.people[g.hero]+" ›",956,36,119,change.bind(1),false,29,14)
  else: character_header()
  var first=rect(".rows26 button")
  var height=first.size.y
@@ -380,7 +391,7 @@ func items(i,at,w):
  elif info and (info.has("healAmt") or info.has("manaAmt")):
   var lines=[]
   for h in range(g.party_size()):
-   if i!=3 and g.hero!=h: continue
+   if i!=3 and s.lead!=h: continue
    var a=g.stats(h)
    var line=d.people[h]
    for j in range(2):
@@ -393,7 +404,11 @@ func items(i,at,w):
    lines.append(line)
   for j in range(lines.size()): label(lines[j],607+j%2*245,532+int(j/2)*18,14,POS)
  if i<36 and (i<4 or i in [24,25,26,34] or d.bagItems[i].cat in ["herb","food","heal"]):
-  jade("制药" if recipe!=null else "使用",702,561,82,g.consume.bind(i),false,36,16,usable)
+  var block=g.item_block(i)
+  var action="制"+d.bagItems[recipe].name if recipe!=null else "使用"
+  var caption=block if block else action
+  var width=82 if caption.length()<=3 else 128
+  jade(caption,743-width/2,561,width,g.consume.bind(i),false,36,16,usable and block.is_empty())
  else: label("战斗中使用" if i<36 else "随行材料",692,583,16)
  jade("散件与信物",874,561,138,g.smith,false,36,16)
 
@@ -416,11 +431,15 @@ func gear(i,at,w):
  if i>=144:
   var loose=d.looseGear[i-144]
   if loose.size()>10: fx.append(loose[10])
-  cost="%d 铜钱"%loose[6] if loose[6] else "领取 · %s %d 次"%[loose[9],loose[8]]
+  cost="寻访"
+  if not held:
+   var key="brew" if loose[7]=="brewed" else loose[7]
+   var source="%d 铜钱"%loose[6] if loose[6] else "%s %d/%d"%[loose[9],s[key],loose[8]]
+   label("散件与信物 · "+source,606,372,14,JADE)
  text("　".join(fx),606,352,498,13)
  jade("只看持有" if g.browse else "全部图谱",627,390,112,g.toggle_catalog)
- jade("详情与强化",758,390,124,g.open_mode.bind("forge",i))
- jade("已装备" if on else ("装备" if held else cost),901,390,177,g.obtain.bind(i),false,30,14,not on)
+ jade("详情与强化",758,390,124,details.bind(i))
+ jade("已装备" if on else ("装备" if held else cost),901,390,177,g.select_equipment.bind(i),false,30,14,not on)
  var r=rect(".bust27")
  g.portrait(h,r)
  var a=g.stats(h)
@@ -445,10 +464,14 @@ func gear(i,at,w):
   label(wear_name(id),box.position.x+85,box.get_center().y+5,15,RED if box.has_point(mouse) or slot==j else INK)
   g.hit(box,g.choose_cat.bind(j))
 
+func details(i):
+ if g.hero!=s.lead: return say("请先在队列中将这位同伴设为领队")
+ open("forge",i)
+
 func spells(i):
  var skill=g.spell_at(i)
  ring(g.hero,true)
- var target_name={"foe":"敌方单体","all":"敌方全体","team":"我方全体","other":"同伴","self":"自身","dead":"倒下的同伴","revive":"我方全体","friend":"我方单体"}.get(skill.target,"")
+ var target_name={"foe":"敌方单体","all":"敌方全体","team":"我方全体","other":"另一名队友","self":"自身","dead":"倒下的队友","revive":"我方全体","friend":"友方单体"}.get(skill.target,"")
  label(skill.name,608,438,18,JADE)
  label(target_name,751,438,17)
  text(skill.desc,608,471,488,16)
@@ -459,7 +482,7 @@ func spells(i):
   var tier=i%4
   if tier>0 and not i-1 in s.known[g.hero]: req="先悟上一阶"
   elif s.level<d.artsLv4[tier]: req="%d 级解锁"%d.artsLv4[tier]
-  elif s.dust<d.artsCost4[tier]: req="尚缺 %d 星砂"%(d.artsCost4[tier]-s.dust)
+  elif not g.laboratory and s.dust<d.artsCost4[tier]: req="尚缺 %d 星砂"%(d.artsCost4[tier]-s.dust)
   else: req=""
  if req: center(req,861,579,174,16)
  else: jade("领悟 · %d 星砂"%d.artsCost4[i%4],861,554,174,g.learn.bind(i),false,37,16)
@@ -493,7 +516,7 @@ func training():
   ["经脉","已投入 %d 点"%total,g.open_mode.bind("practice",1),"grow"],
   ["流派","已学 %d 式"%s.schools[h].size(),g.open_mode.bind("practice",2),"grow"],
   ["制药","行囊药材　·　已制 %d 次"%s.brew,g.person_page.bind(h,1),""],
-  ["锻造","前往装备图谱",g.open_mode.bind("shop",2),""],
+  ["锻造","前往装备图谱",catalogue,""],
   ["洞府","栖云小筑",g.open_mode.bind("house"),"house"]]
  lines[3][2]=herbs
  lines_view(lines)
@@ -513,6 +536,10 @@ func training():
  var cost=g.modules.practice.threshold(h)
  label("月露草 %d/%d　青晶矿 %d/%d"%[s.leaf,cost[1],s.ore,cost[2]],577,542,16)
  label("攻 +2　防 +1　精 +9　神 +2",577,568,16)
+
+func catalogue():
+ g.open_page(2)
+ g.toggle_catalog()
 
 func herbs():
  g.open_page(1)
@@ -604,15 +631,18 @@ func archives():
   for j in range(2):
    jade(["保存","读取"][j],978+j*67,mid-15,59,g.slot_action.bind(i+1,j==0),false,30,14,j==0 or a!=null)
  var m=g.modules.records
- var funcs=[g.open_mode.bind("records",0),m.export_pack.bind(true),m.export_pack.bind(false),m.browse,g.open_mode.bind("records",2),music,g.open_mode.bind("manual"),g.home]
- for i in range(8):
+ var funcs=[g.open_mode.bind("records",0),m.export_pack.bind(true),m.export_pack.bind(false),m.browse,g.open_mode.bind("records",3),music,g.open_mode.bind("manual"),g.home]
+ for i in range(7 if g.laboratory else 8):
   jade(["回退记录","合卷备份","导出当前","导入文件","系统设置","音律","操作帮助","回到封面"][i],213+i%4*224,474+int(i/4)*54,103,funcs[i],false,30,14)
 
 func music():
  open("music")
 
 func key(k):
- if k==KEY_Q: return g.select_person((g.hero+1)%g.party_size())
+ if k==KEY_Q:
+  if g.page==0: return g.change_lead((s.lead+1)%g.party_size())
+  if g.page in [2,3,4]: change(1)
+  return
  if k==KEY_I: return open("music")
  if k==KEY_H: return open("manual")
  if g.page==5:
@@ -641,7 +671,7 @@ func key(k):
  var i=ids[g.row]
  match g.page:
   1: g.consume(i)
-  2: g.obtain(i)
+  2: g.select_equipment(i)
   3:
    if g.cat and i not in s.known[g.hero]: g.learn(i)
    else: g.cast_preview()

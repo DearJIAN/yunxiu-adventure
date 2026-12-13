@@ -2,6 +2,7 @@
 Only the art and non-changing chrome are baked. No web runtime ships with the game.
 """
 from pathlib import Path
+import os
 import json
 import base64
 from playwright.sync_api import sync_playwright
@@ -40,7 +41,7 @@ def capture(page, key):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome")
     page=browser.new_page(viewport={"width":1280,"height":720},device_scale_factor=1.5)
-    page.goto("http://127.0.0.1:25325/")
+    page.goto(os.getenv("YUNXIU_HTML", "http://127.0.0.1:25325/"))
     page.wait_for_function("gameReady")
     assert "28.0" in page.title()
     page.click('[data-do="continue15"]')

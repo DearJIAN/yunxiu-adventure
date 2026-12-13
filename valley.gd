@@ -176,6 +176,7 @@ func _input(e):
      return
    if screen=="field" and practicing: modules.guide.tap(e.position)
    elif screen=="field": modules.land.tap(e.position)
+   elif screen=="mode": modules[current].click(cursor,e.button_index,true)
    elif screen=="dialogue" and not modules.drama.complete: modules.drama.forward()
    return
   if screen=="fight": modules.arena.click(cursor,e.button_index,true)
@@ -184,7 +185,7 @@ func _input(e):
    var delta=1 if e.button_index==5 else -1
    if page==5: modules.cloud.scroll_folio(delta)
    else: shift(delta)
-  elif e.button_index==MOUSE_BUTTON_RIGHT and screen=="album": close_book()
+  elif e.button_index==MOUSE_BUTTON_RIGHT and screen=="album": back_page()
   return
  if not e is InputEventKey or not e.pressed or e.echo: return
  var k=e.keycode
@@ -209,15 +210,15 @@ func _input(e):
   return
  if k==KEY_ESCAPE:
   if screen=="field": open_page(0)
-  else: close_book()
+  else: back_page()
   return
  if k==KEY_F5:
   if store_slot(): message("行迹已记下")
   return
  var tabs={KEY_T:0,KEY_B:2,KEY_P:6}
  if k in tabs:
-  if screen=="album" and page==tabs[k]: close_book()
-  else: open_page(tabs[k])
+  if screen=="album" and page==tabs[k]: back_page()
+  else: open_page(tabs[k],screen=="field")
   return
  if screen=="album":
   modules.cloud.key(k)

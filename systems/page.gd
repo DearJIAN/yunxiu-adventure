@@ -143,6 +143,15 @@ func choice(t,left,y,w,fn,active=false,h=39,size=17,enabled=true):
  center(t,left,y+h*0.5+size*0.36,w,size,tint)
  if enabled: g.hit(r,fn)
 
+func primary(t,left,y,w,fn,h=39,size=17):
+ var r=Rect2(left,y,w,h)
+ var tint="fff3cf" if r.has_point(mouse) else "f9e1a4"
+ g.modules.cloud.gradient("primary"+tint,r,[Color(tint),Color("c59858")],1)
+ g.draw_rect(r,Color("e3c887"),false,1)
+ g.draw_rect(r.grow(-2),Color("f7e5b7"),false,1)
+ center(t,left,y+(h+size*0.68)/2,w,size,Color("322618"))
+ g.hit(r,fn)
+
 func row(t,desc,left,y,w,fn,active=false,h=62):
  var r=Rect2(left,y,w,h)
  g.draw_rect(r,Color("345353bd") if active or r.has_point(mouse) else Color("143036aa"))

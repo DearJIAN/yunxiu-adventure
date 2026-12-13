@@ -17,7 +17,7 @@ func enter(_arg):
  var samples=d.maps[s.area].samples
  var seen=x.world[s.area].seen
  var data=Image.create(384,256,false,Image.FORMAT_RGBA8)
- data.fill(Color("031b24db"))
+ data.fill(Color("031b24f4"))
  var points=[]
  for j in seen:
   if not j is int or j<0 or j>=samples.size(): continue
@@ -32,7 +32,7 @@ func enter(_arg):
     if left<0 or left>=384: continue
     var w=dx*dx+dy*dy
     if w>=1225: continue
-    var alpha=clamp((w-720)/560.0,0.0,0.85)
+    var alpha=clamp((w-720)/520.0,0.0,0.95)
     if data.get_pixel(left,top).a>alpha: data.set_pixel(left,top,Color(0.013,0.101,0.139,alpha))
  fog=ImageTexture.create_from_image(data)
  visible=[]
@@ -96,7 +96,7 @@ func click(at,b,pressed):
  if not region and b==1 and pressed and AREA.has_point(at):
   var p=(at-AREA.position)*1536/AREA.size.x
   g.resume_field()
-  world.tap(world.view(p))
+  world.pursue(world.confine(p))
 
 func project(p):
  return AREA.position+p*AREA.size.x/1536

@@ -81,7 +81,7 @@ func hunt(kind):
  say("前往采集 · "+("月露草" if kind==19 else "青晶矿"))
 
 func town():
- shell("云　桥　镇",752,616)
+ shell("云　桥　镇",800,610)
  wallet(131)
  var r=Rect2(284,146,712,404)
  pic("town",284,146,712,404)

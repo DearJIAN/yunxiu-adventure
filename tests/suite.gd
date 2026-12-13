@@ -19,6 +19,11 @@ func boot():
  root_path="user://acceptance-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(root_path))
  g=load("res://valley.tscn").instantiate()
+ if not g.has_method("init_game"):
+  printerr("Unable to load the main scene script")
+  g.free()
+  quit(1)
+  return
  g.save_root=root_path+"normal-"
  root.add_child(g)
  records=g.modules.records
@@ -26,7 +31,8 @@ func boot():
  g.audio.volume_db=-75
  await process_frame
  await run()
- finish()
+ check(records.native(g.s.duplicate(true))!=null,"current journey can be reloaded")
+ await finish()
 
 func run():
  pass
@@ -50,7 +56,7 @@ func shot(name):
  g.queue_redraw()
  await process_frame
  await RenderingServer.frame_post_draw
- var dest="res://docs/shots/"+name+".webp"
+ var dest="res://.godot/acceptance/shots/"+name+".webp"
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dest.get_base_dir()))
  check(root.get_texture().get_image().save_webp(dest,true,0.91)==OK,"screenshot "+name)
 

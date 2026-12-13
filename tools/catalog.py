@@ -1,11 +1,12 @@
 """Extract static data from the frozen local 28.0 build in an empty browser profile."""
 from pathlib import Path
+import os
 import json
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome')
     page=browser.new_page()
-    page.goto('http://127.0.0.1:25325/')
+    page.goto(os.getenv("YUNXIU_HTML", "http://127.0.0.1:25325/"))
     page.wait_for_function('gameReady')
     assert '28.0' in page.title()
     page.click('[data-do="continue15"]')

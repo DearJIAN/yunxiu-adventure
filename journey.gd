@@ -22,7 +22,7 @@ var laboratory=false
 var practicing=false
 var original_root=""
 var temporary={}
-var prefs=[1,2,0,0,60,65,40]
+var prefs=[1,2,0,0,58,67,52]
 var return_book=""
 var elapsed=0.0
 var cursor=Vector2.ZERO
@@ -100,7 +100,9 @@ func normalize(v):
 
 func read_data(path):
  if not FileAccess.file_exists(path): return null
- return normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
+ var parser=JSON.new()
+ if parser.parse(FileAccess.get_file_as_string(path))!=OK: return null
+ return normalize(parser.data)
 
 func init_game():
  db = read_data("res://data/catalog.json")
@@ -162,10 +164,12 @@ func init_game():
  s.speed=1
  s.pace=100
  s.nameplate=""
+ s.heading=0
+ s.lens=1
  template=s.duplicate(true)
  modules.records.preferences()
  if restore_slot(0): return
- var old=read_data("user://valley-v1.json")
+ var old=read_data(save_root.get_base_dir().path_join("valley-v1.json"))
  if old is Dictionary and old.get("stage",0)>0:
   s.items[28 if old.stage==1 else 32]+=1
   message("已带回试行版行囊中的信物")
@@ -176,6 +180,9 @@ func message(t):
 
 func store_slot(id=0):
  if practicing or not temporary.is_empty(): return false
+ s.heading=self.get("heading")
+ s.lens=modules.land.radar_size
+ s.ext.workshop.hour=int(s.clock)%1440
  s.ext.story.phase=s.phase
  s.ext.chronicle.step=s.step
  s.ext.heart.open=s.heart.duplicate()
@@ -324,10 +331,43 @@ func obtain(id):
 func note_item(i):
  s.recent.erase(i)
  s.recent.push_front(i)
- if s.recent.size()>36: s.recent.pop_back()
+ if s.recent.size()>12: s.recent.resize(12)
+
+func count_done(area,kind):
+ var n=0
+ for o in db.maps[area].things:
+  if o.type==kind and s.done.has("%d:%d"%[area,o.id]): n+=1
+ return n
+
+func item_block(i):
+ if i not in [24,25,26,34]: return ""
+ var outside=s.ext.story.room<0
+ match i:
+  24:
+   if not outside: return "室外使用"
+   var start=db.maps[s.area].start
+   if pos().distance_to(Vector2(start[0],start[1]))<=20: return "已在入口"
+  25:
+   for site in db.matSites[s.area]:
+    if site.type==19 and s.ext.life.timers[site.index]>s.time: return ""
+   return "暂无可催生"
+  26:
+   if s.incense>0: return "余 %d 秒"%ceili(s.incense)
+  34:
+   if not outside: return "野外使用"
+   var allowed=count_done(s.area,13)==2
+   var samples=db.maps[s.area].samples
+   var seen=s.ext.world[s.area].seen
+   for j in range(samples.size()):
+    var q=samples[j]
+    if (allowed or not q.hidden) and pos().distance_to(xy(q))<360 and not j in seen: return ""
+   return "附近已探明"
+ return ""
 
 func consume(i):
  if i>=36 or i<0 or s.items[i]<=0: return
+ var blocked=item_block(i)
+ if blocked: return message(blocked)
  var recipe=db.recipes28.get(str(i))
  if recipe!=null:
   s.items[recipe]+=1
@@ -335,21 +375,26 @@ func consume(i):
   s.brew+=1
   message("制得 "+db.bagItems[recipe].name)
  elif i==24:
-  visit(s.area)
+  s.pos=db.maps[s.area].start.duplicate()
+  modules.land.clear_view()
+  modules.land.safe_time=2
+  modules.land.reveal()
+  resume_field()
  elif i==25:
-  for key in s.done.keys():
-   if key.begins_with("grass%d:"%s.area) and int(key.get_slice(":",1))%2==0: s.done.erase(key)
   for o in db.matSites[s.area]:
-   if o.type==19: s.ext.life.timers[o.index]=0
+   if o.type==19:
+    s.ext.life.timers[o.index]=0
+    s.done.erase("grass%d:%d"%[s.area,o.index%4])
  elif i==26:
   s.incense=45
+  resume_field()
  elif i==34:
-  modules.land.reveal(300)
+  modules.land.reveal(360)
  elif db.bagItems[i].cat in ["heal","food"]:
   var b=db.battleItems[i]
   var changed=false
   for h in range(party_size()):
-   if h!=hero and i!=3: continue
+   if h!=s.lead and i!=3: continue
    var v=stats(h)
    var hp=min(v[2],s.hp[h]+b.get("healAmt",0))
    var mp=min(v[3],s.mp[h]+b.get("manaAmt",0))
@@ -367,8 +412,9 @@ func learn(id):
  if id in s.known[hero]: return message("已习得")
  if tier>0 and not id-1 in s.known[hero]: return message("请先领悟上一阶")
  if s.level<db.artsLv4[tier]: return message("%d 级可学"%db.artsLv4[tier])
- if s.dust<db.artsCost4[tier]: return message("星砂不足")
- s.dust-=db.artsCost4[tier]
+ if not laboratory:
+  if s.dust<db.artsCost4[tier]: return message("星砂不足")
+  s.dust-=db.artsCost4[tier]
  s.known[hero].append(id)
  message("领悟 "+db.artsList4[id].name)
  store_slot()
@@ -437,7 +483,8 @@ func decode_html(d):
   if not d.builds[h] is Array or d.builds[h].size()!=6: return null
   for j in range(6):
    var id=d.builds[h][j]
-   if id is int and id in v.owned and db.gear[id][1]==j: v.wear[h][j]=id
+   if not id is int or id<0 or id>=db.gear.size() or db.gear[id][1]!=j: return null
+   if id in v.owned: v.wear[h][j]=id
   if known is Array and h<known.size() and known[h] is Array:
    for i in known[h]:
     if i is int and i>=0 and i<20 and not i in v.known[h]: v.known[h].append(i)
@@ -469,7 +516,9 @@ func decode_html(d):
    if options is Array and index is int and index>=0 and index<options.size(): v.choices[str(j)]=options[index]
  var previous=s
  s=v
+ if laboratory: modules.lab.bind_templates()
  rest()
  modules.records.losses(d)
  s=previous
+ if laboratory: modules.lab.bind_templates()
  return v

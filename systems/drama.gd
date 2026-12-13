@@ -58,7 +58,7 @@ func title():
  var subtitle="一人一伞　·　山川入梦"
  if seen: subtitle=s.nameplate+(" · " if s.nameplate else "")+d.people[s.lead]+"　Lv. %d　／　%s　·　第 %d 周目"%[s.level,cloud.location(s),x.tides.cycle]
  center(subtitle,36,425+dy,535,15,WHITE)
- choice("继续旅程" if seen else "启程入谷",126,452+dy,354,g.start_trip,true,54,22)
+ primary("继续旅程" if seen else "启程入谷",126,452+dy,354,g.start_trip,54,22)
  label("◇",149,486+dy,18,Color("735024"))
  label("›",452,487+dy,23,Color("735024"))
  choice("初入江湖　·　实景教学",126,524+dy,354,open.bind("guide"),false,45,18)

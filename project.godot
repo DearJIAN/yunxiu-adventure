@@ -10,7 +10,9 @@ config_version=5
 
 [application]
 
-config/name="云岫寻踪 · 听泉谷试行"
+config/name="云岫寻踪 · 万物有灵"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/云岫寻踪 · 听泉谷试行"
 run/main_scene="res://valley.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

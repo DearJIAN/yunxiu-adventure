@@ -283,8 +283,11 @@ func tick(dt):
  if autosave>12 and not g.practicing:
   save()
   autosave=0
- var dir=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
- dir+=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+ var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+ var left=Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
+ var down=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+ var up=Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+ var dir=Vector2(int(right)-int(left),int(down)-int(up))
  move(dt,dir,Input.is_key_pressed(KEY_SHIFT))
  if g.screen!="field": return
  camera_follow(dt)
@@ -553,6 +556,7 @@ func hud():
 
 func adjust_lens(n):
  radar_size=clampi(radar_size+n,0,3)
+ s.lens=radar_size
 
 func radar():
  var center_pt=Vector2(1166,595)
@@ -578,7 +582,7 @@ func radar():
  g.hit(Rect2(1080,509,173,174),g.open_page.bind(8))
  for i in [-1,1]: spot(Vector2(1051,595-i*23),"+" if i==1 else "−",adjust_lens.bind(i),false,15)
  g.draw_rect(Rect2(1098,677,136,24),Color("091c22ed"))
- center("东南 · %d, %d"%[pos().x,pos().y],1098,695,136,13,GOLD)
+ center("%s · %d, %d"%[["北","东北","东","东南","南","西南","西","西北"][g.heading],pos().x,pos().y],1098,695,136,13,GOLD)
 
 func gate_pass(k):
  if k==12:
