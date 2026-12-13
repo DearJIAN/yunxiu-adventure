@@ -421,11 +421,11 @@ func draw_path():
  if path: g.draw_arc(prior,13+sin(elapsed*4),0,TAU,28,GOLD,2,true)
 
 func climate():
- if room>0 and not g.modules.river.outdoors: return
+ if room>0 and room!=17 and not g.modules.river.outdoors: return
  var w=weather()
  var n=int(s.clock)
  if n<300 or n>=1140:
-  if room<0: g.draw_rect(VIEW,Color("10264e79"))
+  if room<0 or room==17: g.draw_rect(VIEW,Color("10264e9d") if room==17 else Color("10264e79"))
   var at=view(pos())
   g.modules.cloud.gradient("lamp",Rect2(at-Vector2(194,172),Vector2(388,304)),[Color("ffd57f56"),Color("ffda7400")],2)
  elif n>=990: g.draw_rect(VIEW,Color("d9774329"))

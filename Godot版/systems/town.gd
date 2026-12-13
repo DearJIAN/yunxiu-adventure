@@ -70,6 +70,8 @@ func actor(who,a,b,title,h,period=10.0):
 func populate():
  sites.clear()
  if room<0: return
+ g.modules.playhouse.places()
+ if room==17: return
  if room>=14: return g.modules.trail30.places()
  if room==0 and g.modules.echoes.together() and (s.done.has("sat32") or s.done.has("left32")) and not s.done.has("reply32"): add("bridge32",Vector2(771,590),"月棠 · 桥头")
  if room==13: add("mount30",Vector2(475,239),"上山 · 竹径")
@@ -183,6 +185,7 @@ func activate(id):
  if dir.length()>8: g.heading=posmod(roundi(atan2(dir.x,-dir.y)*4/PI),8)
  if id!="back" and not river.trading(room): return river.visit(room)
  if id.begins_with("door"): return river.visit(int(id.substr(4)))
+ if id.ends_with("34"): return g.modules.playhouse.act(id)
  if id=="bridge32": return g.modules.echoes.bridge()
  if id.ends_with("30"): return g.modules.trail30.act(id)
  if id=="east": return enter(river.QUAY)
@@ -290,7 +293,8 @@ func tags():
 
 func draw(interactive=true):
  if sites.is_empty(): populate()
- if room>=14: g.modules.trail30.scenery()
+ if room in [1,7,17]: g.modules.playhouse.paint()
+ elif room>=14: g.modules.trail30.scenery()
  elif river.outdoors:
   var street=art.street(room==river.QUAY,river.period,river.wet)
   g.draw_texture_rect(g.picture(street),Rect2(land.view(Vector2.ZERO),Vector2(1536,1024)*land.zoom),false)
@@ -310,6 +314,7 @@ func draw(interactive=true):
  elif room<14: art.inside(room)
  if interactive and not scenic: land.draw_path()
  art.occupants(sites)
+ if room==17: g.modules.playhouse.audience()
  if not interactive or scenic: return
  var cloud=g.modules.cloud
  cloud.gradient("town-top",Rect2(0,0,1280,128),[Color("02191fc7"),Color("02191f00")],1)
@@ -320,6 +325,12 @@ func draw(interactive=true):
  center(d.places8[room],420,47,440,28,GOLD)
  choice("赏景 F3",1071,17,93,toggle_scenic,false,39,16)
  choice("行记 N",1176,17,87,open.bind("chapters","log"))
+ if room==17:
+  choice("回东埠",430,663,124,find.bind("back34"))
+  choice("候时 Tab",578,663,130,open.bind("village","wait"))
+  choice("登台",734,663,124,find.bind("show34"))
+  if nearest in sites: choice(sites[nearest].title+" · 空格",527,598,226,interact,true)
+  return
  if room>=14:
   choice("原路返回",363,663,124,find.bind("down30"))
   choice("东埠街图 M",498,663,130,open.bind("village","map"))

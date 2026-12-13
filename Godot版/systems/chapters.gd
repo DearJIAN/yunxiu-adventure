@@ -42,6 +42,7 @@ func nav(total,capacity,left=1006):
  choice("下页",left,535,57,scroll.bind(capacity),false,33,15,offset+capacity<total)
 
 func follow(which):
+ if which is String and which.begins_with("bill33_"): return g.modules.playhouse.clue(which)
  if which in ["search29","bell29"]: return g.modules.river.seek(which=="search29")
  if which=="story": return g.track()
  if which=="book": return enter("book")

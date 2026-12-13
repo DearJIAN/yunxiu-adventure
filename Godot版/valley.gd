@@ -20,7 +20,7 @@ func _ready():
  if audio_output: audio.play()
  audio.stream_paused=not s.music
  screen="title"
- get_window().title="云岫寻踪 · 伞下约 32.0"
+ get_window().title="云岫寻踪 · 回澜听戏 34.0"
 
 func _exit_tree():
  if modules.has("music"): modules.music.shutdown()

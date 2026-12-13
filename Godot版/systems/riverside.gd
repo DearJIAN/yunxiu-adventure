@@ -137,6 +137,7 @@ func logs():
   rows.append(["街坊 · 隔水三声",steps[q.search],"" if q.search==6 else "search29","明日再见" if q.search==5 and day<=q.supper_day else ("候至天明" if q.search==5 and period==3 else "寻访")])
  if q.bell:
   rows.append(["旧物 · 双鱼铃",bell[q.bell],"" if q.bell>=4 else "bell29","去渡口" if q.bell==3 else "寻访"])
+ g.modules.playhouse.logs(rows)
  return rows
 
 # 行囊的材料页按任务状态投影随身信物，无需在存档中另存可重复出售的副本。

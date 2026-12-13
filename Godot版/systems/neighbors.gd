@@ -13,6 +13,7 @@ var closed_id=0
 var herb=0
 
 func enter(arg):
+ if arg is String and (arg.begins_with("bill33_") or arg.begins_with("return33_") or arg=="show34"): return g.modules.playhouse.talk(arg)
  if arg is Array:
   closed_id=arg[1]
   var hours=river.hours(closed_id)

@@ -111,6 +111,7 @@ func chime(tone="choose",pitch=1.0):
 func scene_track():
  if g.modules.echoes.active and g.modules.echoes.scene.begins_with("听竹涧"): return 0
  if g.screen=="title": return 12
+ if x.story.room==17 and g.screen in ["field","mode"]: return 20
  if g.screen=="mode":
   if g.current=="music" and g.chosen_song>=0: return g.chosen_song
   var owner=g.modules[g.current]
@@ -141,7 +142,7 @@ func sync(dt):
   if story.scene.begins_with("听竹涧"): level=0.0 if elapsed-story.began<1.1 else 0.26
  volume=move_toward(volume,level*g.prefs[4]/100.0,dt*0.74)
  g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
- var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room==14 or g.modules.river.outdoors)
+ var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room in [14,17] or g.modules.river.outdoors)
  var ambience=(1.0 if outdoors else 0.08)*g.prefs[6]/100.0 if is_on else 0.0
  wind.volume_db=linear_to_db(maxf(0.00001,ambience*(0.68+0.23*sin(elapsed*0.6))))
  var wet=g.modules.river.wet and x.story.room!=16

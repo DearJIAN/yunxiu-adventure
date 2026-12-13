@@ -151,6 +151,8 @@ func init_game():
  modules.cadence.install()
  modules.river.install()
  modules.trail30.install()
+ register("playhouse",preload("res://systems/playhouse.gd"))
+ modules.playhouse.install()
  var items=[3,2,1,0,1,1,0,1,1,0,0,0]
  while items.size()<db.bagItems.size(): items.append(0)
  s={"version":1,"area":0,"pos":db.maps[0].start.duplicate(),"level":1,"xp":0,"cash":180,"dust":160,

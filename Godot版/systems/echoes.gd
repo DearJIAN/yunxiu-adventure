@@ -49,6 +49,7 @@ func before(script):
   if s.quay.bell==4: script.append([1,"方才那阵雾里，靠你们送回船头的铃，最后一船人靠了岸。"])
   if s.quay.bell==5: script.append([1,"庙里那枚铃一响，河边的人家就收了晒着的被褥。好险，差点全湿了。"])
   script.append([1,"伞缝里还有张白纸。听澜，你娘走前说过，等你带着撑伞的人回来，才许拆。她怎么知道会有两个人？",true])
+  g.modules.playhouse.finale(script)
  if s.step==5:
   if s.done.has("sat32"): script.push_front([1,"这回我先拆信。你替我听着，别让茶壶又烧干了。"])
   elif s.done.has("left32"): script.push_front([1,"上回你替我留了门。这回，换我替你把风。"])
