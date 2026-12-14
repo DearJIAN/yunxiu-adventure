@@ -110,6 +110,7 @@ func stop():
  g.target=Vector2.INF
 
 func clear_view():
+ g.modules.direction.facing=-1
  stop()
  g.near={}
  safe_time=1.6
@@ -425,18 +426,14 @@ func tag(t,pt,c=GOLD,size=17):
  center(t,center_pt.x-half,center_pt.y+size*0.32,half*2,size,c)
  return Rect2(center_pt-Vector2(half,14),Vector2(2*half,28))
 
-# 每行三个步态。四张图各自留出的脚底透明区不同，按帧对齐脚印。
-const FOOT_MARGIN=[
- [3,1,3,4,2,3,5,7,8,0,0,0,11,9,11],
- [5,5,5,5,6,5,5,10,11,7,10,7,8,9,8],
- [2,2,3,3,1,2,5,8,8,0,0,0,10,9,9],
- [2,1,2,3,1,2,5,6,7,9,11,10,9,8,8]]
-
+# 转向只改变绘制朝向，行进和交互使用实际方向。
 func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
+ if lead and g.screen=="field":
+  var target=heading
+  heading=g.modules.direction.turn(target)
+  if target!=heading: moving=false
  var row_index=absi(4-heading)
  var phase=face_time if lead else (face_time+h*1.3 if room<0 else elapsed*8)
- var n=row_index*3
- var slide=[0.012,0.066,0.105,0.085,0.018][row_index]
  g.draw_set_transform(feet,0,Vector2(1,0.29))
  g.draw_circle(Vector2.ZERO,side*0.3,Color("071c1d62"))
  if lead and (room<0 or not g.modules.town.scenic):
@@ -453,8 +450,7 @@ func walker(h,feet,side,heading,moving,lead=false,tint=Color.WHITE):
   else: g.modules.motion37.stride(h,row_index,phase,side,tint)
   g.draw_set_transform(Vector2.ZERO)
   return
- var offset=side*FOOT_MARGIN[h][n]*0.01+1.0-sin(elapsed*2)
- part(["steps","girlwalk","hanwalk","zhaowalk"][h],n,3,5,Rect2(-side*(0.5+slide),offset-side,side,side),tint)
+ g.modules.direction.idle(h,row_index,side,tint)
  g.draw_set_transform(Vector2.ZERO)
 
 func draw_path():

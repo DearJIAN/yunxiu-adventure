@@ -44,6 +44,10 @@ func shadow(at,h):
 
 func person(id,at,h,walking=false,flip=false):
  shadow(at,h)
+ var special=(id in [7,9] and x.story.room==8) or (id==10 and x.story.room==1) or (id==6 and river.period!=0)
+ if not special and id in g.modules.direction.PEOPLE:
+  g.modules.direction.resident(id,at,h,walking,flip)
+  return
  var breath=sin(t*2.3+id)*1.35
  var bob=abs(sin(t*7+id)) if walking else 0.0
  g.draw_set_transform(at-Vector2(0,bob*h*0.04),sin(t*7+id)*0.044 if walking else 0.0,Vector2(-1 if flip else 1,1))

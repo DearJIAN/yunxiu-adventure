@@ -214,7 +214,7 @@ func beast(v,p,size,pose,alpha):
   var shade=Color("fff0d2") if v.hp*2<=v.max else Color.WHITE
   if pose==2: shade=Color("ffa997")
   if pose==1 and not g.prefs[3]: p.x-=29
-  crop("king36",Rect2(Vector2.ZERO,g.picture("king36").get_size()),Rect2(p-Vector2(size/2,size),Vector2.ONE*size),Color(shade,alpha))
+  g.modules.direction.boss(v,p,size,Color(shade,alpha))
   return
  if g.rule("sprite",[v,p,size,pose,alpha],false): return
  if v.type in range(4,8):
@@ -296,6 +296,7 @@ func fighter(v,fade):
   body=8
   pose=2
  if v.foe: beast(v,p-Vector2(0,sin(t*3+v.i)*2),size,pose,alpha)
+ elif acting and hurt>=0.25 and g.modules.direction.technique(v,p,size,alpha): pass
  elif acting and hurt>=0.25 and (f.skill.name=="普攻" or (f.skill.power and not f.skill.get("ult",false) and not f.skill.has("itemId") and f.time>=f.hit-0.39)):
   var frame=g.modules.motion37.attack(f.time-f.hit)
   g.modules.motion37.sprite(v.id,frame,p,size*0.93,Color(1,1,1,alpha))
