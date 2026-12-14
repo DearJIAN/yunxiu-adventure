@@ -238,7 +238,7 @@ func trial_sprite(v,p,h,_pose,alpha):
  else:
   var breath=sin(g.clock*2.35)*0.04
   var n=h*(1+breath+(0.035 if z.phase>=2 else 0))
-  g.modules.direction.boss(v,p,n,Color(1,0.86 if z.phase>=3 else 1,1,alpha))
+  g.modules.action.boss(v,p,n,Color(1,0.86 if z.phase>=3 else 1,1,alpha))
  return true
 
 func result(won,rec):

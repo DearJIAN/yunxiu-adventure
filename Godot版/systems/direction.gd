@@ -45,30 +45,4 @@ func resident(id,at,h,walking,flip):
  g.draw_set_transform(Vector2.ZERO)
 
 func technique(v,p,size,alpha):
- var f=g.fx
- var t=f.time-f.hit
- if t< -0.39 or t>=0.46: return false
- for j in range(6):
-  if d.books[v.id][j].name!=f.skill.name: continue
-  var n=0
-  for mark in [-0.29,-0.15,-0.045,0.105,0.26]:
-   if t>=mark: n+=1
-  if not g.prefs[3]:
-   p+=TRAVEL[v.id][j]*smoothstep(-0.35,0.0,t)*(1-smoothstep(0.03,0.43,t))
-  pose("arts"+str(v.id),j,n,p,size*0.93,Color(1,1,1,alpha))
-  return true
- return false
-
-func boss(v,p,size,tint):
- var dt=g.clock-v.hurt
- var row=0
- var n=0 if g.prefs[3] else int(g.clock*4)%4
- if not v.hp or dt<0.29:
-  row=3
-  n=clampi(int(dt*13),0,3) if not v.hp else (1 if dt<0.15 else 0)
- elif g.fx and not g.fx.skip and g.actor.id==v.id:
-  var t=g.fx.time-g.fx.hit
-  if t>= -0.49 and t<0.41:
-   row=2 if g.fx.skill.get("heavy",false) or g.fx.skill.name in ["寒渊蓄势","暴风雪","冰镜折光","寒冰吐息"] else 1
-   n=0 if t< -0.31 else (1 if t< -0.085 else (2 if t<0.13 else 3))
- pose("boss1" if v.get("dragon",false) else "boss0",row,n,p,size,tint)
+ return g.modules.action.actor(v.id,g.fx.skill,g.fx.time-g.fx.hit,p,size*0.93,alpha)

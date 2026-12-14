@@ -22,13 +22,14 @@ func picture(key):
  if not textures.has(key):
   textures[key]=load("res://assets/"+key+".webp")
   # Same alpha cutoff as petAtlas11. Keep source atlases untouched.
-  if key in ["pets","folk371","arts1372"]:
+  if key in ["pets","folk371","arts1372","sigil373"]:
    var threshold=207 if key=="arts1372" else (202 if key=="folk371" else 166)
+   if key=="sigil373": threshold=93
    var img=textures[key].get_image()
    if img.is_compressed(): img.decompress()
    img.convert(Image.FORMAT_RGBA8)
    var pixels=img.get_data()
-   for index in range(3,pixels.size(),4): pixels[index]=clampi(roundi((pixels[index]-threshold)*5.6),0,255)
+   for index in range(3,pixels.size(),4): pixels[index]=clampi(roundi((pixels[index]-threshold)*(1.65 if key=="sigil373" else 5.6)),0,255)
    textures[key]=ImageTexture.create_from_image(Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_RGBA8,pixels))
  return textures[key]
 

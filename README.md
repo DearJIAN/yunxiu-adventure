@@ -1,13 +1,17 @@
 <div align="center">
   <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>37.2 · 风过青篁</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><strong>37.3 · 风过青篁</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
   <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
 清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
 ![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
+
+## 37.3 招式与首领
+
+[十秒动作对照](Godot版/docs/shots/2026-12-14/373_motion.mp4) · 仙术页点「观招」可看起手和命中。逆生竹王、玄霜蛟龙各用 24 帧图集。
 
 ## 37.2 转身与招式
 

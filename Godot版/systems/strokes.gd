@@ -46,6 +46,7 @@ func swing(p,size,id,when):
   g.draw_line(a,b,Color(WHITE,strength*k),3*k,true)
 
 func cast(f,u):
+ if not u.foe and g.modules.action.lookup(f.skill): return
  if g.prefs[3] or f.skill.name=="普攻" or f.skill.get("guard",false): return
  var t=f.time-f.hit-maxi(0,f.hits-1)*0.16
  var a=ui.window(t,-0.42,0.49,0.17)

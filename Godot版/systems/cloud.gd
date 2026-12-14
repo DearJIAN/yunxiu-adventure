@@ -527,14 +527,12 @@ func spells(i):
   var p=rect(".circle26").get_center()
   gradient("demo",Rect2(p-Vector2.ONE*217,Vector2.ONE*434),[Color("08283cf5"),Color("0c3548d9"),Color("0a273300")],2,[0,0.52,1])
   var t=1.5-g.preview
-  var color=[Color("c7a4ff"),Color("7dffe1"),Color("6acfff"),Color("ff8745"),Color("f6db64")][skill.el]
-  for j in range(22):
-   var ray=Vector2.UP.rotated(j*TAU/22+t)
-   var at=p+ray*fmod(t*235+32*(j%3),204)
-   g.draw_line(at,at+ray*23,color,3,true)
-  panel(p.x-68,p.y-59,136,121,true)
-  glyph(skill,p-Vector2(0,14),68)
-  center(skill.name,p.x-76,p.y+45,152,21,WHITE)
+  var source=p-Vector2(79,0)
+  var target=p+Vector2(72,0)
+  var beat=t*(1.3+(skill.hits-1)*0.16)/1.5-0.63
+  g.modules.action.actor(g.hero,skill,beat,source+Vector2(0,62),122,1.0)
+  g.modules.action.effect(skill,source,target,beat)
+  center(skill.name,p.x-110,p.y+134,220,21,WHITE)
 
 func notes():
  if g.page==4: training()

@@ -214,7 +214,7 @@ func beast(v,p,size,pose,alpha):
   var shade=Color("fff0d2") if v.hp*2<=v.max else Color.WHITE
   if pose==2: shade=Color("ffa997")
   if pose==1 and not g.prefs[3]: p.x-=29
-  g.modules.direction.boss(v,p,size,Color(shade,alpha))
+  g.modules.action.boss(v,p,size,Color(shade,alpha))
   return
  if g.rule("sprite",[v,p,size,pose,alpha],false): return
  if v.type in range(4,8):
@@ -333,6 +333,9 @@ func invocation(ult):
    continue
   var el=skill.el if skill.power else 5
   if skill.name=="普攻": continue
+  if not u.foe and g.modules.action.lookup(skill):
+   g.modules.action.effect(skill,v,p,since)
+   continue
   if el<0: tile_fx(0,p,Vector2.ONE*side*0.71,alpha*0.5,0.25,false,true)
   elif el==1 or el==3:
    var at=v.lerp(p,smoothstep(-0.4,0,t))

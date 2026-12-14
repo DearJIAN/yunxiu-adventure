@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪 · Godot 版</h1>
-  <p><strong>37.2 风过青篁 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
+  <p><strong>37.3 风过青篁 · 原生桌面工程</strong> · Windows · 键盘与鼠标</p>
   <p><a href="#快速启动">快速启动</a> · <a href="#游戏操作">游戏操作</a> · <a href="#存档与迁移">存档与迁移</a> · <a href="docs/shots/README.md">实机画面</a> · <a href="docs/CODE-MAP.md">代码地图</a></p>
 </div>
 
@@ -23,6 +23,10 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 ```
 
 游戏资源和逻辑完整保存在本目录。单独运行无需 HTML 服务、浏览器、Node.js、Python 或外部 MCP 服务。两版工程的关系见[仓库首页](https://github.com/DearJIAN/yunxiu-adventure/tree/main)。
+
+## 37.3 招式与首领
+
+[十秒动作对照](docs/shots/2026-12-14/373_motion.mp4) · 仙术页点「观招」可看起手和命中。逆生竹王、玄霜蛟龙各用 24 帧图集。
 
 ## 37.2 转身与招式
 
@@ -111,7 +115,7 @@ $env:GODOT_EXE = 'D:\TOOLS\Godat\Godot_v4.7.2-stable_win64.exe'
 
 | 文档 | 用途 |
 | --- | --- |
-| [版本变更](CHANGELOG.md) | 试行工程到 37.2 各阶段的内容与兼容性 |
+| [版本变更](CHANGELOG.md) | 试行工程到 37.3 各阶段的内容与兼容性 |
 | [工程结构](docs/ARCHITECTURE.md) | 运行顺序、场景切换、进度与存档 |
 | [代码地图](docs/CODE-MAP.md) | 查找入口函数、界面、战斗、玩法、数据表与对应测试 |
 | [模块开发与解耦](docs/MODULE-DEVELOPMENT.md) | 如何接入界面、临时挑战、资源和存档 |

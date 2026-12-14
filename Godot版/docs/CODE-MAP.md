@@ -8,7 +8,8 @@
 
 | 玩家现象 | 第一处检查 | 再往下看 |
 | --- | --- | --- |
-| 转身、招式、双首领、镇民 | [direction.gd](../systems/direction.gd) | tools/direction372.py 测量图集，land、street_art、arena、frost 调用。专项 direction |
+| 观招、技能、首领 | [action.gd](../systems/action.gd) | tools/action373.py 测量图集，arena、frost、cloud 调用。专项 action |
+| 转身、镇民 | [direction.gd](../systems/direction.gd) | tools/direction372.py 测量图集，land、street_art、arena、frost 调用。专项 direction |
 | 受击复起、合击、怪物、巡街 | [acting.gd](../systems/acting.gd) | clash 记录时刻，arena 与 street_art 绘制，tools/acting371.py 计算图集边界。专项 acting |
 | 四人动作与章节声音 | [motion37.gd](../systems/motion37.gd)、[music.gd](../systems/music.gd) | land、arena 取帧，clash 发声。资源脚本见 tools 下的 anchors37、score37、voices37。专项 motion37、music37 |
 | 野外同行、表情、五系与竹王 | land.gd 的 followers、drama.gd 与 echoes.gd、[strokes.gd](../systems/strokes.gd) | arena.gd 调用战场绘制。专项 strokes、cadence、story、echoes |
