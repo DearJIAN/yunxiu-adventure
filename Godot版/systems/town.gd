@@ -65,6 +65,7 @@ func actor(who,a,b,title,h,period=10.0):
  var id="npc"+str(who)
  var phase=s.clock*TAU/(2.0*period)+who
  add(id,a.lerp(b,(1.0-cos(phase))*0.5),title)
+ sites[id].stride=sites[id].at.distance_to(a)/maxf(h*0.8,1)
  sites[id].merge({"who":who,"h":h,"moving":a!=b,"dir":2 if (b.x-a.x)*sin(phase)>0 else 6},true)
 
 func populate():

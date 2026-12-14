@@ -164,6 +164,9 @@ func occupants(sites):
   else:
    var who=o.get("face",o.get("who",0)-2)
    if who==-1: land.walker(1,at,h,o.dir,o.moving)
+   elif o.get("moving",false) and who in g.modules.acting.WALKERS:
+    shadow(at,h)
+    g.modules.acting.walker(who,at,h,o.stride,o.dir==6)
    else: person(who,at,h,o.get("moving",false),o.get("dir",2)==6)
    if o.id=="lights":
     var candle=at+Vector2(-h*0.21,-h*0.32+sin(t*2))

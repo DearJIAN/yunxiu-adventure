@@ -147,6 +147,7 @@ func init_game():
  register("street_art",preload("res://systems/street_art.gd"))
  register("trail30",preload("res://systems/trail.gd"))
  register("cadence",preload("res://systems/cadence.gd"))
+ register("acting",preload("res://systems/acting.gd"))
  register("motion37",preload("res://systems/motion37.gd"))
  register("strokes",preload("res://systems/strokes.gd"))
  register("echoes",preload("res://systems/echoes.gd"))

@@ -183,6 +183,7 @@ func heal(v,hp=0,mp=0):
  v.hp=mini(v.max,v.hp+roundi(hp*(1 if v.foe else 1+s.veins[v.id][0]*0.05)))
  v.mp=mini(v.cap,v.mp+roundi(mp))
  if v.hp>prev:
+  if not prev: v.rose_at=g.clock
   if not v.foe: score.healed+=v.hp-prev
   g.pop(v,"+"+str(v.hp-prev),"91ffd0")
  if v.mp>old_mp: g.pop(v,"神 +"+str(v.mp-old_mp),"9feeff")
@@ -194,6 +195,7 @@ func hurt(v,n):
  if not v.hp or n<=0: return 0
  n=mini(v.hp,g.rule("hurt",[v,n],n))
  v.hp-=n
+ if n>0: v.hurt=g.clock
  if v.foe:
   score.damage+=n
   score.peak=maxi(score.peak,n)

@@ -1,13 +1,17 @@
 <div align="center">
   <img src="Godot版/assets/logo15.webp" alt="云岫寻踪" width="240">
   <h1>云岫寻踪</h1>
-  <p><strong>37.0 · 风过青篁</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
+  <p><strong>37.1 · 风过青篁</strong>　原创单机仙侠 RPG　Windows 电脑端</p>
   <p><a href="Godot版/README.md">启动与操作</a> · <a href="Godot版/docs/shots/README.md">实机画面</a> · <a href="Godot版/CHANGELOG.md">版本记录</a> · <a href="Godot版/docs/notes/2026-12-14-yunqiao29.md">云桥开发笔记</a></p>
 </div>
 
 清晨，沈听澜又梦见了那座断桥。过桥买一碗豆花，河边洗衣的方嫂忽然问起昨夜的水声。她家孩子从山里回来，总会隔着河敲三下竹筒。昨晚，只有两下。
 
 ![云桥镇的夜雨与河灯](Godot版/docs/shots/2026-12-14/29_scenic.webp)
+
+## 37.1 角色动作与街景
+
+四名队员新增受击、倒地和合击动作，四类怪物与四位街坊补帧。[动作预览](Godot版/docs/shots/2026-12-14/371_acting.mp4) · [版本记录](Godot版/docs/notes/2026-12-14-acting371.md)
 
 ## 37.0 风过青篁
 

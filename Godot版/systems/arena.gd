@@ -146,7 +146,7 @@ func point(v):
  var p=Vector2(coords[0]*1280,136.8+392.4*coords[1])
  if f and f.has("protected") and v.id==f.targets[0].id:
   p=p.lerp(point(f.protected)+Vector2(74,10),window(f.time-f.hit,-0.38,0.54,0.26))
- return p
+ return g.modules.acting.position(v,p)
 
 func height(v):
  if v.trait=="逆生竹王": return UNIT*1.54
@@ -217,6 +217,11 @@ func beast(v,p,size,pose,alpha):
   crop("king36",Rect2(Vector2.ZERO,g.picture("king36").get_size()),Rect2(p-Vector2(size/2,size),Vector2.ONE*size),Color(shade,alpha))
   return
  if g.rule("sprite",[v,p,size,pose,alpha],false): return
+ if v.type in range(4,8):
+  var n=g.modules.acting.beast_frame(v)
+  var leap=sin(PI*clampf((f.time-f.hit+0.19)/0.36,0,1)) if f and n in [3,4] and not g.prefs[3] else 0.0
+  g.modules.acting.pose("beast",v.type-4,n,p-Vector2(0,size*leap*0.14),size,Color(1,1,1,alpha))
+  return
  var box=d.boxes[v.type] if pose<0 else d.monsterRects[4*pose+v.type-4]
  if pose>=0: size*=[0.79,1,1.02][pose]
  var width=size*box[2]/box[3]
@@ -226,10 +231,17 @@ func fighter(v,fade):
  var p=point(v)
  var size=height(v)
  var hurt=g.clock-v.hurt
- if not v.hp and hurt>0.38:
-  if not v.foe:
-   person(v.id,8,p,size*0.74,0.45)
-   center("倒下",p.x-56,p.y-9,112,15,WHITE)
+ if not v.hp and v.foe and hurt>0.38: return
+ var art=g.modules.acting
+ if not v.foe and art.reaction(v)>=0:
+  var frame=art.reaction(v)
+  var drop=clampf(hurt/0.46,0.0,1.0)
+  var push=sin(PI*clampf(hurt/0.31,0,1)) if v.hp else sin(drop*PI*0.5)
+  if not g.prefs[3]: p.x-=size*0.12*push
+  cloud.gradient("shadowArena",Rect2(p-Vector2(size*0.52,size*0.11),Vector2(size*1.04,size*0.22)),[Color("061e24ba"),Color("061e2400")],2)
+  art.pose("react",v.id,frame,p,size*0.93,Color(1,1,1,1.0 if v.hp else 1-0.36*drop))
+  if not v.hp and drop>=1: center("倒下",p.x-56,p.y-size*0.52,112,15,WHITE)
+  if hurt<0.18: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*size*0.87,0.38*(1-hurt/0.18),0,false,true)
   return
  var alpha=1.0 if v.hp else 1.0-smoothstep(0.08,0.37,hurt)
  var swing=window(hurt,0,0.32,0.09)
@@ -251,6 +263,9 @@ func fighter(v,fade):
    var angle=i*TAU/9+t*0.65
    var leaf=p+Vector2(113*cos(angle),-78+92*sin(angle))
    g.draw_line(leaf,leaf+Vector2(-sin(angle),cos(angle))*16,crown,3,true)
+ if art.partner(v):
+  art.together(v,p,size)
+  return
  if acting:
   var when=f.time-f.hit
   var skill=f.skill
@@ -312,6 +327,9 @@ func invocation(ult):
   var t=since-maxi(0,f.hits-1)*0.16
   var alpha=window(t,-0.24,0.5,0.2)
   var side=UNIT*(1.65 if ult else 1.24)
+  if skill.has("duo") and not skill.power:
+   tile_fx(5,p+Vector2(0,46),Vector2(side*0.65,side*0.52),alpha*0.48)
+   continue
   var el=skill.el if skill.power else 5
   if skill.name=="普攻": continue
   if el<0: tile_fx(0,p,Vector2.ONE*side*0.71,alpha*0.5,0.25,false,true)
