@@ -262,6 +262,15 @@ func _draw():
   "mode": modules[current].draw()
   "album": book()
   "fight": modules.arena.draw()
+ if screen=="field" or (screen=="mode" and current=="town"):
+  var ob=Rect2(481,148,318,40)
+  var ost=StyleBoxFlat.new()
+  ost.bg_color=Color("e8f4f6e6"); ost.border_color=Color("c9a45c"); ost.set_border_width_all(1); ost.set_corner_radius_all(20)
+  ost.shadow_color=Color("1d4a5533"); ost.shadow_size=5; ost.shadow_offset=Vector2(0,2)
+  draw_style_box(ost,ob)
+  txt("主线",497,174,15,Color("b07d2a"))
+  txt(objective(),537,174,15,Color("17414e"),248)
+  hit(ob,open_mode.bind("chapters","log"))
  if screen in ["field","album","mode"] and current!="manual" and not practicing:
   var c=Vector2(1246,34)
   draw_circle(c,19,Color("fdf6e0f2"))

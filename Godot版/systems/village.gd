@@ -76,7 +76,7 @@ func preview_time(n):
 
 func wait_panel():
  shell("候  时",864,484)
- center("%s　·　第 %d 日　·　%s"%[d.places8[town.room] if town.room>=0 else d.names[s.area],river.day+1,land.time_label()],236,212,808,20,WHITE)
+ center("%s　·　第 %d 日　·　%s"%[d.places8[town.room] if town.room>=0 else d.names[s.area],river.day+1,land.time_label()],236,212,808,20,Color("ebfff8"))
  for i in range(4):
   var r=wait_card(i)
   var left=r.position.x
@@ -87,14 +87,14 @@ func wait_panel():
    for j in range(4): g.modules.street_art.prop(2,Vector2(left+19+28*j,336+sin(j)*8),23)
   shade_rect(r,Color("09202600"),Color("071517d9"))
   var hot=selected==i
-  center("%d　%s"%[i+1,land.HOURS[i]],left,344,188,22,GOLD if hot else WHITE)
-  center(preview_time(TIMES[i]),left,376,188,16,WHITE)
-  g.draw_rect(r,GOLD if hot else Color("927f58"),false,1.5)
+  center("%d　%s"%[i+1,land.HOURS[i]],left,344,188,22,Color("ffe8ad") if hot else Color("ebfff8"))
+  center(preview_time(TIMES[i]),left,376,188,16,Color("ebfff8"))
+  g.draw_rect(r,Color("ffe8ad") if hot else Color("927f58"),false,1.5)
   g.hit(r,land.take_break.bind(i))
  var tip=TIPS[selected] if town.room>=0 else "在路旁歇一歇，静候山色变换。"
  if town.room>=0 and land.weather_at(TIMES[selected],river.day+int(TIMES[selected]<=s.clock)) in [1,3]:
   tip=["檐下避雨，听听邱三和卢老爹打了什么赌。","茶馆能买花馍，客栈照常开讲。","卢老爹挑着担子回了客栈，鱼还热。",TIPS[3]][selected]
- center(tip,231,438,818,20,GOLD)
+ center(tip,231,438,818,20,Color("ffe8ad"))
  var rain=land.next_rain()
  if rain>=0: choice("5　等雨 · "+preview_time(rain),284,473,266,land.wait_until.bind(rain))
  choice("再想想",830 if rain>=0 else 558,473,164,back)
@@ -104,10 +104,10 @@ func wait_panel():
 func map_pin(pt,desc,fn,active=false):
  var width=g.font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+34
  var r=Rect2(clampf(pt.x-width/2,96,804-width),pt.y-32,width,32)
- g.draw_colored_polygon(PackedVector2Array([pt-Vector2(6,1),pt+Vector2(0,7),pt+Vector2(6,-1)]),GOLD)
+ g.draw_colored_polygon(PackedVector2Array([pt-Vector2(6,1),pt+Vector2(0,7),pt+Vector2(6,-1)]),Color("ffe8ad"))
  g.draw_rect(r,Color("663524ec") if active else Color("0a2429ec"))
- g.draw_rect(r,GOLD if active or r.has_point(mouse) else Color("dbc594c9"),false,1)
- center(desc,r.position.x,pt.y-10,width,17,GOLD if active else WHITE)
+ g.draw_rect(r,Color("ffe8ad") if active or r.has_point(mouse) else Color("dbc594c9"),false,1)
+ center(desc,r.position.x,pt.y-10,width,17,Color("ffe8ad") if active else Color("ebfff8"))
  g.hit(r.grow(3),fn)
 
 func draw():
@@ -118,12 +118,12 @@ func draw():
   choice(["云桥长街","东埠渡口"][i],94+i*132,79,122,switch_side.bind(i),side==i,36,17)
  choice(land.time_label(),963,79,196,enter.bind("wait"),false,36,16)
  pic(g.modules.street_art.street(side==1,river.period,river.wet),94,130,711,474)
- g.draw_rect(r,GOLD,false,1)
+ g.draw_rect(r,Color("ffe8ad"),false,1)
  if town.room==[0,river.QUAY][side]:
   var here=r.position+land.pos()*r.size/land.TILE
   g.draw_circle(here,9,Color("343840"))
   g.draw_circle(here,6,Color("fff0a2"))
-  g.draw_arc(here,13+2*sin(elapsed*3),0,TAU,24,GOLD,1.6,true)
+  g.draw_arc(here,13+2*sin(elapsed*3),0,TAU,24,Color("ffe8ad"),1.6,true)
  for j in range(doors().size()):
   var p=doors()[j]
   var id=p[2]
@@ -132,7 +132,7 @@ func draw():
   map_pin(r.position+Vector2(p[0],p[1])*r.size/land.TILE,title,action,j==selected)
   var card=door_card(j)
   var top=card.position.y
-  var col=GOLD if j==selected else WHITE
+  var col=Color("ffe8ad") if j==selected else Color("ebfff8")
   if j==selected: shade_rect(card,Color("47887a76"),Color("16333b33"),true)
   label("%d　%s"%[j+1,title],841,top+26,20,col)
   g.txt("歇业" if not river.trading(id) else PLACE_HINTS[id],968,top+26,15,Color("dfb67f") if not river.trading(id) else Color("b2d4c6"),200,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -150,6 +150,6 @@ func draw():
   map_pin(Vector2(747,337),"东埠  ›",town.enter.bind(river.QUAY))
   if river.period==3: map_pin(Vector2(412,413),"看河灯" if s.quay.lantern else "放河灯",visit_person.bind("float"))
   elif s.quay.search!=4 and river.day!=s.quay.supper_day: map_pin(Vector2(289,350) if not river.wet else Vector2(130,302),"方嫂",visit_person.bind("washer"))
- label("← → 换街　↑ ↓ 选址　回车或数字键前往　方向键可中止寻路",100,654,16,WHITE)
+ label("← → 换街　↑ ↓ 选址　回车或数字键前往　方向键可中止寻路",100,654,16,Color("ebfff8"))
  choice("候时",908,622,128,enter.bind("wait"))
  choice("返回",1047,622,132,back)

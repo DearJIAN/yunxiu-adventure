@@ -413,7 +413,7 @@ func enemies(dt):
    o.x=next.x
    o.y=next.y
 
-func tag(t,pt,c=GOLD,size=17):
+func tag(t,pt,c=Color("ffe8ad"),size=17):
  var half=g.font.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x*0.5+14
  var center_pt=Vector2(clampf(pt.x,half+9,1271-half),clampf(pt.y,20,695))
  var v=PackedVector2Array()
@@ -458,9 +458,9 @@ func draw_path():
  for p in path:
   var end=view(p)
   g.draw_dashed_line(prior,end,Color("16352d99"),6,10,true,true)
-  g.draw_dashed_line(prior,end,GOLD,3,10,true,true)
+  g.draw_dashed_line(prior,end,Color("ffe8ad"),3,10,true,true)
   prior=end
- if path: g.draw_arc(prior,13+sin(elapsed*4),0,TAU,28,GOLD,2,true)
+ if path: g.draw_arc(prior,13+sin(elapsed*4),0,TAU,28,Color("ffe8ad"),2,true)
 
 func climate():
  if room>0 and room!=17 and not g.modules.river.outdoors: return
@@ -527,14 +527,14 @@ func draw_obj(o):
   return
  var h=HEIGHT[k]*zoom
  var close=g.xy(o).distance_to(pos())<190
- var c=Color("9afff2") if k in [9,10,11,14,17,21,23] else GOLD
+ var c=Color("9afff2") if k in [9,10,11,14,17,21,23] else Color("ffe8ad")
  var at=p-Vector2(0,h*0.5)
  if k in [19,20]:
   var frame=int(elapsed*4+o.index*1.3)%4
   var side=(58 if k==19 else 62)*zoom
   part("gather",frame+(0 if k==19 else 4),4,2,Rect2(p.x-side/2,p.y-side+7,side,side))
   h=54*zoom
-  c=Color("a3fca8") if k==19 else WHITE
+  c=Color("a3fca8") if k==19 else Color("ebfff8")
  elif k in [10,12,14,17,18]:
   g.modules.cloud.gradient("portal",Rect2(p-Vector2(77,54),Vector2(154,93)),[Color("87ffecae"),Color("50babb00")],2)
   g.draw_set_transform(p,0,Vector2(1,0.32))
@@ -560,7 +560,7 @@ func draw_obj(o):
   g.draw_set_transform(p,0,Vector2(-1 if o.get("facing",Vector2.ZERO).x>0 else 1,1))
   crop("sprites",Rect2(b[0],b[1],b[2],b[3]),Rect2(-width/2,-h-lift,width,h))
   g.draw_set_transform(Vector2.ZERO)
- if k==21: tag("缘 · "+g.objective(),p-Vector2(0,h+24),GOLD,17)
+ if k==21: tag("缘 · "+g.objective(),p-Vector2(0,h+24),Color("ffe8ad"),17)
  elif k not in [8,9,11,16,19,20] or close and k in [19,20] or o==g.near:
   tag(name_of(o),p-Vector2(0,h+(12 if k not in [19,20] else 0)),Color("ffab87") if o.get("chasing",false) else c,17)
 
@@ -606,21 +606,21 @@ func hud():
  cloud.gradient("field-hud",Rect2(57,26,259,77),[Color("031c24fa"),Color("062532dc"),Color("031c2400")],0,[0,0.8,1])
  cloud.face(hero,Rect2(25,29,72,72))
  dark(35,90,56,17)
- center("Lv.%d"%s.level,35,104,56,13,GOLD)
- label(d.people[hero],105,49,22,GOLD)
- label("EXP %d / %d"%[s.xp,45+25*(s.level-1)],210,47,12,GOLD)
+ center("Lv.%d"%s.level,35,104,56,13,Color("ffe8ad"))
+ label(d.people[hero],105,49,22,Color("ffe8ad"))
+ label("EXP %d / %d"%[s.xp,45+25*(s.level-1)],210,47,12,Color("ffe8ad"))
  for j in range(2):
   var value=[s.hp[hero],s.mp[hero]][j]
-  label(["精","神"][j],104,70+j*16,14,GOLD)
+  label(["精","神"][j],104,70+j*16,14,Color("ffe8ad"))
   meter(121,59+j*16,151,8,value,v[j+2],Color("ca5036") if not j else Color("3290c6"))
-  center("%d / %d"%[value,v[j+2]],122,68+j*16,150,13,WHITE)
+  center("%d / %d"%[value,v[j+2]],122,68+j*16,150,13,Color("ebfff8"))
  g.hit(Rect2(22,20,289,87),g.open_page.bind(0))
- center(" ".join(d.names[s.area].split("")),412,55,456,32,GOLD)
+ center(" ".join(d.names[s.area].split("")),412,55,456,32,Color("ffe8ad"))
  g.draw_rect(Rect2(576,72,128,28),Color("051a20db"))
- center(time_label(),563,92,154,14,WHITE)
+ center(time_label(),563,92,154,14,Color("ebfff8"))
  g.draw_rect(Rect2(24,141,182,93),Color("081a20bd"))
- label("◇  "+d.names[s.area],36,170,18,GOLD)
- label(aim(),37,198,14,WHITE)
+ label("◇  "+d.names[s.area],36,170,18,Color("ffe8ad"))
+ label(aim(),37,198,14,Color("ebfff8"))
  var kind=8 if s.area<3 else 16
  var total=d.maps[s.area].things.filter(func(o):return o.type==kind).size()
  label("探索 %d%%　%s %d/%d"%[g.exploration(s.area),"宝箱" if kind==8 else "藏匣",g.count_done(s.area,kind),total],37,221,13,Color("b0ebda"))
@@ -644,7 +644,7 @@ func radar():
  var center_pt=Vector2(1166,595)
  var scale=168.0/d.zSteps[radar_size]
  g.draw_circle(center_pt,87,Color("041823ee"),true,-1,true)
- g.draw_arc(center_pt,83,0,TAU,88,GOLD,2,true)
+ g.draw_arc(center_pt,83,0,TAU,88,Color("ffe8ad"),2,true)
  g.draw_arc(center_pt,76,0,TAU,88,Color("657e7366"),1,true)
  var samples=d.maps[s.area].samples
  for index in x.world[s.area].seen:
@@ -655,16 +655,16 @@ func radar():
   var offset=(g.xy(o)-pos())*scale
   if offset.length()>76 or not available(o): continue
   if o.type not in [9,10,13,15,17,24] and g.xy(o).distance_to(pos())>155: continue
-  g.draw_circle(center_pt+offset,1.9,Color("ffc685") if o.type in [4,5,6,7] else WHITE)
- g.draw_line(center_pt-Vector2(30,0),center_pt+Vector2(30,0),WHITE,1)
- g.draw_line(center_pt-Vector2(0,31),center_pt+Vector2(0,31),WHITE,1)
- g.draw_circle(center_pt,5,WHITE)
- g.draw_circle(center_pt+Vector2.UP.rotated(g.heading*PI/4)*12,3,GOLD)
- center("北",1146,524,40,15,GOLD)
+  g.draw_circle(center_pt+offset,1.9,Color("ffc685") if o.type in [4,5,6,7] else Color("ebfff8"))
+ g.draw_line(center_pt-Vector2(30,0),center_pt+Vector2(30,0),Color("ebfff8"),1)
+ g.draw_line(center_pt-Vector2(0,31),center_pt+Vector2(0,31),Color("ebfff8"),1)
+ g.draw_circle(center_pt,5,Color("ebfff8"))
+ g.draw_circle(center_pt+Vector2.UP.rotated(g.heading*PI/4)*12,3,Color("ffe8ad"))
+ center("北",1146,524,40,15,Color("ffe8ad"))
  g.hit(Rect2(1080,509,173,174),g.open_page.bind(8))
  for i in [-1,1]: spot(Vector2(1051,595-i*23),"+" if i==1 else "−",adjust_lens.bind(i),false,15)
  g.draw_rect(Rect2(1098,677,136,24),Color("091c22ed"))
- center("%s · %d, %d"%[["北","东北","东","东南","南","西南","西","西北"][g.heading],pos().x,pos().y],1098,695,136,13,GOLD)
+ center("%s · %d, %d"%[["北","东北","东","东南","南","西南","西","西北"][g.heading],pos().x,pos().y],1098,695,136,13,Color("ffe8ad"))
 
 func gate_pass(k):
  if k==12:

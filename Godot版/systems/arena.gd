@@ -156,7 +156,7 @@ func height(v):
  return UNIT*(1.25 if n==1 else (0.77 if n==5 else 0.86))*(1.16 if v.king else 1.0)
 
 func tint(i):
- return Color(d.spiritColors[i]) if i in range(5) else GOLD
+ return Color(d.spiritColors[i]) if i in range(5) else Color("ffe8ad")
 
 func window(t,l,r,slope):
  return smoothstep(l,l+slope,t)*(1.0-smoothstep(r-slope,r,t))
@@ -240,7 +240,7 @@ func fighter(v,fade):
   if not g.prefs[3]: p.x-=size*0.12*push
   cloud.gradient("shadowArena",Rect2(p-Vector2(size*0.52,size*0.11),Vector2(size*1.04,size*0.22)),[Color("061e24ba"),Color("061e2400")],2)
   art.pose("react",v.id,frame,p,size*0.93,Color(1,1,1,1.0 if v.hp else 1-0.36*drop))
-  if not v.hp and drop>=1: center("倒下",p.x-56,p.y-size*0.52,112,15,WHITE)
+  if not v.hp and drop>=1: center("倒下",p.x-56,p.y-size*0.52,112,15,Color("ebfff8"))
   if hurt<0.18: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*size*0.87,0.38*(1-hurt/0.18),0,false,true)
   return
  var alpha=1.0 if v.hp else 1.0-smoothstep(0.08,0.37,hurt)
@@ -302,11 +302,11 @@ func fighter(v,fade):
   g.modules.motion37.sprite(v.id,frame,p,size*0.93,Color(1,1,1,alpha))
  else: person(v.id,body,p+Vector2(0,sin(t*2.7+v.i)*1.9),size,alpha)
  if v.status.get("ice",0): tile_fx(7,p-Vector2(0,size*0.45),Vector2(size*1.22,size*1.36),0.8,0,false,true)
- if v.status.get("stun",0): g.draw_arc(p-Vector2(0,size),size*0.25,0,TAU,28,GOLD,3,true)
+ if v.status.get("stun",0): g.draw_arc(p-Vector2(0,size),size*0.25,0,TAU,28,Color("ffe8ad"),3,true)
  if v.status.get("poison",0): cloud.gradient("poisonCloud",Rect2(p-Vector2(size*0.64,size*1.16),Vector2.ONE*size*1.28),[Color("a3fa4773"),Color("a3fa4700")],2)
  if hurt<0.27: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*minf(size,148)*1.06,0.52*(1-hurt/0.27),0,false,true)
 
-func ink(t,p,size,color=GOLD):
+func ink(t,p,size,color=Color("ffe8ad")):
  center(t,p.x-230+1,p.y+1,460,size,Color(0.02,0.08,0.11,color.a*0.92))
  center(t,p.x-230,p.y,460,size,color)
 
@@ -321,8 +321,8 @@ func invocation(ult):
   var dx=(1-alpha)*195
   for id in actors:
    if id<4: g.portrait(id,Rect2(107+actors.find(id)*143-dx,158,207,342))
-  ink("　".join(skill.name.split("")),Vector2(839+dx,344),48,Color(GOLD,alpha))
-  ink(" · ".join(actors.filter(func(h):return h<4).map(func(h):return d.people[h])),Vector2(839+dx,407),24,Color(WHITE,alpha))
+  ink("　".join(skill.name.split("")),Vector2(839+dx,344),48,Color(Color("ffe8ad"),alpha))
+  ink(" · ".join(actors.filter(func(h):return h<4).map(func(h):return d.people[h])),Vector2(839+dx,407),24,Color(Color("ebfff8"),alpha))
  for actor in f.targets:
   var p=point(actor)-Vector2(0,height(actor)*0.44)
   var t=since-maxi(0,f.hits-1)*0.16
@@ -350,7 +350,7 @@ func invocation(ult):
   var alpha=window(f.time,0,minf(1.05,f.len),0.16)
   var mid=640+(1-smoothstep(0,0.22,f.time))*48
   g.draw_rect(Rect2(mid-155,194,310,55),Color(0.03,0.11,0.13,0.59*alpha))
-  ink(u.name+" · "+skill.name,Vector2(mid,229),20,Color(Color("ffb3a0") if u.foe else GOLD,alpha))
+  ink(u.name+" · "+skill.name,Vector2(mid,229),20,Color(Color("ffb3a0") if u.foe else Color("ffe8ad"),alpha))
 
 func scene():
  var fade=window(f.time,0,f.len,0.23) if f and not f.skip else 0.0
@@ -381,13 +381,13 @@ func scene():
  if b.type==7 and g.clock<2.4 and not b.get("quiet",false):
   var alpha=window(g.clock,0,2.4,0.5)
   g.draw_rect(Rect2(0,266,1280,122),Color(0.02,0.06,0.08,0.53*alpha))
-  ink(" ".join(g.mobs[0].name.split("")),Vector2(640,327),44,Color(GOLD,alpha))
-  ink("镇 守 现 身",Vector2(640,369),22,Color(GOLD,alpha))
+  ink(" ".join(g.mobs[0].name.split("")),Vector2(640,327),44,Color(Color("ffe8ad"),alpha))
+  ink("镇 守 现 身",Vector2(640,369),22,Color(Color("ffe8ad"),alpha))
 
 func tab(t,r,fn,active=false,enabled=true):
  var hot=r.has_point(mouse)
  g.draw_style_box(surface(active,hot and enabled),r)
- center(t,r.position.x,r.get_center().y+5,r.size.x,15,GOLD if active or hot else WHITE if enabled else Color("95acaa"))
+ center(t,r.position.x,r.get_center().y+5,r.size.x,15,Color("ffe8ad") if active or hot else Color("ebfff8") if enabled else Color("95acaa"))
  if enabled: g.hit(r,fn)
 
 var styles={}
@@ -398,7 +398,7 @@ func surface(active,hot):
  style.bg_color=Color("725831ed") if active else Color("224349dd") if hot else Color("061a20d9")
  style.set_corner_radius_all(21)
  style.set_border_width_all(1)
- style.border_color=GOLD if active else Color("ebc07f9e")
+ style.border_color=Color("ffe8ad") if active else Color("ebc07f9e")
  style.shadow_color=Color("00101799")
  style.shadow_size=4
  styles[index]=style
@@ -406,7 +406,7 @@ func surface(active,hot):
 
 func circle_face(v,p,r,hot=false):
  if hot: cloud.glow(p,Vector2.ONE*(r+12))
- g.draw_circle(p,r+1.5,GOLD if hot else Color("e19a7e") if v.foe else Color("c2a676"),true,-1,true)
+ g.draw_circle(p,r+1.5,Color("ffe8ad") if hot else Color("e19a7e") if v.foe else Color("c2a676"),true,-1,true)
  g.draw_circle(p,r,Color("442424" if v.foe else "122737"),true,-1,true)
  if v.foe and g.rule("portrait",[v,p,r],false): return
  var texture
@@ -435,8 +435,8 @@ func banner():
  elif g.fight_key=="mirror": title="镜像挑战"
  var top=Rect2(28,14,clampi(title.length()*25+61,174,340),61)
  cloud.gradient("bout",top,[Color("0c282feb"),Color("0c282fec"),Color("0c282f00")],0,[0,0.71,1])
- label(title,47,44,23,GOLD)
- label("第 %d 手　·　敌方 %d / %d"%[g.score.round,g.live(g.mobs).size(),g.mobs.size()],47,64,13,WHITE)
+ label(title,47,44,23,Color("ffe8ad"))
+ label("第 %d 手　·　敌方 %d / %d"%[g.score.round,g.live(g.mobs).size(),g.mobs.size()],47,64,13,Color("ebfff8"))
  var order=g.forecast()
  cloud.gradient("queue",Rect2(441,12,398,57),[Color("06141700"),Color("07191ed8"),Color("07191ed8"),Color("06141700")],0,[0,0.17,0.83,1])
  for i in range(order.size()):
@@ -446,7 +446,7 @@ func banner():
   if p.distance_to(mouse)<17: hover=v.name+" · 身法 "+str(v.spd)
  var line="%s %s　%d / %d　身法 %d"%[d.disciplines[target.el],target.name,target.hp,target.max,target.spd]
  cloud.gradient("queue",Rect2(442,80,396,29),[])
- center(line,448,101,384,15,GOLD)
+ center(line,448,101,384,15,Color("ffe8ad"))
  if f and not f.skip: tab("略过 S",Rect2(931,16,86,29),shorten)
  tab("战诀",Rect2(1025,16,71,29),key.bind(KEY_ESCAPE) if guide else advice)
  tab("自动中" if g.auto else "自动",Rect2(1103,16,74,29),g.toggle_auto,g.auto)
@@ -479,15 +479,15 @@ func opponents():
   var r=Rect2(p.x-maxf(w,h*0.94)/2,top-26,maxf(w,h*0.94),h+28)
   if r.has_point(mouse) and not f: hover=v.name+"　"+q.intent(v,v.id!=u.id).name+(" · "+badge if badge else "")
   g.draw_rect(Rect2(left,top-26,w,22),Color("142123da" if not active else "283532ee"))
-  center(t,left,top-10,w,14,GOLD if active else WHITE)
+  center(t,left,top-10,w,14,Color("ffe8ad") if active else Color("ebfff8"))
   if active:
-   g.draw_line(Vector2(left,top-27),Vector2(left+w,top-27),GOLD,1)
-   g.draw_colored_polygon(PackedVector2Array([Vector2(p.x-9,top+2),Vector2(p.x+9,top+2),Vector2(p.x,top+11)]),GOLD)
+   g.draw_line(Vector2(left,top-27),Vector2(left+w,top-27),Color("ffe8ad"),1)
+   g.draw_colored_polygon(PackedVector2Array([Vector2(p.x-9,top+2),Vector2(p.x+9,top+2),Vector2(p.x,top+11)]),Color("ffe8ad"))
   meter(left+1,top-5,w-2,4,v.hp,v.max,Color("ff664f"))
   if badge:
    var width=g.font.get_string_size(badge,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+18
    g.draw_rect(Rect2(p.x-width/2,top-51,width,23),Color("612715ed" if heavy else "102427cc"))
-   center(badge,p.x-width/2,top-34,width,15,GOLD if heavy else WHITE)
+   center(badge,p.x-width/2,top-34,width,15,Color("ffe8ad") if heavy else Color("ebfff8"))
   g.hit(r,choose.bind(v))
 
 func friends():
@@ -497,14 +497,14 @@ func friends():
   var rect=Rect2(left,636,172,70)
   var active=v.id==u.id or v in options
   g.draw_rect(rect,Color("0e262bdc" if v.hp else "211c20d9"))
-  g.draw_rect(rect,GOLD if active else Color("ccc5a55c"),false,1)
+  g.draw_rect(rect,Color("ffe8ad") if active else Color("ccc5a55c"),false,1)
   circle_face(v,Vector2(left+33,670),23,v in options)
-  label(v.name,left+66,659,15,WHITE if v.hp else Color("a49b93"))
+  label(v.name,left+66,659,15,Color("ebfff8") if v.hp else Color("a49b93"))
   label(d.disciplines[v.el],left+113,659,14,tint(v.el))
-  label(d.roles[v.id] if v.hp else "倒下",left+134,659,12,WHITE)
+  label(d.roles[v.id] if v.hp else "倒下",left+134,659,12,Color("ebfff8"))
   meter(left+66,664,96,5,v.hp,v.max,Color("73e9ad"))
   meter(left+66,674,96,5,v.mp,v.cap,Color("75ccff"))
-  label("%d/%d"%[v.hp,v.max],left+65,695,13,GOLD)
+  label("%d/%d"%[v.hp,v.max],left+65,695,13,Color("ffe8ad"))
   label("%d/%d"%[v.mp,v.cap],left+116,695,13,Color("a1dff8"),48,HORIZONTAL_ALIGNMENT_RIGHT)
   var text_v=badges(v)
   if text_v: ink(text_v,Vector2(left+86,628),13)
@@ -526,8 +526,8 @@ func wheel():
   if active: cloud.glow(p,Vector2.ONE*28)
   g.draw_circle(p,17,Color("164950e5" if hot and enabled else "05161bd3"),true,-1,true)
   g.draw_arc(p,17,0,TAU,32,Color("b49c69a5"),1,true)
-  center("攻技术合物防退"[id],p.x-18,p.y+6,36,17,WHITE if enabled else Color("849695"))
-  ink(ACTIONS[id],p+Vector2(0,28),12,GOLD if enabled else Color("869695"))
+  center("攻技术合物防退"[id],p.x-18,p.y+6,36,17,Color("ebfff8") if enabled else Color("849695"))
+  ink(ACTIONS[id],p+Vector2(0,28),12,Color("ffe8ad") if enabled else Color("869695"))
   if enabled: g.hit(r,command.bind(id))
   if hot: hover=ACTIONS[id]+"　"+["恢复 8 神","专属招式","五行仙术","V　同伴合击","选用行囊物品","减伤 85%　恢复 18 神","回到本境入口"][id]
  if on_duty and q.unique()!=null:
@@ -559,8 +559,8 @@ func skill_menu():
  var left=571
  var w=465
  dark(left,top,w,605-top,0.93)
- center(head,left+32,top+30,w-64,19,GOLD)
- center("×",left+w-43,top+29,36,21,GOLD)
+ center(head,left+32,top+30,w-64,19,Color("ffe8ad"))
+ center("×",left+w-43,top+29,36,21,Color("ffe8ad"))
  g.hit(Rect2(left+w-47,top,43,39),reset)
  var y=top+44
  if tabs:
@@ -569,11 +569,11 @@ func skill_menu():
    tab(tabs[i],Rect2(left+14+i*tw,y,tw-4,30),select_filter.bind(i),i==(el if menu==2 else cat))
   y+=43
  if not list:
-  center(("尚未领悟"+d.disciplines[el]+"系仙术 · 可在队伍面板中领悟") if menu==2 else "此类物品已用完 · 可到镇上补给",left+3,y+33,w-6,16,WHITE)
+  center(("尚未领悟"+d.disciplines[el]+"系仙术 · 可在队伍面板中领悟") if menu==2 else "此类物品已用完 · 可到镇上补给",left+3,y+33,w-6,16,Color("ebfff8"))
   return
  offset=clampi(offset,0,maxi(0,list.size()-count))
  if list.size()>count:
-  label("%d / %d"%[offset+1,list.size()],left+21,top+30,14,WHITE)
+  label("%d / %d"%[offset+1,list.size()],left+21,top+30,14,Color("ebfff8"))
   tab("‹",Rect2(left+82,top+9,33,26),scroll.bind(-count),false,offset>0)
   tab("›",Rect2(left+334,top+9,33,26),scroll.bind(count),false,offset+count<list.size())
  for i in range(count):
@@ -594,11 +594,11 @@ func skill_menu():
    top_line=CATEGORIES[ITEMS.find(d.bagItems[m.itemId].cat)]
    bottom_line=d.disciplines[m.el]
   else: cloud.glyph(m,r.position+Vector2(33,28),44)
-  label(name_text,left+79,r.position.y+23,18,GOLD if m.get("ult",false) else WHITE)
+  label(name_text,left+79,r.position.y+23,18,Color("ffe8ad") if m.get("ult",false) else Color("ebfff8"))
   label(m.desc,left+79,r.position.y+46,14,Color("c2d9d4"),258)
   if reason: center(reason,left+345,r.position.y+33,102,15,Color("a2adab"))
   else:
-   center(top_line,left+343,r.position.y+22,103,15,WHITE)
+   center(top_line,left+343,r.position.y+22,103,15,Color("ebfff8"))
    center(bottom_line+("·克" if mult>1 else "·阻" if mult<1 else ""),left+340,r.position.y+44,110,14,c)
    g.hit(r,use.bind(m))
 
@@ -610,7 +610,7 @@ func overlay():
  g.draw_rect(VIEW,Color("04151b99"))
  g.zones.clear()
  dark(222,39,836,642)
- center("合　击" if joint else "战　诀",244,91,792,27,GOLD)
+ center("合　击" if joint else "战　诀",244,91,792,27,Color("ffe8ad"))
  if joint:
   for i in range(7):
    var m=q.joint(i)
@@ -620,19 +620,19 @@ func overlay():
    row("%d　%s　　%s"%[i+1,m.name,info],m.desc+"　每人 %d 神　好感 %d / %d"%[m.cost,q.bond(m.party),m.need],257,y,598,use.bind(m))
    choice(reason if reason else "合击",864,y+10,157,use.bind(m),not reason,42,16,not reason)
  else:
-  center("水　›　火　›　风　›　土　›　雷　›　水　　　顺克 +40%　逆克 −25%",250,130,780,18,GOLD)
-  text("头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。",261,170,752,18,WHITE)
-  text("雷击冰冻目标可破冰，火击中毒目标可燃毒，首段伤害提高 65%。普通敌人每三次行动重击，防御可减伤 85% 并回神。",261,250,752,18,WHITE)
+  center("水　›　火　›　风　›　土　›　雷　›　水　　　顺克 +40%　逆克 −25%",250,130,780,18,Color("ffe8ad"))
+  text("头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。",261,170,752,18,Color("ebfff8"))
+  text("雷击冰冻目标可破冰，火击中毒目标可燃毒，首段伤害提高 65%。普通敌人每三次行动重击，防御可减伤 85% 并回神。",261,250,752,18,Color("ebfff8"))
   for i in range(6):
    var c=d.chains10[i]
    var words=["雷","风","水","火","土","冰"]
-   label(words[c[0]]+" + "+words[c[1]]+"　"+c[2]+" · "+c[3],262+i%2*380,331+i/2*33,15,GOLD)
+   label(words[c[0]]+" + "+words[c[1]]+"　"+c[2]+" · "+c[3],262+i%2*380,331+i/2*33,15,Color("ffe8ad"))
   var desc=g.rule("hint",[],"")
   if not desc and target.trait: desc=d.bossCards10[target.trait][0]
   if target.trait=="逆生竹王": desc="半血后穿云与群毒交替。流风诀能打断蓄力，磐石心可反击，净泉雨能驱毒。"
   if not desc: desc="护盾挡伤，封印可净化。合击要求同伴同时在场，且好感和神足够。每场每式限用一次。"
   text(desc,261,445,756,17,Color("98eacd"))
-  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　S 略过演出　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,WHITE)
+  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　S 略过演出　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,Color("ebfff8"))
  choice("返回战斗",550,606,180,key.bind(KEY_ESCAPE),true,42,18)
  if not joint: choice("撤离",855,606,150,g.retreat)
 
@@ -657,12 +657,12 @@ func draw():
   if hover: line=hover
  var w=clampf(g.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+48,200,540)
  cloud.gradient("castline",Rect2(20,598,w,28),[Color("071a22d4"),Color("071a22d4"),Color("071a2200")],0,[0,0.82,1])
- label(line,36,618,16,GOLD,w-18)
+ label(line,36,618,16,Color("ffe8ad"),w-18)
  g.rule("overlay")
  if guide or joint: overlay()
  if g.pause_left>0:
   if g.rule("interlude",[],false): return
   g.draw_rect(Rect2(0,282,1280,135),Color("03121ee1"))
-  center(g.pause_text,42,359,1196,26,GOLD)
+  center(g.pause_text,42,359,1196,26,Color("ffe8ad"))
   g.zones.clear()
   g.hit(VIEW,key.bind(KEY_ENTER))

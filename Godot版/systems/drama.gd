@@ -48,27 +48,27 @@ func title():
  var dy=pow(1.0-arrive,3)*26
  var seen=s.flags.get("intro",false) or s.phase>0 or a.history.size()>0
  pic("logo15",60,60+dy,486,314,Color(1,1,1,arrive))
- center("云 桥 旧 梦",62,373+dy,480,22,GOLD)
+ center("云 桥 旧 梦",62,373+dy,480,22,Color("ffe8ad"))
  for dir in [-1,1]:
   var start=Vector2(302+dir*91,365+dy)
   g.draw_line(start,start+Vector2(dir*84,0),Color("eed79899"))
   g.draw_set_transform(start,PI/4)
-  g.draw_rect(Rect2(-4,-4,8,8),GOLD)
+  g.draw_rect(Rect2(-4,-4,8,8),Color("ffe8ad"))
   g.draw_set_transform(Vector2.ZERO)
  var subtitle="一人一伞　·　山川入梦"
  if seen: subtitle=s.nameplate+(" · " if s.nameplate else "")+d.people[s.lead]+"　Lv. %d　／　%s　·　第 %d 周目"%[s.level,cloud.location(s),x.tides.cycle]
- center(subtitle,36,425+dy,535,15,WHITE)
+ center(subtitle,36,425+dy,535,15,Color("ebfff8"))
  primary("继续旅程" if seen else "启程入谷",126,452+dy,354,g.start_trip,54,22)
  label("◇",149,486+dy,18,Color("735024"))
  label("›",452,487+dy,23,Color("735024"))
  choice("初入江湖　·　实景教学",126,524+dy,354,open.bind("guide"),false,45,18)
  for j in range(3):
   var box=Rect2(174+86*j,582+dy,80,38)
-  center(["存档","手册","曲集"][j],box.position.x,box.position.y+24,80,17,WHITE if box.has_point(mouse) else GOLD)
+  center(["存档","手册","曲集"][j],box.position.x,box.position.y+24,80,17,Color("ebfff8") if box.has_point(mouse) else Color("ffe8ad"))
   g.hit(box,[page_from_title.bind(6),open.bind("manual"),open.bind("music")][j])
-  if j<2: label("◇",252+j*86,606+dy,13,GOLD)
+  if j<2: label("◇",252+j*86,606+dy,13,Color("ffe8ad"))
  choice("♫　音律已开" if s.music else "♪　开启音律",1134,22,111,toggle_music,false,36,14)
- label("云 岫 寻 踪　 /　二 十 九 卷　 云 桥 灯 火",35,698,12,WHITE)
+ label("云 岫 寻 踪　 /　二 十 九 卷　 云 桥 灯 火",35,698,12,Color("ebfff8"))
 
 func toggle_music():
  s.music=not s.music
@@ -184,10 +184,10 @@ func face(person,sad,active,left,mood=-1):
  for p in points: uv.append((p-Vector2(left,y))/float(size))
  g.draw_colored_polygon(points,Color.WHITE if active else Color("ffffffb8"),uv,portraits[key][int(not active)])
  points.append(points[0])
- g.draw_polyline(points,GOLD if active else Color("bbac8b99"),2,true)
+ g.draw_polyline(points,Color("ffe8ad") if active else Color("bbac8b99"),2,true)
  if active:
   for n in range(1,4): g.draw_arc(corner,size/2+n*2,PI,TAU,48,Color("fffbb433"),2,true)
- center(g.CAST[person],left,y+size+26,size,17,GOLD if active else Color("c5c5b5"))
+ center(g.CAST[person],left,y+size+26,size,17,Color("ffe8ad") if active else Color("c5c5b5"))
 
 func dialogue():
  if g.modules.echoes.active: return g.modules.echoes.draw()
@@ -195,7 +195,7 @@ func dialogue():
  var cloud=g.modules.cloud
  crop("bridge",Rect2(0,119,1536,547),Rect2(301,92,678,220),Color("ffffff5c"))
  cloud.gradient("chat8",Rect2(301,92,678,220),[Color("051a2388"),Color("051a23ff")],1)
- center("—　 云 桥　·　人 间 事　 —",300,137,680,25,GOLD)
+ center("—　 云 桥　·　人 间 事　 —",300,137,680,25,Color("ffe8ad"))
  var l=lines[index]
  var sad=l.size()>2 and l[2]
  var mood=l[3] if l.size()>3 and l[3] is int else -1
@@ -203,8 +203,8 @@ func dialogue():
  face(who,l[0] and sad,bool(l[0]),692,mood if l[0] and who==1 else -1)
  g.draw_rect(Rect2(329,427,622,115),Color("041820dd"))
  g.draw_rect(Rect2(329,427,622,115),Color("806f4e"),false,1)
- label(g.CAST[who if l[0] else 0],348,461,18,GOLD)
- text(l[1] if complete else l[1].left(int(stamp*cps())),348,500,582,20 if g.prefs[2] else 17,WHITE)
+ label(g.CAST[who if l[0] else 0],348,461,18,Color("ffe8ad"))
+ text(l[1] if complete else l[1].left(int(stamp*cps())),348,500,582,20 if g.prefs[2] else 17,Color("ebfff8"))
  if complete:
   var columns=min(2,options.size())
   var w=min(292,588/columns)
@@ -213,7 +213,7 @@ func dialogue():
    choice(options[i],640-(w+10)*columns*0.5+(i%2)*(w+10),y,w,answer.bind(i),i==chosen,32 if options.size()>2 else 40,16)
  else:
   g.hit(Rect2(329,427,622,115),forward)
-  label("⌄",924,524+2*sin(elapsed*6),17,WHITE)
+  label("⌄",924,524+2*sin(elapsed*6),17,Color("ebfff8"))
   choice("停止自动" if playing else "自动播放",451,565,120,auto_chat)
   choice("跳过对白",583,565,120,forward.bind(true))
   choice("继续　›",715,565,115,forward,true)
@@ -239,26 +239,26 @@ func draw():
   var h=gift[0]
   shell("同行 · "+d.people[h],744,524)
   g.portrait(h,Rect2(310,192,205,378))
-  label(d.people[h]+" 加入队伍",568,267,28,GOLD)
-  text(["","竹林深处，笛音初歇。她把你的伞折好，放在身旁。","雪原无声，执剑的人从风里走来。","红衣过桥，掌中一点灯火久久未熄。"][h],569,333,376,19,WHITE)
-  label("按 T 可调整出战与领队",569,456,17,GOLD)
+  label(d.people[h]+" 加入队伍",568,267,28,Color("ffe8ad"))
+  text(["","竹林深处，笛音初歇。她把你的伞折好，放在身旁。","雪原无声，执剑的人从风里走来。","红衣过桥，掌中一点灯火久久未熄。"][h],569,333,376,19,Color("ebfff8"))
+  label("按 T 可调整出战与领队",569,456,17,Color("ffe8ad"))
   choice("一同上路",649,506,168,joined,true)
  elif other=="pattern":
   var q=d.scenes9[s.step]
   shell(q.title,770,446)
-  text("　".join(q.lines),303,232,673,20,WHITE)
+  text("　".join(q.lines),303,232,673,20,Color("ebfff8"))
   for i in range(5): choice(d.disciplines[i],356+i*116,332,103,seal.bind(i))
   var result=[]
   for i in range(q.puzzle.size()): result.append(d.disciplines[pattern[i]] if i<pattern.size() else "◇")
-  center("　".join(result),340,415,600,24,GOLD)
+  center("　".join(result),340,415,600,24,Color("ffe8ad"))
   choice("重置",397,484,117,func():pattern.clear())
   choice("请同伴代解",529,484,182,finish_scene.bind(0),true)
   choice("稍后再试",727,484,149,back)
  else:
   shell("行记 · "+gift[0],672,399)
   part("items",15,4,4,Rect2(598,237,84,84))
-  text(gift[1],349,357,581,19,WHITE)
-  center("铜钱 +%d　　星砂 +%d"%[gift[2],gift[3]],351,432,578,21,GOLD)
+  text(gift[1],349,357,581,19,Color("ebfff8"))
+  center("铜钱 +%d　　星砂 +%d"%[gift[2],gift[3]],351,432,578,21,Color("ffe8ad"))
   choice("查看行记",429,473,128,g.open_page.bind(5))
   choice("收下",577,473,122,back,true)
   if gift[4]>=0 and g.gate("feast"): choice("春宴请帖",716,473,138,open.bind("feast",gift[4]))

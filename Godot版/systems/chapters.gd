@@ -76,12 +76,12 @@ func rows():
  if s.phase<7:
   v.append(["主线 · 云桥旧梦",d.aims8[s.phase],"story","追踪" if s.phase else "开始序章"])
  else:
-  v.append(["问道长生 · "+(d.scenes9[s.step].name if s.step<35 else "长歌已尽"),d.scenes9[s.step].title if s.step<35 else "查看结局","book","章节"])
+  v.append(["天痕长歌 · "+(d.scenes9[s.step].name if s.step<35 else "长歌已尽"),d.scenes9[s.step].title if s.step<35 else "查看结局","book","章节"])
   v.append(["序章 · 云桥旧梦","已结",""])
  v.append_array(g.modules.river.logs())
  v.append_array([
-  ["春宴 · 一盏人间","%d / 7　·　云桥七席"%x.invites.rows.filter(func(q):return q.end>=0).size(),"feast","请帖簿"],
-  ["同伴 · 四时同游","%d / 4　·　专属招式与往事"%x.seasons.filter(func(q):return q.step>=7).size(),"seasons","去同游"],
+  ["春宴 · 一盏人间","%d / 7　·　云桥七席"%x.invites.rows.filter(func(q):return q.end>=0).size() if g.gate("feast") else "推进主线至《天痕再现》后开启","feast","请帖簿" if g.gate("feast") else "未开启"],
+  ["同伴 · 四时同游","%d / 4　·　专属招式与往事"%x.seasons.filter(func(q):return q.step>=7).size() if g.gate("seasons") else "推进主线至《天痕再现》后开启","seasons","去同游" if g.gate("seasons") else "未开启"],
   ["支线 · 镇务堂","%d / 7 已交付"%s.quests.count(2),"board","委托簿"],
   ["悬赏 · 山野除祟","战胜三队野怪　%d/3"%a.hunt,"" if a.paid else "hunt","寻敌" if a.hunting else "揭榜"],
   ["奇遇 · 纸鸢","白天去长街西侧找阿满","" if a.child else "child"],
@@ -90,6 +90,8 @@ func rows():
   ["隐藏 · 织户旧信","在南街旧宅里找一只木匣","" if a.box else "box"],
   ["隐藏 · 雾中拾珠","雾天去桥心寻找微光","" if a.mist else "mist"],
   ["奇遇 · 雾中来客","大雾时野外妖群的首领会化作雾灵","" if a.fog else "fog"]])
+ var rank=func(e): return 0 if e[2] in ["story","book"] else (3 if e[2]=="" else (2 if e.size()>3 and e[3]=="未开启" else 1))
+ v.sort_custom(func(a,b):return rank.call(a)<rank.call(b))
  return v
 
 func log_view():
@@ -127,7 +129,8 @@ func log_view():
    elif r.has_point(mouse):
     g.draw_rect(r,Color("dceef2"))
    label(e[0],640,y+28,16,JADE_SOFT if e[2]=="" else JADE_INK,290)
-   label("已完成" if e[2]=="" else "进行中",936,y+28,14,Color("2e7d5b") if e[2]=="" else Color("b07d2a"),70)
+   var locked=e.size()>3 and e[3]=="未开启"
+   label("已完成" if e[2]=="" else ("未开启" if locked else "进行中"),936,y+28,14,Color("2e7d5b") if e[2]=="" else (JADE_SOFT if locked else Color("b07d2a")),70)
    g.draw_line(Vector2(640,y+43),Vector2(1004,y+43),Color("c4dde2"))
    g.hit(r,select_row.bind(i))
   if all.size()>9:
@@ -136,7 +139,7 @@ func log_view():
    jade_choice("下页",1044,500,64,scroll.bind(9),false,34,15,offset+9<all.size())
  jade_choice("任务日志" if review else "对白回顾",343,590,147,enter.bind("log" if review else "history"))
  jade_choice("候时",502,590,101,open.bind("village","wait"))
- jade_choice("问道长生",615,590,146,enter.bind("book"),false,39,17,s.phase>=7)
+ jade_choice("天痕长歌",615,590,146,enter.bind("book"),false,39,17,s.phase>=7)
  jade_choice("继续游历",773,590,143,back,true)
 
 func select_row(i):
@@ -150,7 +153,7 @@ func art_of(entry):
 func note_of(entry):
  var key=str(entry[2])
  if key.begins_with("bill33_"): return "镇务堂的委托线索，查清来历再交付。"
- return {"story":"云桥旧梦未了，跟着当前目标走，迷路时按 G 追踪。","book":"问道长生的主线章节，完成后可在此回顾每一幕。","feast":"集齐云桥七席的请帖，春宴之日自有分晓。","seasons":"与同伴四时同游，解锁专属招式与往事。","board":"镇务堂委托簿，接取、交付都在堂中办理。","hunt":"战胜三队野怪后回镇务堂领赏。","child":"阿满的纸鸢挂在了长街西侧，白天去寻他。","night":"入夜后带两块青晶矿去找守夜的顾伯。","friend":"月棠的旧信与灯影，竹涧救人之后再相见。","box":"南街旧宅的木匣里，藏着织户的旧信。","mist":"雾天桥心有微光，雾中拾珠靠的是缘分。","fog":"大雾时野外妖群首领会化作雾灵，小心迎战。","search29":"应了方嫂的事，去河边寻人。","bell29":"铃声所指之处，或有故人消息。"}.get(key,"行记所载，照此追踪即可。")
+ return {"story":"云桥旧梦未了，跟着当前目标走，迷路时按 G 追踪。","book":"天痕长歌的主线章节，终章问道长生，完成后可在此回顾每一幕。","feast":"集齐云桥七席的请帖，春宴之日自有分晓。","seasons":"与同伴四时同游，解锁专属招式与往事。","board":"镇务堂委托簿，接取、交付都在堂中办理。","hunt":"战胜三队野怪后回镇务堂领赏。","child":"阿满的纸鸢挂在了长街西侧，白天去寻他。","night":"入夜后带两块青晶矿去找守夜的顾伯。","friend":"月棠的旧信与灯影，竹涧救人之后再相见。","box":"南街旧宅的木匣里，藏着织户的旧信。","mist":"雾天桥心有微光，雾中拾珠靠的是缘分。","fog":"大雾时野外妖群首领会化作雾灵，小心迎战。","search29":"应了方嫂的事，去河边寻人。","bell29":"铃声所指之处，或有故人消息。"}.get(key,"行记所载，照此追踪即可。")
 
 func recap(i):
  view="recap"
@@ -173,7 +176,7 @@ func recap_view():
 func book():
  if s.step>=35: return ending()
  var q=d.scenes9[s.step]
- shell("问道长生 · "+q.name,1040,585)
+ shell("天痕长歌 · "+q.name,1040,585)
  for i in range(7):
   var l=155+i*140
   var id=[3,4,5,6,1,0,2][i]
@@ -184,10 +187,10 @@ func book():
   for j in range(s.step):
    if d.scenes9[j].chapter==i: steps+=1
   if i>q.chapter: g.draw_rect(r,Color("09152292"))
-  center("壹贰叁肆伍陆终"[i]+"　%d/5"%steps,l,257,131,14,WHITE)
-  center(d.chapters9[i][0],l,292,131,21,GOLD)
+  center("壹贰叁肆伍陆终"[i]+"　%d/5"%steps,l,257,131,14,Color("ebfff8"))
+  center(d.chapters9[i][0],l,292,131,21,Color("ffe8ad"))
   if i<=q.chapter:
-   g.draw_rect(r,GOLD if i==q.chapter else Color("dfc88d66"),false,2)
+   g.draw_rect(r,Color("ffe8ad") if i==q.chapter else Color("dfc88d66"),false,2)
    g.hit(r,recap.bind(i))
  center(q.lead,163,363,950,20,WHITE)
  dark(187,399,907,109,0.65)
