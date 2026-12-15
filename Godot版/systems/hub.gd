@@ -175,13 +175,11 @@ func drawer():
   var i=buttons[index]
   var entry=d.short15[i]
   var r=Rect2(313+index%3*221,y+index/3*66,212,57)
-  g.draw_rect(r,Color("2b5454ad") if r.has_point(mouse) else Color("162d32db"))
-  g.draw_rect(r,Color("b4975775"),false,1)
-  var stamp=Rect2(r.position+Vector2(13,12),Vector2(32,32))
-  svg(entry[0],'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="#f3e8bb" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+d.marks15[entry[0]]+'"/></svg>',stamp)
-  label(entry[1],r.position.x+57,r.position.y+34,17,GOLD)
-  g.draw_rect(Rect2(r.position+Vector2(166,16),Vector2(31,25)),Color("a6c7be75"),false,1)
-  center(entry[2],r.position.x+166,r.position.y+34,31,14,WHITE)
+  jade_box(r,Color("f3dfae") if r.has_point(mouse) else Color("eef6f4"),Color("c9a45c") if r.has_point(mouse) else Color("9db8b4"),12,1)
+  part("marks",i,4,3,Rect2(r.position+Vector2(8,6),Vector2(45,45)))
+  label(entry[1],r.position.x+60,r.position.y+34,17,JADE_INK)
+  jade_box(Rect2(r.position+Vector2(166,16),Vector2(31,25)),Color("fdf8ea"),Color("c9a45c"),6,1)
+  center(entry[2],r.position.x+166,r.position.y+34,31,14,JADE_SOFT)
   g.hit(r,short.bind(i))
  var base_y=360+height/2-53
  if not g.laboratory: choice("回到封面",489,base_y,138,g.home,false,35)

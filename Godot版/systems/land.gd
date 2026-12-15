@@ -477,8 +477,11 @@ func climate():
  for i in range(104 if w in [1,2,3] else 34):
   var rain=w in [1,3]
   var pt=Vector2(fposmod(117*i+sin(i*0.21+elapsed)*17-elapsed*(91 if rain else 12)-camera.x*0.42,1280),fposmod(59*i+elapsed*(540 if rain else (37 if w==2 else 19))-camera.y*0.32,720))
-  if rain: g.draw_line(pt,pt+Vector2(-4,18),Color("cbecff8b"))
-  else: g.draw_circle(pt,1.2+i%3*0.48,Color("f8ffffb8") if w==2 else Color("fffac998"))
+  var fr=int(elapsed*6+i)%4
+  if rain: part("weather",fr,4,4,Rect2(pt-Vector2(14,26),Vector2(28,52)),Color(1,1,1,0.75))
+  elif w==2: part("weather",4+fr,4,4,Rect2(pt-Vector2.ONE*(7+i%3*3),Vector2.ONE*(14+i%3*6)),Color(1,1,1,0.9))
+  elif w==4: part("weather",8+fr,4,4,Rect2(pt-Vector2(45,22),Vector2(90,44)),Color(1,1,1,0.5))
+  else: part("weather",12+fr,4,4,Rect2(pt-Vector2.ONE*8,Vector2.ONE*16),Color(1,1,1,0.85))
 
 func details():
  for a in d.flora12[s.area]:
@@ -661,7 +664,8 @@ func radar():
  g.draw_line(center_pt-Vector2(0,31),center_pt+Vector2(0,31),Color("ebfff8"),1)
  g.draw_circle(center_pt,5,Color("ebfff8"))
  g.draw_circle(center_pt+Vector2.UP.rotated(g.heading*PI/4)*12,3,Color("ffe8ad"))
- center("北",1146,524,40,15,Color("ffe8ad"))
+ crop("compass",Rect2(0,0,512,512),Rect2(center_pt-Vector2(143,151),Vector2(286,286)))
+ center("北",1146,512,40,15,Color("ffe8ad"))
  g.hit(Rect2(1080,509,173,174),g.open_page.bind(8))
  for i in [-1,1]: spot(Vector2(1051,595-i*23),"+" if i==1 else "−",adjust_lens.bind(i),false,15)
  jade_box(Rect2(1098,677,136,24),Color("e8f4f6e6"),Color("c9a45c"),12,1)
