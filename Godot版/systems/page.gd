@@ -122,6 +122,12 @@ func shell(title,w=930,h=630,bg="",close=true):
  var y=(720-h)/2.0
  jade_box(Rect2(left,y,w,h),Color("e8f4f6f2"),Color("2e7d8c"),14,2)
  jade_box(Rect2(left+6,y+6,w-12,h-12),Color(0,0,0,0),Color("b9d9de"),10,1)
+ var cs=110.0
+ for sx in [1,-1]:
+  for sy in [1,-1]:
+   g.draw_set_transform(Vector2(left if sx>0 else left+w,y if sy>0 else y+h),0,Vector2(sx,sy))
+   crop("corner",Rect2(0,0,512,512),Rect2(-4,-4,cs,cs),Color(1,1,1,0.9))
+ g.draw_set_transform(Vector2.ZERO)
  var tw=44+title.length()*30
  jade_box(Rect2(640-tw/2,y-18,tw,44),Color("fdf6e0"),Color("c9a45c"),22,2)
  center(title,640-tw/2,y+13,tw,24,JADE_INK)
@@ -153,6 +159,12 @@ func jade_shell(title,w=1060,h=636):
  var y=(720-h)/2.0
  jade_box(Rect2(left,y,w,h),Color("e8f4f6f2"),Color("2e7d8c"),14,2)
  jade_box(Rect2(left+6,y+6,w-12,h-12),Color(0,0,0,0),Color("b9d9de"),10,1)
+ var cs=110.0
+ for sx in [1,-1]:
+  for sy in [1,-1]:
+   g.draw_set_transform(Vector2(left if sx>0 else left+w,y if sy>0 else y+h),0,Vector2(sx,sy))
+   crop("corner",Rect2(0,0,512,512),Rect2(-4,-4,cs,cs),Color(1,1,1,0.9))
+ g.draw_set_transform(Vector2.ZERO)
  var tw=44+title.length()*30
  jade_box(Rect2(640-tw/2,y-18,tw,44),Color("fdf6e0"),Color("c9a45c"),22,2)
  center(title,640-tw/2,y+13,tw,24,JADE_INK)

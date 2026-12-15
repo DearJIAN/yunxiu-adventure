@@ -277,6 +277,11 @@ func _draw():
   draw_arc(c,19,0,TAU,40,Color("c9a45c"),2)
   txt("?",c.x-19,c.y+8,24,Color("8a5a1e"),38,HORIZONTAL_ALIGNMENT_CENTER)
   hit(Rect2(c.x-22,c.y-22,44,44),open_mode.bind("manual"))
+  var hc=Vector2(1198,34)
+  draw_circle(hc,19,Color("fdf6e0f2"))
+  draw_arc(hc,19,0,TAU,40,Color("c9a45c"),2)
+  txt("枢",hc.x-19,hc.y+7,19,Color("8a5a1e"),38,HORIZONTAL_ALIGNMENT_CENTER)
+  hit(Rect2(hc.x-22,hc.y-22,44,44),open_mode.bind("hub"))
  if practicing and screen in ["field","fight"]:
   if screen=="field": zones.clear()
   modules.guide.overlay()
