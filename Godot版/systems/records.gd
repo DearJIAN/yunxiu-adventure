@@ -73,6 +73,7 @@ func activate(v):
  s.erase("saved_at")
  g.modules.cloud.captured=null
  g.modules.cloud.captured_meta=""
+ g.modules.travel.reset_view()
  g.modules.land.clear_view()
  g.modules.town.populate()
  g.modules.town.nearest=""
@@ -193,6 +194,7 @@ func valid_extensions(ext):
  shape.workshop.lineup=[]
  shape.house.items={}
  if not fill(shape,ext) or not valid_workshop(ext.workshop) or not valid_house(ext.house) or not valid_spire(ext.starlit.run): return false
+ if not g.modules.travel.valid(ext.travel): return false
  if ext.world.size()!=7 or ext.seasons.size()!=4 or ext.theatre.plays.size()!=4: return false
  if not ext.story.room is int or ext.story.room not in range(-1,d.places8.size()) or ext.chronicle.ending not in range(4): return false
  if ext.album23.region not in range(8) or ext.album23.pin not in range(-1,20) or ext.album23.title not in range(-1,11): return false

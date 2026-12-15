@@ -29,6 +29,7 @@ func back():
 func key(k):
  match k:
   KEY_ESCAPE,KEY_O: back()
+  KEY_4: open("worldmap")
   KEY_0:
    if atlas: back()
    else: select_region(a.region)
@@ -152,7 +153,8 @@ func drawer():
  label(g.modules.cloud.location(s)+("　·　测试档" if g.laboratory else "　·　第 %d 周目"%x.tides.cycle),313,y,16,WHITE)
  label("铜钱 %d　 星砂 %d"%[s.cash,s.dust],719,y,16,GOLD,251,HORIZONTAL_ALIGNMENT_RIGHT)
  y+=13
- plaque("山河长卷　·　0　　　　"+(s.nameplate if s.nameplate else "全境进度 · 置顶目标")+"　›","","scroll23",Rect2(313,y,654,44),select_region.bind(a.region))
+ plaque("山河长卷　·　0　　　"+(s.nameplate if s.nameplate else "全境进度 · 置顶目标")+"　›","","scroll23",Rect2(313,y,424,44),select_region.bind(a.region))
+ choice("天下图　·　4",746,y,221,open.bind("worldmap"),true,44)
  y+=55
  if cards:
   var w=660.0/cards.size()
@@ -224,6 +226,7 @@ func land():
  choice("取消置顶" if a.pin==active_id else "☆ 置顶",782,537,105,pin)
  if active_id!=16: choice("图解",900,537,95,open.bind("manual",item[3]))
  choice("前往 "+item[2] if allowed(active_id) else "尚未开启",1009,537,134,go.bind(active_id),allowed(active_id))
+ choice("天下图　4",178,631,141,open.bind("worldmap"),true)
  choice("江湖称号",334,631,141,set_pane.bind("titles"))
  choice("全部进度",490,631,141,set_pane.bind("list"))
  choice("帮我推荐",646,631,141,recommend)

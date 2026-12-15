@@ -467,6 +467,7 @@ func finish_scene(i=0):
   show_gift(data)
 
 func guide():
+ g.modules.travel.detach()
  g.resume_field()
  var land=g.modules.land
  if a.recover: return rescue()

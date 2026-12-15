@@ -54,6 +54,7 @@ func talk():
 
 func interact(direct=false):
  modules.land.stop()
+ if modules.travel.active(): return modules.travel.interact()
  if s.ext.story.room>=0: return modules.town.interact()
  if not direct and pos().distance_to(plot_point())<110:
   talk()
@@ -212,6 +213,7 @@ func _input(e):
  if screen=="fight":
   modules.arena.key(k)
   return
+ if screen=="field" and modules.travel.active() and modules.travel.input_key(k): return
  if screen=="field" and s.ext.story.room>=0 and (k==KEY_F3 or k==KEY_ESCAPE and modules.town.scenic):
   return modules.town.toggle_scenic()
  if k==KEY_ESCAPE:
@@ -230,7 +232,7 @@ func _input(e):
   modules.cloud.key(k)
   return
  if screen!="field": return
- var shortcuts={KEY_N:"chapters",KEY_O:"hub",KEY_F1:"manual",KEY_H:"manual",KEY_L:"journal",KEY_I:"music",KEY_E:"seasons",KEY_F:"house",KEY_K:"tides",KEY_R:"frost",KEY_U:"practice",KEY_V:"sail",KEY_X:"case",KEY_Z:"fish",KEY_5:"theatre",KEY_6:"manuals",KEY_7:"album",KEY_8:"feast",KEY_9:"spire",KEY_0:"hub",KEY_F2:"lab"}
+ var shortcuts={KEY_4:"worldmap",KEY_N:"chapters",KEY_O:"hub",KEY_F1:"manual",KEY_H:"manual",KEY_L:"journal",KEY_I:"music",KEY_E:"seasons",KEY_F:"house",KEY_K:"tides",KEY_R:"frost",KEY_U:"practice",KEY_V:"sail",KEY_X:"case",KEY_Z:"fish",KEY_5:"theatre",KEY_6:"manuals",KEY_7:"album",KEY_8:"feast",KEY_9:"spire",KEY_0:"hub",KEY_F2:"lab"}
  if k in shortcuts:
   if k==KEY_U and not gate("grow"): return message(db.gateTable.grow.hint)
   return open_mode(shortcuts[k],{KEY_0:"atlas",KEY_N:"log"}.get(k))
@@ -262,7 +264,8 @@ func _draw():
   "mode": modules[current].draw()
   "album": book()
   "fight": modules.arena.draw()
- if screen=="field" or (screen=="mode" and current=="town"):
+ var scenic=screen=="field" and (modules.travel.scenic if modules.travel.active() else (s.ext.story.room>=0 and modules.town.scenic))
+ if (screen=="field" and not modules.travel.active() and not scenic) or (screen=="mode" and current=="town"):
   var ob=Rect2(481,148,318,40)
   var ost=StyleBoxFlat.new()
   ost.bg_color=Color("e8f4f6e6"); ost.border_color=Color("c9a45c"); ost.set_border_width_all(1); ost.set_corner_radius_all(20)
@@ -271,7 +274,7 @@ func _draw():
   txt("主线",497,174,15,Color("b07d2a"))
   txt(objective(),537,174,15,Color("17414e"),248)
   hit(ob,open_mode.bind("chapters","log"))
- if screen in ["field","album","mode"] and current!="manual" and not practicing:
+ if screen in ["field","album","mode"] and current not in ["manual","worldmap","gate_shop","travel"] and not practicing and not scenic and not (screen=="field" and modules.travel.visiting):
   var c=Vector2(1246,34)
   draw_circle(c,19,Color("fdf6e0f2"))
   draw_arc(c,19,0,TAU,40,Color("c9a45c"),2)

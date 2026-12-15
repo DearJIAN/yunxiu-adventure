@@ -155,6 +155,10 @@ func init_game():
  register("motion37",preload("res://systems/motion37.gd"))
  register("strokes",preload("res://systems/strokes.gd"))
  register("echoes",preload("res://systems/echoes.gd"))
+ register("travel",preload("res://systems/travel.gd"))
+ register("worldmap",preload("res://systems/worldmap.gd"))
+ register("gate_shop",preload("res://systems/gate_shop.gd"))
+ modules.travel.install()
  modules.cadence.install()
  modules.river.install()
  modules.trail30.install()
@@ -249,6 +253,7 @@ func return_realm():
  store_slot()
 
 func visit(i):
+ modules.travel.detach()
  if s.area<3 and i>=3:
   s.flags.anchor=s.area
   s.flags.origin=s.pos.duplicate()
@@ -360,6 +365,7 @@ func count_done(area,kind):
 
 func item_block(i):
  if i not in [24,25,26,34]: return ""
+ if modules.travel.active(): return "先回野外使用"
  if s.ext.story.room>=14 and i in [24,34]:
   if i==34 and modules.trail30.glow_until>s.time: return "已照亮"
   return ""

@@ -52,6 +52,7 @@ func toggle_voice():
  g.modules.records.set_pref(7,1-g.prefs[7])
 
 func foot(pitch):
+ if g.modules.travel.active(): return chime("gravel" if x.travel.place=="road" else "step",pitch)
  var room=x.story.room
  chime("wood" if room in [1,2,3,5,6,7,8,10,11,12,13] else "gravel" if room<0 or room in [14,15,16] else "step",pitch)
 
@@ -181,6 +182,7 @@ func scene_track():
  if g.modules.echoes.active and g.modules.echoes.scene.begins_with("听竹涧"): return 0
  if g.screen=="title": return 12
  if g.screen=="mode" and g.current=="music" and g.chosen_song>=0: return g.chosen_song
+ if g.modules.travel.active() and (g.screen=="field" or g.screen=="mode" and g.current in ["travel","gate_shop"]): return 1 if x.travel.place=="road" else 7
  if x.story.room in [14,16,17] and (g.screen=="field" or (g.screen=="mode" and g.current=="neighbors")): return {14:28,16:29,17:30}[x.story.room]
  if g.screen=="mode":
   var owner=g.modules[g.current]
@@ -226,10 +228,10 @@ func sync(dt):
  if voice.playing: level=minf(level,0.095)
  volume=move_toward(volume,level*g.prefs[4]/100.0,dt*0.74)
  g.audio.volume_db=linear_to_db(maxf(0.00001,volume))
- var outdoors=g.screen=="field" and (x.story.room<0 or x.story.room in [14,17] or g.modules.river.outdoors)
+ var outdoors=g.screen=="field" and (g.modules.travel.active() or x.story.room<0 or x.story.room in [14,17] or g.modules.river.outdoors)
  var ambience=(1.0 if outdoors else 0.08)*g.prefs[6]/100.0 if is_on else 0.0
  wind.volume_db=linear_to_db(maxf(0.00001,ambience*(0.68+0.23*sin(elapsed*0.6))))
- var wet=g.modules.river.wet and x.story.room!=16
+ var wet=g.modules.river.wet and (g.modules.travel.active() or x.story.room!=16)
  rain.volume_db=linear_to_db(maxf(0.00001,ambience*(0.73 if wet else 0.0)))
  street_sound(is_on,wet)
  if outdoors and is_on and g.prefs[6] and not wet and elapsed>next_night and (g.modules.drama.night() or x.story.room==14):
@@ -250,7 +252,7 @@ func atmosphere(index,id,gain,pitch=1.0):
  channel.play()
 
 func street_sound(is_on,wet):
- var room=x.story.room
+ var room=-1 if g.modules.travel.active() else x.story.room
  var active=is_on and g.prefs[6]>0 and g.screen=="field"
  if last_place!=room or not active:
   for channel in ambience_channels:

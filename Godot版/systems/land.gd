@@ -67,7 +67,7 @@ func set_pos(p):
 
 func weather_at(minute,day):
  if g.laboratory: return x.workshop.sky
- if room<0 and s.area==5: return 2
+ if room<0 and s.area==5 and not g.modules.travel.active(): return 2
  return [0,1,0,4,3,0,2,1][(int(minute/180)+6+day)%8]
 
 func weather():
@@ -198,7 +198,7 @@ func prepare():
     o.n=o.level
     g.objects.append(o)
  clear_view()
- if room<0:
+ if room<0 and not g.modules.travel.active():
   if not g.walkable(g.pos()): set_pos(confine(g.pos()))
   reveal()
 
@@ -283,6 +283,7 @@ func reveal(radius=132):
    say("发现隐秘宝箱")
 
 func pursue(dest,tag=""):
+ g.modules.travel.detach()
  if tag=="picker29": dest=confine(dest+Vector2(-59,-5))
  path=g.modules.town.route(pos(),dest) if room>=0 else route(pos(),dest)
  goal=tag
@@ -292,6 +293,7 @@ func pursue(dest,tag=""):
  return path.size()>0
 
 func tap(pixel):
+ if g.modules.travel.active(): return g.modules.travel.tap(pixel)
  var p=camera+pixel/zoom
  if room>=0: return g.modules.town.tap(p)
  if p.distance_to(g.plot_point())<48: return pursue(g.plot_point(),"plot")
@@ -348,6 +350,7 @@ func tick(dt):
  var down=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
  var up=Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
  var dir=Vector2(int(right)-int(left),int(down)-int(up))
+ if g.modules.travel.active(): return g.modules.travel.move(dt,dir,Input.is_key_pressed(KEY_SHIFT))
  move(dt,dir,Input.is_key_pressed(KEY_SHIFT))
  if g.screen!="field": return
  camera_follow(dt)
@@ -597,6 +600,7 @@ func draw_obj(o):
   tag(name_of(o),p-Vector2(0,h+(12 if k not in [19,20] else 0)),Color("ffab87") if o.get("chasing",false) else c,17)
 
 func draw(interactive=true):
+ if g.modules.travel.active(): return g.modules.travel.scene(interactive)
  if room>=0:
   g.modules.town.draw(interactive)
   return
@@ -658,6 +662,7 @@ func hud():
  label("探索 %d%%　%s %d/%d"%[g.exploration(s.area),"宝箱" if kind==8 else "藏匣",g.count_done(s.area,kind),total],37,221,13,Color("2e7d5b"))
  g.hit(Rect2(24,141,182,93),follow)
  choice("◇　菜单　Esc",24,667,127,g.open_page.bind(0),false,31,14)
+ choice("天下图　4",161,667,115,open.bind("worldmap"),false,31,14)
  var pin=x.album23.pin
  if pin>=0 and pin<20: choice("置顶　"+d.cards23[pin][1],24,244,182,g.modules.hub.go.bind(pin),false,32,15)
  if g.laboratory: choice("测试档　F2",24,290,131,open.bind("lab"),false,33,16)

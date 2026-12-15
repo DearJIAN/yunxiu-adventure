@@ -70,6 +70,12 @@
 | [guide.gd](../systems/guide.gd) 与 [manual.gd](../systems/manual.gd) | 实景教学的临时进度与操作手册，`demo()`、`end()`、`practice()` | manual |
 | [music.gd](../systems/music.gd) | 场景曲、试听、音量、环境声、叫卖和动作音，`scene_track()`、`sync()`、`street_sound()`、`shutdown()` | screens、desktop、street_sound |
 
+## 天下游历
+
+- [travel.gd](../systems/travel.gd) 负责旧驿道、丹枫关、入城与返程，旅行位置与原七境、云桥房间编号分开。
+- [worldmap.gd](../systems/worldmap.gd) 负责天下图的预览、确认及已有到访状态，不直接写入到访。
+- [gate_shop.gd](../systems/gate_shop.gd) 管丹枫关货架和旅具；云桥仍使用原商铺。兼容与玩法见[试玩笔记](notes/2026-12-16-world-travel.md)。
+
 ## 仙册、城镇服务与成长
 
 | 代码 | 负责内容和关键函数 | 回归 |

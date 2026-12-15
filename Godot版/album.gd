@@ -81,6 +81,7 @@ func button(label,x,y,w,fn,active=false,h=40):
 
 func open_page(n,direct=false):
  if n==7: return modules.town.enter(0)
+ if n==8 and modules.travel.active(): return open_mode("travel")
  if n==8: return open_mode("map") if s.ext.story.room<0 else open_mode("village","map")
  if screen=="field":
   cache_scene()

@@ -82,6 +82,8 @@ func populate():
  if room==0:
   for q in d.doors8: river.door(q)
   add("out",Vector2(771,966),"出城")
+  add("postroad",Vector2(1380,895),"旧驿道  ›")
+  if x.travel.letter and not x.travel.replied: add("homeletter",Vector2(825,799),"替阿栎捎信")
   if land.weather()==4 and not x.story.mist: add("mist",Vector2(771,630),"桥下微光")
   if river.period==3:
    actor(3,Vector2(632,405),Vector2(921,405),"顾伯 · 夜巡",89,22)
@@ -120,6 +122,7 @@ func toggle_scenic():
  else: g.timer=0
 
 func enter(place=0,spawn=null):
+ g.modules.travel.detach()
  scenic=false
  g.resume_field()
  var prev=room
@@ -189,6 +192,8 @@ func activate(id):
  if id.ends_with("34"): return g.modules.playhouse.act(id)
  if id=="bridge32": return g.modules.echoes.bridge()
  if id.ends_with("30"): return g.modules.trail30.act(id)
+ if id=="postroad": return g.modules.travel.go("road")
+ if id=="homeletter": return g.modules.travel.deliver()
  if id=="east": return enter(river.QUAY)
  if id=="west": return up()
  if o.has("event"): return open("neighbors",id)
@@ -344,6 +349,7 @@ func draw(interactive=true):
  choice("商铺 C",614,663,88,open.bind("shop"))
  choice("候时 Tab",711,663,108,open.bind("village","wait"))
  choice("出城",828,663,83,enter.bind(-1))
+ choice("天下图 4",921,663,115,open.bind("worldmap"))
  if nearest!="" and sites.has(nearest):
   var title=sites[nearest].title
   choice((title if title else "交谈")+" · 空格",527,598,226,interact,true)

@@ -40,6 +40,8 @@ func progress(a):
  return "第%d章 · "%(q.chapter+1)+q.title
 
 func location(a):
+ var place=a.ext.get("travel",{}).get("place","")
+ if place in g.modules.travel.NAMES: return g.modules.travel.NAMES[place]
  return d.places8[a.ext.story.room] if a.ext.story.room>=0 else d.names[a.area]
 
 func gradient(name,dest,colors,direction=0,offsets=[]):
