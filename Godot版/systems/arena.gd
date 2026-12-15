@@ -496,16 +496,15 @@ func friends():
   var left=18+v.i*180
   var rect=Rect2(left,636,172,70)
   var active=v.id==u.id or v in options
-  g.draw_rect(rect,Color("0e262bdc" if v.hp else "211c20d9"))
-  g.draw_rect(rect,Color("ffe8ad") if active else Color("ccc5a55c"),false,1)
+  jade_box(rect,Color("f3dfae") if active else (Color("eef6f4e8") if v.hp else Color("d9d5cce8")),Color("c9a45c") if active else Color("9db8b4"),12,2 if active else 1)
   circle_face(v,Vector2(left+33,670),23,v in options)
-  label(v.name,left+66,659,15,Color("ebfff8") if v.hp else Color("a49b93"))
+  label(v.name,left+66,659,15,JADE_INK if v.hp else JADE_SOFT)
   label(d.disciplines[v.el],left+113,659,14,tint(v.el))
-  label(d.roles[v.id] if v.hp else "倒下",left+134,659,12,Color("ebfff8"))
+  label(d.roles[v.id] if v.hp else "倒下",left+134,659,12,JADE_SOFT)
   meter(left+66,664,96,5,v.hp,v.max,Color("73e9ad"))
   meter(left+66,674,96,5,v.mp,v.cap,Color("75ccff"))
-  label("%d/%d"%[v.hp,v.max],left+65,695,13,Color("ffe8ad"))
-  label("%d/%d"%[v.mp,v.cap],left+116,695,13,Color("a1dff8"),48,HORIZONTAL_ALIGNMENT_RIGHT)
+  label("%d/%d"%[v.hp,v.max],left+65,695,13,Color("8a5a1e"))
+  label("%d/%d"%[v.mp,v.cap],left+116,695,13,Color("2a6b8a"),48,HORIZONTAL_ALIGNMENT_RIGHT)
   var text_v=badges(v)
   if text_v: ink(text_v,Vector2(left+86,628),13)
   g.hit(rect,choose.bind(v))
@@ -559,8 +558,8 @@ func skill_menu():
  var left=571
  var w=465
  dark(left,top,w,605-top,0.93)
- center(head,left+32,top+30,w-64,19,Color("ffe8ad"))
- center("×",left+w-43,top+29,36,21,Color("ffe8ad"))
+ center(head,left+32,top+30,w-64,19,Color("8a5a1e"))
+ center("×",left+w-43,top+29,36,21,Color("8a5a1e"))
  g.hit(Rect2(left+w-47,top,43,39),reset)
  var y=top+44
  if tabs:
@@ -569,11 +568,11 @@ func skill_menu():
    tab(tabs[i],Rect2(left+14+i*tw,y,tw-4,30),select_filter.bind(i),i==(el if menu==2 else cat))
   y+=43
  if not list:
-  center(("尚未领悟"+d.disciplines[el]+"系仙术 · 可在队伍面板中领悟") if menu==2 else "此类物品已用完 · 可到镇上补给",left+3,y+33,w-6,16,Color("ebfff8"))
+  center(("尚未领悟"+d.disciplines[el]+"系仙术 · 可在队伍面板中领悟") if menu==2 else "此类物品已用完 · 可到镇上补给",left+3,y+33,w-6,16,JADE_INK)
   return
  offset=clampi(offset,0,maxi(0,list.size()-count))
  if list.size()>count:
-  label("%d / %d"%[offset+1,list.size()],left+21,top+30,14,Color("ebfff8"))
+  label("%d / %d"%[offset+1,list.size()],left+21,top+30,14,JADE_INK)
   tab("‹",Rect2(left+82,top+9,33,26),scroll.bind(-count),false,offset>0)
   tab("›",Rect2(left+334,top+9,33,26),scroll.bind(count),false,offset+count<list.size())
  for i in range(count):
@@ -586,7 +585,7 @@ func skill_menu():
   var top_line="威力 "+str(roundi(m.power*100)) if m.power else "辅助"
   var bottom_line=d.disciplines[m.el]+" "+("∞" if g.free_magic() or b.demo else str(m.cost))+" 神"
   if r.has_point(mouse): hover=m.name+" · "+m.desc
-  g.draw_rect(r,Color("35616dbb" if r.has_point(mouse) else "173239cd"))
+  jade_box(r,Color("f3dfae") if r.has_point(mouse) else Color("fdf8ea"),Color("c9a45c") if r.has_point(mouse) else Color("d8c493"),10,1)
   g.draw_rect(Rect2(r.position,Vector2(3,58)),c)
   if m.has("itemId"):
    g.thing_icon(m.itemId,r.position+Vector2(33,28),45)
@@ -594,11 +593,11 @@ func skill_menu():
    top_line=CATEGORIES[ITEMS.find(d.bagItems[m.itemId].cat)]
    bottom_line=d.disciplines[m.el]
   else: cloud.glyph(m,r.position+Vector2(33,28),44)
-  label(name_text,left+79,r.position.y+23,18,Color("ffe8ad") if m.get("ult",false) else Color("ebfff8"))
-  label(m.desc,left+79,r.position.y+46,14,Color("c2d9d4"),258)
-  if reason: center(reason,left+345,r.position.y+33,102,15,Color("a2adab"))
+  label(name_text,left+79,r.position.y+23,18,Color("8a5a1e") if m.get("ult",false) else JADE_INK)
+  label(m.desc,left+79,r.position.y+46,14,JADE_SOFT,258)
+  if reason: center(reason,left+345,r.position.y+33,102,15,JADE_SOFT)
   else:
-   center(top_line,left+343,r.position.y+22,103,15,Color("ebfff8"))
+   center(top_line,left+343,r.position.y+22,103,15,JADE_INK)
    center(bottom_line+("·克" if mult>1 else "·阻" if mult<1 else ""),left+340,r.position.y+44,110,14,c)
    g.hit(r,use.bind(m))
 
@@ -610,7 +609,7 @@ func overlay():
  g.draw_rect(VIEW,Color("04151b99"))
  g.zones.clear()
  dark(222,39,836,642)
- center("合　击" if joint else "战　诀",244,91,792,27,Color("ffe8ad"))
+ center("合　击" if joint else "战　诀",244,91,792,27,Color("8a5a1e"))
  if joint:
   for i in range(7):
    var m=q.joint(i)
@@ -620,19 +619,19 @@ func overlay():
    row("%d　%s　　%s"%[i+1,m.name,info],m.desc+"　每人 %d 神　好感 %d / %d"%[m.cost,q.bond(m.party),m.need],257,y,598,use.bind(m))
    choice(reason if reason else "合击",864,y+10,157,use.bind(m),not reason,42,16,not reason)
  else:
-  center("水　›　火　›　风　›　土　›　雷　›　水　　　顺克 +40%　逆克 −25%",250,130,780,18,Color("ffe8ad"))
-  text("头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。",261,170,752,18,Color("ebfff8"))
-  text("雷击冰冻目标可破冰，火击中毒目标可燃毒，首段伤害提高 65%。普通敌人每三次行动重击，防御可减伤 85% 并回神。",261,250,752,18,Color("ebfff8"))
+  center("水　›　火　›　风　›　土　›　雷　›　水　　　顺克 +40%　逆克 −25%",250,130,780,18,Color("8a5a1e"))
+  text("头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。",261,170,752,18,JADE_INK)
+  text("雷击冰冻目标可破冰，火击中毒目标可燃毒，首段伤害提高 65%。普通敌人每三次行动重击，防御可减伤 85% 并回神。",261,250,752,18,JADE_INK)
   for i in range(6):
    var c=d.chains10[i]
    var words=["雷","风","水","火","土","冰"]
-   label(words[c[0]]+" + "+words[c[1]]+"　"+c[2]+" · "+c[3],262+i%2*380,331+i/2*33,15,Color("ffe8ad"))
+   label(words[c[0]]+" + "+words[c[1]]+"　"+c[2]+" · "+c[3],262+i%2*380,331+i/2*33,15,Color("8a5a1e"))
   var desc=g.rule("hint",[],"")
   if not desc and target.trait: desc=d.bossCards10[target.trait][0]
   if target.trait=="逆生竹王": desc="半血后穿云与群毒交替。流风诀能打断蓄力，磐石心可反击，净泉雨能驱毒。"
   if not desc: desc="护盾挡伤，封印可净化。合击要求同伴同时在场，且好感和神足够。每场每式限用一次。"
-  text(desc,261,445,756,17,Color("98eacd"))
-  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　S 略过演出　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,Color("ebfff8"))
+  text(desc,261,445,756,17,Color("2e7d5b"))
+  text("1 普攻　2 特技　3 仙术　4 合击　5 物品　6 防御　　空格普攻　D 防御　R 用药\nTab 切敌　A 自动　X 倍速　S 略过演出　Esc 关闭菜单或查看战诀　Z 同游招式",261,525,760,17,JADE_INK)
  choice("返回战斗",550,606,180,key.bind(KEY_ESCAPE),true,42,18)
  if not joint: choice("撤离",855,606,150,g.retreat)
 

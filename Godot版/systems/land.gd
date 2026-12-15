@@ -616,14 +616,14 @@ func hud():
   center("%d / %d"%[value,v[j+2]],122,68+j*16,150,13,Color("ebfff8"))
  g.hit(Rect2(22,20,289,87),g.open_page.bind(0))
  center(" ".join(d.names[s.area].split("")),412,55,456,32,Color("ffe8ad"))
- g.draw_rect(Rect2(576,72,128,28),Color("051a20db"))
- center(time_label(),563,92,154,14,Color("ebfff8"))
- g.draw_rect(Rect2(24,141,182,93),Color("081a20bd"))
- label("◇  "+d.names[s.area],36,170,18,Color("ffe8ad"))
- label(aim(),37,198,14,Color("ebfff8"))
+ jade_box(Rect2(576,72,128,28),Color("e8f4f6e6"),Color("c9a45c"),14,1)
+ center(time_label(),563,92,154,14,JADE_INK)
+ jade_box(Rect2(24,141,182,93),Color("eef6f4e0"),Color("9db8b4"),14,1)
+ label("◇  "+d.names[s.area],36,170,18,Color("8a5a1e"))
+ label(aim(),37,198,14,JADE_INK)
  var kind=8 if s.area<3 else 16
  var total=d.maps[s.area].things.filter(func(o):return o.type==kind).size()
- label("探索 %d%%　%s %d/%d"%[g.exploration(s.area),"宝箱" if kind==8 else "藏匣",g.count_done(s.area,kind),total],37,221,13,Color("b0ebda"))
+ label("探索 %d%%　%s %d/%d"%[g.exploration(s.area),"宝箱" if kind==8 else "藏匣",g.count_done(s.area,kind),total],37,221,13,Color("2e7d5b"))
  g.hit(Rect2(24,141,182,93),follow)
  choice("◇　菜单　Esc",24,667,127,g.open_page.bind(0),false,31,14)
  var pin=x.album23.pin
@@ -644,7 +644,8 @@ func radar():
  var center_pt=Vector2(1166,595)
  var scale=168.0/d.zSteps[radar_size]
  g.draw_circle(center_pt,87,Color("041823ee"),true,-1,true)
- g.draw_arc(center_pt,83,0,TAU,88,Color("ffe8ad"),2,true)
+ g.draw_arc(center_pt,85,0,TAU,88,Color("c9a45c"),4,true)
+ g.draw_arc(center_pt,81,0,TAU,88,Color("9db8b4"),1.5,true)
  g.draw_arc(center_pt,76,0,TAU,88,Color("657e7366"),1,true)
  var samples=d.maps[s.area].samples
  for index in x.world[s.area].seen:
@@ -663,8 +664,8 @@ func radar():
  center("北",1146,524,40,15,Color("ffe8ad"))
  g.hit(Rect2(1080,509,173,174),g.open_page.bind(8))
  for i in [-1,1]: spot(Vector2(1051,595-i*23),"+" if i==1 else "−",adjust_lens.bind(i),false,15)
- g.draw_rect(Rect2(1098,677,136,24),Color("091c22ed"))
- center("%s · %d, %d"%[["北","东北","东","东南","南","西南","西","西北"][g.heading],pos().x,pos().y],1098,695,136,13,Color("ffe8ad"))
+ jade_box(Rect2(1098,677,136,24),Color("e8f4f6e6"),Color("c9a45c"),12,1)
+ center("%s · %d, %d"%[["北","东北","东","东南","南","西南","西","西北"][g.heading],pos().x,pos().y],1098,695,136,13,JADE_INK)
 
 func gate_pass(k):
  if k==12:
