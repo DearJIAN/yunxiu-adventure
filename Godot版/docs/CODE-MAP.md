@@ -72,9 +72,9 @@
 
 ## 天下游历
 
-- [travel.gd](../systems/travel.gd) 负责旧驿道、丹枫关、入城与返程，旅行位置与原七境、云桥房间编号分开。
-- [worldmap.gd](../systems/worldmap.gd) 负责天下图的预览、确认及已有到访状态，不直接写入到访。
-- [gate_shop.gd](../systems/gate_shop.gd) 管丹枫关货架和旅具；云桥仍使用原商铺。兼容与玩法见[试玩笔记](notes/2026-12-16-world-travel.md)。
+- [travel.gd](../systems/travel.gd) 管旧驿道、丹枫关、芦湾渡路和白鹭汀的行走、出口与见闻。旅行位置独立于七境和云桥房间编号；`can_go()` 核对直达资格，`arrive()` 落地记到访，`valid()` 校验读档状态。
+- [worldmap.gd](../systems/worldmap.gd) 负责五站预览与确认，不直接写入到访。[manual.gd](../systems/manual.gd) 的 `show_route()` 只展开图解，标题也可读；在游历中可从图解转入天下图。
+- [gate_shop.gd](../systems/gate_shop.gd) 管丹枫关铁铺、客栈和白鹭汀纸灯坊。云桥仍使用原商铺。[tides.gd](../systems/tides.gd) 的 `new_cycle()` 区分随身旅具和本轮见闻。见[双城试玩](notes/2026-12-16-world-travel.md)与[白鹭汀回访](notes/2026-12-16-egret.md)。
 
 ## 仙册、城镇服务与成长
 

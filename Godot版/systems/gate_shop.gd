@@ -1,21 +1,27 @@
 extends "res://systems/page.gd"
-## 丹枫关的柜台共用铜钱、矿石和旧行囊。旅具与图谱归本趟行程，不占装备位。
+## 丹枫关与白鹭汀各有货架，共用铜钱、矿石和旧行囊。旅具与图谱不占装备位。
 const BOOTS=-1
 const PLAN=-2
 const PENDANT=32
 const MAKE=-3
+const LAMP=-4
 const SMITH=[BOOTS,PLAN,MAKE,5]
 const INN=[31,0,19,20]
+const EGRET=[LAMP,6,17,32]
+const LOCATIONS={"smith":"gate","inn":"gate","egret":"egret"}
 var venue="smith"
 var selected=0
 
 func normalize(travel):
- for k in ["boots","pattern","ore"]:
+ for k in ["boots","pattern","ore","lamp"]:
   if not travel.has(k): travel[k]=false
  return travel
 
 func has_boots():
  return x.travel.boots
+
+func has_lamp():
+ return x.travel.lamp
 
 # 只处理领取；行走模块统一保存位置、播音和提示。
 func grant_ore():
@@ -25,10 +31,15 @@ func grant_ore():
  return true
 
 func enter(arg):
- venue="inn" if arg=="inn" else "smith"
+ var dest=arg if arg!=null else ("egret" if x.travel.place=="egret" else "smith")
+ if not LOCATIONS.has(dest) or LOCATIONS[dest]!=x.travel.place:
+  if g.current=="gate_shop" and LOCATIONS[venue]!=x.travel.place: back()
+  return
+ venue=dest
  selected=0
 
 func stock():
+ if venue=="egret": return EGRET
  return INN if venue=="inn" else SMITH
 
 func pick(i):
@@ -37,7 +48,8 @@ func pick(i):
 func key(k):
  match k:
   KEY_ESCAPE,KEY_C: back()
-  KEY_LEFT,KEY_RIGHT,KEY_TAB: enter("inn" if venue=="smith" else "smith")
+  KEY_LEFT,KEY_RIGHT,KEY_TAB:
+   if venue!="egret": enter("inn" if venue=="smith" else "smith")
   KEY_UP,KEY_W: pick(selected-1)
   KEY_DOWN,KEY_S: pick(selected+1)
   KEY_ENTER,KEY_KP_ENTER,KEY_SPACE: buy()
@@ -51,6 +63,8 @@ func click(_at,b,pressed):
 
 func price(id):
  match id:
+  LAMP: return 42
+  17: return 18
   BOOTS: return 58
   PLAN: return 12
   MAKE: return 22
@@ -61,6 +75,7 @@ func price(id):
 
 func title(id):
  match id:
+  LAMP: return "萤纹纸灯"
   BOOTS: return "钉底靴"
   PLAN: return "山砾串图谱"
   MAKE: return d.gear[PENDANT][0]
@@ -68,6 +83,7 @@ func title(id):
 
 func effect(id):
  match id:
+  LAMP: return "在芦湾渡路的芦苇丛里，能照出旧刻痕。\n随身生效，不占装备位。"
   BOOTS: return "可从旧驿道的滴水阶抄近路。\n随身生效，不占装备位。"
   PLAN: return "凭此图谱与一块青晶矿，\n可在关里铁铺打造山砾串。"
   MAKE:
@@ -76,6 +92,7 @@ func effect(id):
  return d.bagItems[id].desc
 
 func blocked(id):
+ if id==LAMP and has_lamp(): return "已随身携带"
  if id==BOOTS and has_boots(): return "已随身携带"
  if id==PLAN:
   if x.travel.pattern: return "图谱已收好"
@@ -89,7 +106,7 @@ func blocked(id):
 
 # 鼠标、键盘共用入口；再次核对当前店面、持有量和实付价。
 func buy(expect=null):
- if g.screen!="mode" or g.current!="gate_shop" or x.travel.place!="gate": return
+ if g.screen!="mode" or g.current!="gate_shop" or LOCATIONS[venue]!=x.travel.place: return
  var id=stock()[selected]
  if expect!=null and id!=expect: return
  var reason=blocked(id)
@@ -98,6 +115,7 @@ func buy(expect=null):
  var ore_cost=int(id==MAKE)
  if not g.modules.shop.payment(cost,0,ore_cost): return
  match id:
+  LAMP: x.travel.lamp=true
   BOOTS: x.travel.boots=true
   PLAN: x.travel.pattern=true
   MAKE:
@@ -115,6 +133,7 @@ func buy(expect=null):
 
 func icon(id,pos,w):
  match id:
+  LAMP: pic("travel_lamp",pos.x-w/2.0,pos.y-w/2.0,w,w)
   BOOTS: pic("travel_boots",pos.x-w/2.0,pos.y-w/2.0,w,w)
   PLAN: g.tile("icons26",14,4,6,pos,w*0.86)
   MAKE: pic("travel_pendant",pos.x-w/2.0,pos.y-w/2.0,w,w)
@@ -131,7 +150,7 @@ func draw_row(j,id):
  var info="%d 铜钱"%price(id)
  if id==MAKE: info+=" · 青晶矿 × 1"
  if id>=0: info+="　持有 %d"%s.items[id]
- if (id==BOOTS and has_boots()) or (id==PLAN and x.travel.pattern) or (id==MAKE and PENDANT in s.owned):
+ if (id==BOOTS and has_boots()) or (id==LAMP and has_lamp()) or (id==PLAN and x.travel.pattern) or (id==MAKE and PENDANT in s.owned):
   info=blocked(id)
  label(info,555,r.position.y+63,16,GOLD if chosen else JADE_SOFT,207)
  g.hit(r,pick.bind(j))
@@ -149,24 +168,30 @@ func detail(id):
 
 func draw():
  var smith=venue=="smith"
- var bg="travel_"+venue
- if not ResourceLoader.exists("res://assets/"+bg+".webp"): bg="travel_danfeng"
+ var egret=venue=="egret"
+ var bg="travel_lampwork" if egret else "travel_"+venue
+ if not ResourceLoader.exists("res://assets/"+bg+".webp"): bg="travel_egret" if egret else "travel_danfeng"
  cover(bg,VIEW)
  shade_rect(Rect2(0,340,1280,154),Color("10292c00"),Color("0b202998"))
  shade_rect(Rect2(0,494,1280,226),Color("0b202998"),Color("0b2029eb"))
- label("丹 枫 关",50,505,20,Color("f5d79d"))
- label("铁  铺" if smith else "客  栈",47,565,43,Color("fff9df"))
+ label("白 鹭 汀" if egret else "丹 枫 关",50,505,20,Color("f5d79d"))
+ label("纸 灯 坊" if egret else ("铁  铺" if smith else "客  栈"),47,565,43,Color("fff9df"))
  var words="鞋底的钉，颗颗都得敲平。\n滴水阶上，一步都滑不得。" if smith else "汤还烫着，先捂捂手。\n过了关口，山风就硬了。"
+ if egret: words="竹篾是昨儿劈的，鹭是今早画的。\n你提着它，沿芦苇走一走。"
  text(words,50,614,355,20,Color("fff8df"))
  jade_box(Rect2(437,74,760,562),Color("f7f8eef7"),Color("a88448"),15,2)
  g.draw_style_box(inner_edge(),Rect2(445,82,744,546))
- choice("铁铺",474,106,105,enter.bind("smith"),smith,39,18)
- choice("客栈",588,106,105,enter.bind("inn"),not smith,39,18)
- label("铜钱 %d　　青晶矿 %d"%[s.cash,s.ore],710,133,18,GOLD,438,HORIZONTAL_ALIGNMENT_RIGHT)
+ if egret:
+  label("灯下小铺　·　纸艺与茶点",484,133,19,INK)
+  label("铜钱 %d"%s.cash,820,133,18,GOLD,328,HORIZONTAL_ALIGNMENT_RIGHT)
+ else:
+  choice("铁铺",474,106,105,enter.bind("smith"),smith,39,18)
+  choice("客栈",588,106,105,enter.bind("inn"),not smith,39,18)
+  label("铜钱 %d　　青晶矿 %d"%[s.cash,s.ore],710,133,18,GOLD,438,HORIZONTAL_ALIGNMENT_RIGHT)
  var items=stock()
  for j in range(items.size()): draw_row(j,items[j])
  detail(items[selected])
- label("↑ ↓ 选货　　← → 换店　　回车 确认",478,594,16,JADE_SOFT)
+ label("↑ ↓ 选货　　回车 确认" if egret else "↑ ↓ 选货　　← → 换店　　回车 确认",478,594,16,JADE_SOFT)
  choice("回街上　Esc",993,564,160,back,false,41,17)
 
 func inner_edge():

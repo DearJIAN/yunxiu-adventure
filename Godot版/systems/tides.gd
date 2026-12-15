@@ -103,7 +103,7 @@ func new_cycle():
  for k in ["area","pos","done","time","phase","step","choices","quests","clock","checkpoints","deaths","weather"]: next[k]=blank[k]
  for k in ["story","chronicle","world","invites"]: next.ext[k]=blank.ext[k]
  # 保留随身旅具与图谱，新一轮仍由谷口出发、重新走驿道。
- for k in ["place","px","py","visited","ore","letter","replied"]: next.ext.travel[k]=blank.ext.travel[k]
+ for k in ["place","px","py","visited","ore","letter","replied","ferry_seen","egret_seen","stencil","hung","rubbing","relit"]: next.ext.travel[k]=blank.ext.travel[k]
  next.ext.life.quests=blank.ext.life.quests
  next.ext.life.timers=blank.ext.life.timers
  next.ext.workshop.hour=390
