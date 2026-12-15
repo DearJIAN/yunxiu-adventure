@@ -177,6 +177,8 @@ func book():
  if s.step>=35: return ending()
  var q=d.scenes9[s.step]
  shell("天痕长歌 · "+q.name,1040,585)
+ var prev=d.scenes9[s.step-1] if s.step>0 else null
+ center("上回说到："+(prev.lines[-1] if prev else "云桥旧梦初醒，古玉刻着自己的名字。"),163,124,950,16,JADE_SOFT)
  for i in range(7):
   var l=155+i*140
   var id=[3,4,5,6,1,0,2][i]

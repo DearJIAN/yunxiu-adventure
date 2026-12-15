@@ -239,29 +239,39 @@ func draw():
   var h=gift[0]
   shell("同行 · "+d.people[h],744,524)
   g.portrait(h,Rect2(310,192,205,378))
-  label(d.people[h]+" 加入队伍",568,267,28,Color("ffe8ad"))
-  text(["","竹林深处，笛音初歇。她把你的伞折好，放在身旁。","雪原无声，执剑的人从风里走来。","红衣过桥，掌中一点灯火久久未熄。"][h],569,333,376,19,Color("ebfff8"))
-  label("按 T 可调整出战与领队",569,456,17,Color("ffe8ad"))
+  label(d.people[h]+" 加入队伍",568,267,28,Color("8a5a1e"))
+  text(["","竹林深处，笛音初歇。她把你的伞折好，放在身旁。","雪原无声，执剑的人从风里走来。","红衣过桥，掌中一点灯火久久未熄。"][h],569,333,376,19,JADE_INK)
+  label("按 T 可调整出战与领队",569,456,17,Color("8a5a1e"))
   choice("一同上路",649,506,168,joined,true)
  elif other=="pattern":
   var q=d.scenes9[s.step]
   shell(q.title,770,446)
-  text("　".join(q.lines),303,232,673,20,Color("ebfff8"))
+  text("　".join(q.lines),303,232,673,20,JADE_INK)
   for i in range(5): choice(d.disciplines[i],356+i*116,332,103,seal.bind(i))
   var result=[]
   for i in range(q.puzzle.size()): result.append(d.disciplines[pattern[i]] if i<pattern.size() else "◇")
-  center("　".join(result),340,415,600,24,Color("ffe8ad"))
+  center("　".join(result),340,415,600,24,Color("8a5a1e"))
   choice("重置",397,484,117,func():pattern.clear())
   choice("请同伴代解",529,484,182,finish_scene.bind(0),true)
   choice("稍后再试",727,484,149,back)
  else:
-  shell("行记 · "+gift[0],672,399)
-  part("items",15,4,4,Rect2(598,237,84,84))
-  text(gift[1],349,357,581,19,Color("ebfff8"))
-  center("铜钱 +%d　　星砂 +%d"%[gift[2],gift[3]],351,432,578,21,Color("ffe8ad"))
-  choice("查看行记",429,473,128,g.open_page.bind(5))
-  choice("收下",577,473,122,back,true)
-  if gift[4]>=0 and g.gate("feast"): choice("春宴请帖",716,473,138,open.bind("feast",gift[4]))
+  var ceremony="章结" in gift[0]
+  shell(("章结 · " if ceremony else "行记 · ")+gift[0],860 if ceremony else 672,520 if ceremony else 399)
+  if ceremony:
+   pic("bridge",330,150,620,240)
+   g.draw_rect(Rect2(330,150,620,240),Color("c9a45c"),false,2)
+   center(gift[0],330,428,620,26,Color("8a5a1e"))
+   text(gift[1],340,462,600,18,JADE_INK)
+   center("铜钱 +%d　　星砂 +%d"%[gift[2],gift[3]],340,512,600,20,Color("8a5a1e"))
+   choice("查看行记",449,548,150,g.open_page.bind(5))
+   choice("继续旅途",619,548,150,back,true)
+  else:
+   part("items",15,4,4,Rect2(598,237,84,84))
+   text(gift[1],349,357,581,19,JADE_INK)
+   center("铜钱 +%d　　星砂 +%d"%[gift[2],gift[3]],351,432,578,21,Color("8a5a1e"))
+   choice("查看行记",429,473,128,g.open_page.bind(5))
+   choice("收下",577,473,122,back,true)
+   if gift[4]>=0 and g.gate("feast"): choice("春宴请帖",716,473,138,open.bind("feast",gift[4]))
 
 func seal(value):
  var required=d.scenes9[s.step].puzzle
@@ -444,7 +454,7 @@ func finish_scene(i=0):
  var dust=70 if q.final else 15
  s.cash+=cash
  s.dust+=dust
- var data=[q.name+" · 章结" if q.final else q.title,"下一幕　"+next.name+" · "+next.title+"　　修为 +"+str(xp),cash,dust,q.chapter if q.choice else -1]
+ var data=[q.name+" · 章结" if q.final else q.title,("下一章　"+next.name+" · "+next.title+"\n"+next.lead+"　　修为 +"+str(xp)) if q.final else ("下一幕　"+next.name+" · "+next.title+"　　修为 +"+str(xp)),cash,dust,q.chapter if q.choice else -1]
  if s.step in [15,20]:
   join_card(2 if s.step==15 else 3,show_gift.bind(data))
  else:
