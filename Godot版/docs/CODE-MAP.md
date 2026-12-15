@@ -26,6 +26,12 @@
 | 换装预览的单位或折行 | [cloud.gd](../systems/cloud.gd) 的 `gear_preview()` 与 `gear()` | [cloud 测试](../tests/cloud.gd) 核验林月棠试用赤霞剑、已穿戴状态与 13 项同时变化 |
 | 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan`、`cloud` |
 
+### 共用战场按地形选景
+
+- [arena.gd](../systems/arena.gd) 在每次入战或剧情重试时调用 `terrain_key()`。仅地图遭遇（键为「区域号:物件号」）和剧情战（`plot`）使用共用景。竹王仍优先，整张或裁片式 `stage` 保留；观星台、演练、镜像、教学和临时挑战不套用地形图。
+- `assets/arena_wild.webp` 对应听泉谷、丹枫渡、望月台和听竹涧；星髓洞和双龙地宫共用 `arena_cave.webp`，仅地宫底图稍偏暖；照雪峰用 `arena_snow.webp`。三图均以 1280×720 原比例绘制，沿用原有镜头、天气钩子、减动和前景层。资源不存在或尺寸不符时沿用 `stage.webp` 的原分段裁切。
+- 验证入口：[terrain](../tests/terrain.gd)、[battle](../tests/battle.gd)。看同一地图的普通遭遇与剧情战，另核对海战等指定场景。
+
 ### 检查战斗特效透明边
 
 - 共用 `motif8`、`motif8b`、`motif8c` 的 256×256 取帧格保留几何和顺序，每格四边有真正透明的留边。按每一侧实际碰边像素决定过渡宽度，并保留色芯。不应靠全层降低透明度隐藏硬框。个人绝招从同一套素材派生 `solo_feather`。

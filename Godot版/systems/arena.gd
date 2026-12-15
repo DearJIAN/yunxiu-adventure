@@ -28,6 +28,7 @@ var aim_target={}
 var aim_source={}
 var hover=""
 var background
+var shared_terrain=""
 var ground
 var lights
 var solo
@@ -66,7 +67,29 @@ func layer(id,add,under):
  g.add_child(item)
  return item
 
+# Selection is visual only. Resolve once per battle, including story retries.
+func terrain_key() -> String:
+ if b.get("stage")!=null or g.modules.strokes.bamboo(): return ""
+ if g.laboratory or g.practicing or not g.temporary.is_empty(): return ""
+ if b.get("trial",false) or b.get("demo",false) or b.get("rehearse",false): return ""
+ # Only land.prepare() object IDs and the plot route share these paintings.
+ if g.fight_key!="plot":
+  var prefix=str(s.area)+":"
+  if not g.fight_key.begins_with(prefix): return ""
+  var id=g.fight_key.trim_prefix(prefix)
+  if not id.is_valid_int() or int(id)<0 or str(int(id))!=id: return ""
+ var key=""
+ match s.area:
+  0,1,2,3: key="arena_wild"
+  4,6: key="arena_cave"
+  5: key="arena_snow"
+  _: return ""
+ if not ResourceLoader.exists("res://assets/"+key+".webp"): return ""
+ var sheet=g.picture(key)
+ return key if sheet is Texture2D and sheet.get_size()==VIEW.size else ""
+
 func enter(_arg):
+ shared_terrain=terrain_key()
  if not background:
   background=layer("BattleBackdrop",false,true)
   ground=layer("GroundAura",true,true)
@@ -308,6 +331,10 @@ func stage(fade,ult):
   scenery(room[0],Rect2(room[1],room[2],room[3],room[4]),VIEW)
  elif room!=null:
   scenery(room,Rect2(Vector2.ZERO,g.picture(room).get_size()),VIEW)
+ elif not shared_terrain.is_empty():
+  # Full-frame painting, below all actors, auras and effects. Only the palace
+  # takes a slightly warmer stone tone; do not tint the combat or HUD layers.
+  scenery(shared_terrain,VIEW,VIEW,Color("fff0da") if s.area==6 else Color.WHITE)
  else:
   scenery("stage",Rect2(0,0,1672,580),Rect2(0,0,1280,295))
   scenery("stage",Rect2(0,580,1672,361),Rect2(0,294,1280,426))
