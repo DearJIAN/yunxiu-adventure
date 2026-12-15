@@ -139,8 +139,8 @@ func window(title,w=924,h=600):
  shade_rect(box,Color("371e25fc"),Color("191922fc"),true)
  g.draw_rect(box,Color("e1ad67"),false,1)
  g.draw_rect(box.grow(-6),Color("cba76570"),false,1)
- center("—   "+title+"   —",box.position.x,box.position.y+49,w,27,GOLD)
- center("×",box.end.x-45,box.position.y+36,36,24,GOLD)
+ center("—   "+title+"   —",box.position.x,box.position.y+49,w,27,Color("ffe8ad"))
+ center("×",box.end.x-45,box.position.y+36,36,24,Color("ffe8ad"))
  g.hit(Rect2(box.end.x-49,box.position.y+5,44,42),back)
 
 func draw():
@@ -197,8 +197,8 @@ func stage(frame,done,y):
 
 func foyer():
  window("灯 影 拾 年",924,594)
- label("云桥镇　／　梨园小戏",210,153,16,WHITE)
- label("点灯 %d / 12　后记 %d / 8"%[count,tails],804,153,16,GOLD,265,HORIZONTAL_ALIGNMENT_RIGHT)
+ label("云桥镇　／　梨园小戏",210,153,16,Color("ebfff8"))
+ label("点灯 %d / 12　后记 %d / 8"%[count,tails],804,153,16,Color("ffe8ad"),265,HORIZONTAL_ALIGNMENT_RIGHT)
  for i in range(4):
   var left=210+i%2*436
   var y=179+i/2*202
@@ -207,13 +207,13 @@ func foyer():
   var p=x.theatre.plays[i]
   var paper=d.colors25[i]
   shade_rect(box,Color(POSTERS[i][1]),Color(POSTERS[i][2]),true)
-  g.draw_rect(box,GOLD if box.has_point(mouse) else Color("bca38377"),false,1)
+  g.draw_rect(box,Color("ffe8ad") if box.has_point(mouse) else Color("bca38377"),false,1)
   g.draw_rect(box.grow(-5),Color("ead18b44"),false,1)
   figure(POSTERS[i][0],0,Vector2(left+79,y+91),0.79,paper[0],paper[2])
-  label("第 "+"一二三四"[i]+" 折　·　"+a[1],left+158,y+30,14,GOLD)
+  label("第 "+"一二三四"[i]+" 折　·　"+a[1],left+158,y+30,14,Color("ffe8ad"))
   label(a[0],left+158,y+65,22,Color(paper[0]))
-  text(a[2],left+158,y+98,240,15,WHITE)
-  label("灯幕 %d/3　后记 %d/2　›"%[p.scene,(p.ends&1)+(p.ends>>1)],left+158,y+161,15,GOLD)
+  text(a[2],left+158,y+98,240,15,Color("ebfff8"))
+  label("灯幕 %d/3　后记 %d/2　›"%[p.scene,(p.ends&1)+(p.ends>>1)],left+158,y+161,15,Color("ffe8ad"))
   g.hit(box,begin.bind(i))
  choice("如何摆影",436 if tails==8 else 514,590,122,open.bind("manual",22),false,36,16)
  if tails==8:choice("散场后",575,590,124,curtain,true,36,16)
@@ -224,11 +224,11 @@ func perform():
  window(tale[0]+"　·　第"+"一二三"[n%3]+"幕",924,667)
  stage(n,done,102)
  if done:
-  text(tale[1]+"　"+tale[3][n%3],251,469,779,21,GOLD)
+  text(tale[1]+"　"+tale[3][n%3],251,469,779,21,Color("ffe8ad"))
   choice("暂歇",461,571,130,home)
   choice("走到幕前　›" if n%3==2 else "点亮下一幕　›",609,571,210,advance,true)
   return
- center("点选纸影，旋转或翻面，让朱红纸影盖住深色底影。",220,447,840,18,WHITE)
+ center("点选纸影，旋转或翻面，让朱红纸影盖住深色底影。",220,447,840,18,Color("ebfff8"))
  for j in range(3):
   var label_text=("✓ " if poses[j]==target(n,j) else "")+str(j+1)+" "+d.shapes25[d.scenes25[n][j]][0]
   choice(label_text,402+j*162,469,151,select.bind(j),pick==j)
@@ -237,7 +237,7 @@ func perform():
   choice(buttons[j],291+141*j,523,131,adjust.bind(["left","right","flip","hint","assist"][j]))
  choice("返回戏台",493,581,139,home)
  choice("重摆本幕",648,581,139,adjust.bind("reset"))
- center("1 / 2 / 3 选影　·　← → 旋转　·　F 翻面　·　摆好按回车",208,658,864,15,GOLD)
+ center("1 / 2 / 3 选影　·　← → 旋转　·　F 翻面　·　摆好按回车",208,658,864,15,Color("ffe8ad"))
 
 func coda():
  var secret=view=="curtain"
@@ -246,16 +246,16 @@ func coda():
  window(title,924,652)
  stage(2 if secret else drama*3+2,true,108)
  if secret:
-  text("天蒙蒙亮了。拆下灯幕，才看见墙上贴着一行小字。\n「今日演戏的几个人，请把自己的名字写在背面。」\n你翻过这张纸，背面密密麻麻，全是云桥镇几代人的名字。最后一行，刚好容得下你。",253,465,776,19,WHITE)
+  text("天蒙蒙亮了。拆下灯幕，才看见墙上贴着一行小字。\n「今日演戏的几个人，请把自己的名字写在背面。」\n你翻过这张纸，背面密密麻麻，全是云桥镇几代人的名字。最后一行，刚好容得下你。",253,465,776,19,Color("ebfff8"))
   choice("佩戴「掌灯人」",455,604,200,wear,true)
   choice("回到戏台",671,604,152,home)
  elif forked:
-  center(tale[1]+"　"+tale[4],211,466,858,21,GOLD)
+  center(tale[1]+"　"+tale[4],211,466,858,21,Color("ffe8ad"))
   for i in range(2):choice(("已读 · " if play.ends&(1<<i) else "")+tale[5][i][0],335+i*312,508,297,tail.bind(i),not play.ends)
   choice("重演本折",482,599,152,begin.bind(drama,true))
   choice("回到戏台",648,599,152,home)
  else:
-  text(tale[5][ending][1],269,476,747,21,WHITE)
+  text(tale[5][ending][1],269,476,747,21,Color("ebfff8"))
   choice("再选一次",417,590,137,fork)
   choice("回到戏台",567,590,147,home,true)
   if tails==8:choice("听散场曲",726,590,147,curtain,true)

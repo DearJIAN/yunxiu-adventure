@@ -1,8 +1,8 @@
 extends RefCounted
 ## Shared drawing and input contract for full-screen scenes. The root owns game state.
 const INK=Color("153c48")
-const GOLD=Color("ffe8ad")
-const WHITE=Color("ebfff8")
+const GOLD=Color("8a5a1e")
+const WHITE=Color("17414e")
 const JADE=Color("287e78")
 const PAPER=Color("e6f5ea")
 const VIEW=Rect2(0,0,1280,720)
@@ -64,7 +64,8 @@ func text(t,left,y,w,size=21,c=INK):
  g.para(t,left,y,w,size,c)
 
 func panel(left,y,w,h,dark=false):
- g.box(left,y,w,h,dark)
+ if dark: jade_box(Rect2(left,y,w,h),Color("e8f4f6f2"),Color("2e7d8c"),12,2)
+ else: g.box(left,y,w,h,dark)
 
 func btn(t,left,y,w,fn,active=false,h=40):
  g.button(t,left,y,w,fn,active,h)
@@ -96,9 +97,9 @@ func meter(left,y,w,h,val,total,col=JADE):
 func spot(pos,t,fn,active=false,r=22):
  var bright=mouse.distance_to(pos)<r+6
  if active: g.draw_circle(pos,r+6+2*sin(elapsed*3),Color("f9d67c50"))
- g.draw_circle(pos,r+2,GOLD if active or bright else PAPER,true,-1,true)
+ g.draw_circle(pos,r+2,Color("ffe8ad") if active or bright else PAPER,true,-1,true)
  g.draw_circle(pos,r,Color("884334") if active else Color("164450"),true,-1,true)
- center(t,pos.x-r,pos.y+7,r*2,19,GOLD if active else WHITE)
+ center(t,pos.x-r,pos.y+7,r*2,19,Color("ffe8ad") if active else Color("ebfff8"))
  g.hit(Rect2(pos-Vector2.ONE*(r+4),Vector2.ONE*(2*r+8)),fn)
 
 func cycle(n,total):
@@ -112,36 +113,24 @@ func award(cash=0,dust=0):
 
 func dark(left,y,w,h,alpha=0.94):
  var r=Rect2(left,y,w,h)
- g.draw_rect(r.grow(3),Color("081921b0"))
- g.draw_rect(r,Color(0.038,0.125,0.153,alpha))
- g.draw_rect(r,Color("c6a968"),false,1)
- g.draw_rect(r.grow(-6),Color("a48d576e"),false,1)
+ jade_box(r,Color(0.96,0.98,0.97,alpha),Color("8fb8bf"),10,1)
 
 func shell(title,w=930,h=630,bg="",close=true):
- if bg!="": backdrop(bg,0.52)
- elif g.blur!=null:
-  g.draw_texture_rect(g.blur,VIEW,false)
-  g.draw_rect(VIEW,Color("03161c91"))
- else: backdrop(d.scenes[s.area],0.65)
+ if bg!="": backdrop(bg,0.10)
+ else: backdrop("sky26",0.10)
  var left=(1280-w)/2.0
  var y=(720-h)/2.0
- dark(left,y,w,h)
- center("—   "+title+"   —",left,y+48,w,27,GOLD)
+ jade_box(Rect2(left,y,w,h),Color("e8f4f6f2"),Color("2e7d8c"),14,2)
+ jade_box(Rect2(left+6,y+6,w-12,h-12),Color(0,0,0,0),Color("b9d9de"),10,1)
+ var tw=44+title.length()*30
+ jade_box(Rect2(640-tw/2,y-18,tw,44),Color("fdf6e0"),Color("c9a45c"),22,2)
+ center(title,640-tw/2,y+13,tw,24,JADE_INK)
  if close:
-  center("×",left+w-43,y+32,36,25,GOLD)
-  g.hit(Rect2(left+w-49,y+4,44,39),back)
+  center("×",left+w-46,y+34,36,24,JADE_SOFT)
+  g.hit(Rect2(left+w-52,y+2,46,42),back)
 
 func choice(t,left,y,w,fn,active=false,h=39,size=17,enabled=true):
- var r=Rect2(left,y,w,h)
- var hot=enabled and r.has_point(mouse)
- var tint=GOLD if active or hot else Color("f0e3bc")
- if not enabled: tint.a=0.44
- var bg=Color("2e3c3280") if active else Color("051a2099")
- if hot: bg=Color("345050aa")
- g.draw_rect(r,bg)
- g.draw_rect(r,Color("dbbd7b") if active else Color("b6986377"),false,1)
- center(t,left,y+h*0.5+size*0.36,w,size,tint)
- if enabled: g.hit(r,fn)
+ jade_choice(t,left,y,w,fn,active,h,size,enabled)
 
 # Light jade/paper theme matching the album skins (see game-ui-ux skill:
 # one theme, distinct focus, >=4.5:1 text contrast, screenshot-verified).
@@ -199,10 +188,9 @@ func primary(t,left,y,w,fn,h=39,size=17):
 
 func row(t,desc,left,y,w,fn,active=false,h=62):
  var r=Rect2(left,y,w,h)
- g.draw_rect(r,Color("345353bd") if active or r.has_point(mouse) else Color("143036aa"))
- g.draw_rect(r,Color("eac580") if active else Color("d7b17544"),false,1)
- label(t,left+14,y+24,18,GOLD,w-24)
- label(desc,left+14,y+47,15,WHITE,w-24)
+ jade_box(r,Color("ffe9a8") if active else (Color("d8eef2") if r.has_point(mouse) else Color("f4fafb")),Color("c9a45c") if active else Color("8fb8bf"),9,2 if active else 1)
+ label(t,left+14,y+24,18,JADE_INK,w-24)
+ label(desc,left+14,y+47,15,JADE_SOFT,w-24)
  g.hit(r,fn)
 
 func cover(key,r,tint=Color.WHITE,focus=Vector2(0.5,0.5)):

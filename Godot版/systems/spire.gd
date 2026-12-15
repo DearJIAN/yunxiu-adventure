@@ -351,21 +351,21 @@ func window(title,w,h):
  shade_rect(box,Color("101930fa"),Color("112c49fa"))
  shade_rect(box,Color("08132300"),Color("28203c86"),true)
  g.draw_rect(box,Color("f9dca185"),false,1)
- center("—  "+title+"  —",box.position.x,box.position.y+48,w,27,GOLD)
- center("×",box.end.x-44,box.position.y+34,36,23,GOLD)
+ center("—  "+title+"  —",box.position.x,box.position.y+48,w,27,Color("ffe8ad"))
+ center("×",box.end.x-44,box.position.y+34,36,23,Color("ffe8ad"))
  g.hit(Rect2(box.end.x-49,box.position.y+4,44,39),back)
 
 func sky(box,caption,sub):
  cover("tower19",box,Color.WHITE,Vector2(0.5,0.04))
  shade_rect(box,Color("02142d00"),Color("02142df4"))
  g.draw_rect(box,Color("fcd48d55"),false,1)
- center(caption,box.position.x,box.end.y-60,box.size.x,18,WHITE)
- center(sub,box.position.x,box.end.y-27,box.size.x,15,GOLD)
+ center(caption,box.position.x,box.end.y-60,box.size.x,18,Color("ebfff8"))
+ center(sub,box.position.x,box.end.y-27,box.size.x,15,Color("ffe8ad"))
 
 func glass(box,fn,active=false,enabled=true):
  var hot=enabled and box.has_point(mouse)
  shade_rect(box,Color("335278" if hot or active else "213f5c"),Color("483b5e" if hot or active else "14243c"),true)
- g.draw_rect(box,GOLD if hot or active else Color("d1f5f966"),false,1.2)
+ g.draw_rect(box,Color("ffe8ad") if hot or active else Color("d1f5f966"),false,1.2)
  if enabled: g.hit(box,fn)
 
 func home():
@@ -374,22 +374,22 @@ func home():
  for i in range(3):
   var left=274+248*i
   glass(Rect2(left,361,236,123),start.bind(i))
-  center(RANKS[i],left,405,236,23,GOLD)
-  center(["寻路初体验","强敌与消耗","留给精修队伍"][i],left,437,236,16,WHITE)
+  center(RANKS[i],left,405,236,23,Color("ffe8ad"))
+  center(["寻路初体验","强敌与消耗","留给精修队伍"][i],left,437,236,16,Color("ebfff8"))
   center("最佳 %d 层　登顶 %d 次"%[tower.record[i],tower.wins[i]],left,462,236,14,Color("a1ebeb"))
  for j in range(s.party.size()):
   var h=s.party[j]
   var left=640-s.party.size()*58+j*116
   g.modules.seasons.portrait(d.role14[h],Rect2(left,502,46,46))
-  label(d.people[h],left+54,532,16,WHITE)
+  label(d.people[h],left+54,532,16,Color("ebfff8"))
  choice("玩法",423,572,86,go.bind("info"),false,37,16)
  choice("星图册",521,572,104,archive,false,37,16)
  choice("调整队伍",639,572,121,g.open_page.bind(0),false,37,16)
  choice("返回",774,572,84,back,true,37,16)
 
 func stats(y):
- label("%s　·　%d 分"%[RANKS[r.rank],r.score],246,y,17,WHITE)
- label("星铢 %d　丹药 %d　续命 %s"%[r.gold,r.herb,"壹" if r.grace else "无"],690,y,17,GOLD,340,HORIZONTAL_ALIGNMENT_RIGHT)
+ label("%s　·　%d 分"%[RANKS[r.rank],r.score],246,y,17,Color("ebfff8"))
+ label("星铢 %d　丹药 %d　续命 %s"%[r.gold,r.herb,"壹" if r.grace else "无"],690,y,17,Color("ffe8ad"),340,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func trail(y):
  for i in range(9):
@@ -398,8 +398,8 @@ func trail(y):
   var active=here==i
   if i<8: g.draw_line(pt,pt+Vector2(89,0),Color("6d91a8"),1.5)
   g.draw_circle(pt,12 if active else 8,Color("947447" if here>=i else "1d415f"),true,-1,true)
-  g.draw_arc(pt,12 if active else 8,0,TAU,26,GOLD if here>=i else Color("6d91a8"),1.4,true)
-  center(d.floors19[i],pt.x-42,y+35,84,17,GOLD if active else WHITE)
+  g.draw_arc(pt,12 if active else 8,0,TAU,26,Color("ffe8ad") if here>=i else Color("6d91a8"),1.4,true)
+  center(d.floors19[i],pt.x-42,y+35,84,17,Color("ffe8ad") if active else Color("ebfff8"))
 
 func steps():
  window("第 %d 重　·　%s"%[r.floor+1,d.floors19[r.floor]],860,581)
@@ -412,20 +412,20 @@ func steps():
   var width=391
   var info=d.pathInfo19[key]
   glass(Rect2(left,258,width,186),step.bind(key))
-  center(info[0],left,294,width,22,GOLD)
+  center(info[0],left,294,width,22,Color("ffe8ad"))
   if key in ["road","risk","king"]:
    var ids=foes(key)
    for j in range(ids.size()):
     var pos=left+width/2-ids.size()*44+88*j
     crop("guard19",BOXES[ids[j]],Rect2(pos+16,302,56,58))
-    center(d.starMobs19[ids[j]][0],pos,381,88,14,WHITE)
+    center(d.starMobs19[ids[j]][0],pos,381,88,14,Color("ebfff8"))
   else: g.tile("tactics",{"shop":19,"altar":22,"dream":9,"spring":5}[key],6,4,Vector2(left+196,343),69)
-  text(info[1],left+24,411,345,15,WHITE)
+  text(info[1],left+24,411,345,15,Color("ebfff8"))
  for j in range(3):
   var left=251+267*j
   var h=r.team[j]
   g.modules.seasons.portrait(d.role14[h],Rect2(left,470,57,57))
-  label("%s　%d%%"%[d.people[h],ceili(r.health[j][0]/10.0)],left+71,487,17,WHITE)
+  label("%s　%d%%"%[d.people[h],ceili(r.health[j][0]/10.0)],left+71,487,17,Color("ebfff8"))
   meter(left+71,498,167,8,r.health[j][0],1000,Color("eb7868"))
   meter(left+71,512,167,8,r.health[j][1],1000,Color("68bcf6"))
  choice("星印 %d"%r.stars.size(),379,567,122,archive)
@@ -451,18 +451,18 @@ func print_stars():
   var mid=box.get_center().x
   var y=box.position.y
   g.tile("tactics",item[2],6,4,Vector2(mid,y+(36 if dream else 61)),53 if dream else 74)
-  center(item[0],left,y+(90 if dream else 135),width,21,GOLD)
-  if dream: center(item[1],left,y+121,width,16,WHITE)
-  else: text(item[1],left+26,y+173,width-49,16,WHITE)
-  if shop: center("已换取" if has(id) else "65 星铢",left,y+216,width,16,GOLD)
-  if dream: center("撕去一角 · 每人付出当前精力的 25%" if not k else "投入井里 · 付出 40 星铢",left,y+155,width,16,GOLD)
+  center(item[0],left,y+(90 if dream else 135),width,21,Color("ffe8ad"))
+  if dream: center(item[1],left,y+121,width,16,Color("ebfff8"))
+  else: text(item[1],left+26,y+173,width-49,16,Color("ebfff8"))
+  if shop: center("已换取" if has(id) else "65 星铢",left,y+216,width,16,Color("ffe8ad"))
+  if dream: center("撕去一角 · 每人付出当前精力的 25%" if not k else "投入井里 · 付出 40 星铢",left,y+155,width,16,Color("ffe8ad"))
  if shop:
   choice("丹药　18 星铢",385,470,198,buy.bind("pill"),false,39,17,r.herb<9)
   choice("全队恢复四成　38 星铢",602,470,273,buy.bind("heal"),false,39,17,not r.healed)
   choice("前往下一重",703,576,162,advance,true)
  elif dream: choice("取两枚丹药",707,576,168,gift,true)
  else:
-  center("任选一枚，持续至本次登塔结束。"+("首次选择决定起手，日后可自由组合。" if first else "暂离会保留眼前的星印。"),240,494,800,17,WHITE)
+  center("任选一枚，持续至本次登塔结束。"+("首次选择决定起手，日后可自由组合。" if first else "暂离会保留眼前的星印。"),240,494,800,17,Color("ebfff8"))
   choice("另换一批 · 免费",705,576,178,roll,false,39,17,r.reroll)
  choice("查看星图",395,576,154,archive)
  choice("暂离",564,576,128,back)
@@ -470,9 +470,9 @@ func print_stars():
 func rules():
  window("指尖星河",839,528)
  trail(190)
- text("按 9 进入星阙。携三人登塔，初始精、神充满，带三枚丹药。精、神与药品只在塔内延续，不会扣掉行囊里的药。",273,289,729,19,WHITE)
- text("每三重有守星者。检查对手后再选路线。每胜一场恢复 10% 精力与 15% 神，战败可点亮一次命灯。主动撤退会回到战前。",273,379,729,19,WHITE)
- text("每种难度每层首次通过得 5 / 10 / 15 星砂。登顶另有奖励。可暂离去强化装备，返塔仍由原三人出战。",273,465,729,19,GOLD)
+ text("按 9 进入星阙。携三人登塔，初始精、神充满，带三枚丹药。精、神与药品只在塔内延续，不会扣掉行囊里的药。",273,289,729,19,Color("ebfff8"))
+ text("每三重有守星者。检查对手后再选路线。每胜一场恢复 10% 精力与 15% 神，战败可点亮一次命灯。主动撤退会回到战前。",273,379,729,19,Color("ebfff8"))
+ text("每种难度每层首次通过得 5 / 10 / 15 星砂。登顶另有奖励。可暂离去强化装备，返塔仍由原三人出战。",273,465,729,19,Color("ffe8ad"))
  choice("星图册",486,550,147,archive)
  choice("返回星阙",645,550,152,resume,true)
 
@@ -487,19 +487,19 @@ func journal():
   var owned=i in tower.bestiary if tab else i in tower.gallery
   var on=not tab and has(i)
   g.draw_rect(box,Color("345061" if on else "122339a4"))
-  if on: g.draw_rect(box,GOLD,false,1)
+  if on: g.draw_rect(box,Color("ffe8ad"),false,1)
   var left=box.position.x
   var y=box.position.y
   if not owned:
    center("尚未遇见" if tab else "未点亮",left,box.get_center().y+6,box.size.x,17,Color("89a5b9"))
   elif tab:
    crop("guard19",BOXES[i],Rect2(left+95,y+4,89,86))
-   center(item[0],left,y+110,284,19,GOLD)
-   text(item[2],left+20,y+140,245,15,WHITE)
+   center(item[0],left,y+110,284,19,Color("ffe8ad"))
+   text(item[2],left+20,y+140,245,15,Color("ebfff8"))
   else:
    g.tile("tactics",item[2],6,4,Vector2(left+34,y+33),47)
-   label(item[0]+(" · 本次" if on else ""),left+66,y+21,16,GOLD)
-   text(item[1],left+66,y+42,208,14,WHITE)
+   label(item[0]+(" · 本次" if on else ""),left+66,y+21,16,Color("ffe8ad"))
+   text(item[1],left+66,y+42,208,14,Color("ebfff8"))
  choice("返回星阙",551,615,177,resume,true)
 
 func ending():
