@@ -76,7 +76,21 @@ func stroke(points,c,a,w=2.0):
  g.draw_polyline(points,Color(c.lerp(Color.WHITE,0.72),a),w*0.36,true)
 
 const ICONS=["cut","gust","moon","wave","bolt","storm","chain","crack","wall","seal","rune","mirror","orbit","wing","phoenix","bloom","vine","snake","dew","rain","ice","mist","pearl","star","ember"]
-func motif(kind,p,k,a,c,sign):
+## Pilot: these motifs use painted 8-frame sheets (assets/motif8.webp, one row
+## per kind in this order) instead of the sigil overlay plus drawn strokes.
+const FRAMED=["needle","rock","cut","bolt","phoenix"]
+func motif(kind,p,k,a,c,sign,phase=-1.0):
+ var framed=FRAMED.find(kind)
+ if framed>=0:
+  if phase<0: phase=k
+  var frame=clampi(int(phase*8),0,7)
+  var size=150+70*sqrt(clampf(k,0,1))
+  var at=p
+  if kind=="rock": at.y-=size*0.3
+  var dest=Rect2(at-Vector2.ONE*size*0.5,Vector2.ONE*size)
+  if sign<0: dest=Rect2(at+Vector2(size*0.5,-size*0.5),Vector2(-size,size))
+  crop("motif8",Rect2(frame*256,framed*256,256,256),dest,Color(1,1,1,a))
+  return
  var id=ICONS.find(kind)
  if id>=0:
   if not boxes: boxes=g.read_data("res://data/action373.json")
@@ -172,7 +186,7 @@ func effect(skill,source,p,t):
  if t<0.09 and t> -0.47:
   var at=source.lerp(p,travel) if not reduced else p
   if not reduced: at.y-=sin(travel*PI)*(25+m[4]%4*16)
-  motif(codes[0],at,travel*0.71,smoothstep(-0.47,-0.29,t)*(1-smoothstep(-0.05,0.09,t)),c,1)
+  motif(codes[0],at,travel*0.71,smoothstep(-0.47,-0.29,t)*(1-smoothstep(-0.05,0.09,t)),c,1,travel)
  for hit in range(skill.hits):
   var local=t-hit*0.16
   if local< -0.07 or local>0.46: continue
