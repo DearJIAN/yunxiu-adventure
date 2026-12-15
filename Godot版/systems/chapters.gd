@@ -3,6 +3,7 @@ extends "res://systems/page.gd"
 var view="log"
 var page_index=-1
 var offset=0
+var picked=0
 var progress: Dictionary:
  get: return x.story
 var town:
@@ -12,6 +13,7 @@ func enter(arg):
  view=arg if arg else ("log" if s.phase<7 else "book")
  page_index=-1
  offset=max(0,progress.history.size()-11) if view=="history" else 0
+ picked=0
  if view=="book" and s.phase<7: view="log"
 
 func back():
@@ -33,7 +35,11 @@ func click(_at,b,pressed):
  if pressed and b in [4,5]: scroll(b*2-9)
 
 func scroll(n):
- offset=max(0,offset+n)
+ if view=="log":
+  picked=clampi(picked+n,0,max(0,rows().size()-1))
+  offset=clampi(offset,min(picked,offset),max(0,picked-8))
+ else:
+  offset=max(0,offset+n)
 
 func nav(total,capacity,left=1006):
  if total<=capacity: return
@@ -88,7 +94,7 @@ func rows():
 
 func log_view():
  var review=view=="history"
- shell("行记 · "+("对白回顾" if review else "云桥旧梦"),913,636)
+ shell("行记 · "+("对白回顾" if review else "任务提示"),1060,636)
  if review:
   var history=progress.history
   offset=clampi(offset,0,max(0,history.size()-11))
@@ -99,19 +105,44 @@ func log_view():
   nav(history.size(),11)
  else:
   var all=rows()
-  offset=clampi(offset,0,all.size()-7)
-  for i in range(offset,min(all.size(),offset+7)):
-   var entry=all[i]
-   var y=117+66*(i-offset)
-   var complete=entry[2]==""
-   row(entry[0],entry[1],220,y,763,follow.bind(entry[2]) if not complete else func():pass)
-   if complete: center("已完成",836,y+38,123,17,Color("a2ddbd"))
-   else: choice(entry[3] if entry.size()>3 else "追踪",836,y+11,123,follow.bind(entry[2]),i==0)
-  nav(all.size(),7)
+  picked=clampi(picked,0,all.size()-1)
+  offset=clampi(offset,0,max(0,all.size()-9))
+  var entry=all[picked]
+  var complete=entry[2]==""
+  cover(art_of(entry),Rect2(150,108,430,242))
+  g.draw_rect(Rect2(150,108,430,242),Color("d7b175"),false,1.5)
+  label(entry[0],150,386,22,GOLD,430)
+  text(entry[1],150,414,430,17,WHITE)
+  text(note_of(entry),150,448,430,16,Color("cfe8dc"))
+  if complete: center("已完成",150,540,430,18,Color("a2ddbd"))
+  else: primary(entry[3] if entry.size()>3 else "追踪",275,518,180,follow.bind(entry[2]),42,18)
+  for i in range(offset,min(all.size(),offset+9)):
+   var e=all[i]
+   var y=108+46*(i-offset)
+   var r=Rect2(612,y,398,42)
+   g.draw_rect(r,Color("3d5a4acc") if i==picked else Color("143036aa"))
+   g.draw_rect(r,Color("eac580") if i==picked else Color("d7b17544"),false,1)
+   label(e[0],626,y+27,16,Color("9fb8ad") if e[2]=="" else GOLD,300)
+   label("已完成" if e[2]=="" else "进行中",930,y+27,14,Color("a2ddbd") if e[2]=="" else Color("f0e3bc"),70)
+   g.hit(r,select_row.bind(i))
+  nav(all.size(),9,1024)
  choice("任务日志" if review else "对白回顾",343,603,147,enter.bind("log" if review else "history"))
  choice("候时",502,603,101,open.bind("village","wait"))
  choice("问道长生",615,603,146,enter.bind("book"),false,39,17,s.phase>=7)
  choice("继续游历",773,603,143,back,true)
+
+func select_row(i):
+ picked=i
+
+func art_of(entry):
+ var key=str(entry[2])
+ if key.begins_with("bill33_"): return "inn18"
+ return {"story":"bridge","book":"bamboo36","feast":"feast20","seasons":"seasons","board":"town","hunt":"demoField","child":"quay29","night":"bridgenight29","friend":"bamboo36","box":"rooms","mist":"bridgerain29","fog":"forest21","search29":"quay29","bell29":"quaynight29"}.get(key,"bridge")
+
+func note_of(entry):
+ var key=str(entry[2])
+ if key.begins_with("bill33_"): return "镇务堂的委托线索，查清来历再交付。"
+ return {"story":"云桥旧梦未了，跟着当前目标走，迷路时按 G 追踪。","book":"问道长生的主线章节，完成后可在此回顾每一幕。","feast":"集齐云桥七席的请帖，春宴之日自有分晓。","seasons":"与同伴四时同游，解锁专属招式与往事。","board":"镇务堂委托簿，接取、交付都在堂中办理。","hunt":"战胜三队野怪后回镇务堂领赏。","child":"阿满的纸鸢挂在了长街西侧，白天去寻他。","night":"入夜后带两块青晶矿去找守夜的顾伯。","friend":"月棠的旧信与灯影，竹涧救人之后再相见。","box":"南街旧宅的木匣里，藏着织户的旧信。","mist":"雾天桥心有微光，雾中拾珠靠的是缘分。","fog":"大雾时野外妖群首领会化作雾灵，小心迎战。","search29":"应了方嫂的事，去河边寻人。","bell29":"铃声所指之处，或有故人消息。"}.get(key,"行记所载，照此追踪即可。")
 
 func recap(i):
  view="recap"

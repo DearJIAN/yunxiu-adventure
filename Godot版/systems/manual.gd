@@ -3,6 +3,8 @@ var lesson=0
 var detail=0
 var available=[]
 var origin_title=false
+var cat=0
+const CATS=[["新手上路",[12,0,5,7]],["探索操作",[0,4,13,18,20]],["战斗与仙术",[1,6,8,19]],["装备与队伍",[2,3]],["任务与行记",[7,15,17,11]],["城镇生活",[5,9,14,16,22,23]],["系统与存档",[21,10]]]
 
 func enter(arg):
  origin_title=g.origin=="title" or g.return_book=="title"
@@ -12,6 +14,13 @@ func enter(arg):
 func select(p):
  lesson=p
  detail=0
+ for i in range(CATS.size()):
+  if p in CATS[i][1]: cat=i; break
+
+func pick_cat(i):
+ cat=i
+ var ids=CATS[i][1].filter(func(id):return id in available)
+ if ids and lesson not in ids: select(ids[0]); cat=i
 
 func focus(i):
  detail=i
@@ -54,30 +63,35 @@ func practice():
   _: open({6:"practice",7:"chapters",9:"house",10:"tides",11:"seasons",13:"sail",14:"fish",15:"case",16:"spire",17:"feast",18:"album",19:"manuals",22:"theatre"}[lesson])
 
 func draw():
- shell("云 岫 行 记　·　操 作 手 册",998,672)
- var index=available.find(lesson)
- for j in range(available.size()):
-  var id=available[j]
-  var row_length=min(16,available.size()-16*int(j/16))
-  choice(d.lessons[id][0],640-29.5*row_length+j%16*59,97+36*(j/16),54,select.bind(id),id==lesson,32,14)
+ shell("帮 助　·　操 作 手 册",1060,672)
+ var y=104
+ for i in range(CATS.size()):
+  var ids=CATS[i][1].filter(func(id):return id in available)
+  if not ids: continue
+  choice(CATS[i][0],140,y,220,pick_cat.bind(i),i==cat,36,17)
+  y+=40
+  if i==cat:
+   for id in ids:
+    choice("　"+d.lessons[id][0]+" · "+d.lessons[id][1],156,y,204,select.bind(id),id==lesson,32,14)
+    y+=36
  var entry=d.lessons[lesson]
- var r=Rect2(165,181,644,402)
+ var r=Rect2(392,104,748,300)
  cover(entry[2],r)
  g.draw_rect(r,GOLD,false,1.5)
- var y=252
- label("第 %d 章 / 共 %d 章　/　%s"%[index+1,available.size(),entry[1]],831,y,14,WHITE,286)
- y+=21
  for i in range(entry[4].size()):
   var item=entry[4][i]
   var pt=r.position+Vector2(item[0],item[1])*r.size/100.0
-  spot(pt,str(i+1),focus.bind(i),detail==i,19)
-  choice("%d　%s"%[i+1,item[2]],831,y,284,focus.bind(i),detail==i,39,16)
-  y+=44
+  spot(pt,str(i+1),focus.bind(i),detail==i,17)
+ label("第 %d 章 / 共 %d 章　%s · %s"%[available.find(lesson)+1,available.size(),entry[0],entry[1]],392,438,18,GOLD,748)
+ var yy=466
+ for i in range(entry[4].size()):
+  var item=entry[4][i]
+  choice("%d　%s"%[i+1,item[2]],392,yy,240,focus.bind(i),detail==i,34,15)
   if detail==i:
-   label(item[3],843,y+22,16,GOLD,263)
-   text(item[4],841,y+50,260,15,WHITE)
-   y+=120
- choice("‹　上一章",443,607,118,turn.bind(-1))
- choice(action(),570,607,135,practice,true,39,16)
- choice("下一章　›",716,607,118,turn.bind(1))
- center("点击图中光点查看操作　·　方向键翻页　·　Esc 返回",340,673,600,14,WHITE)
+   label(item[3],648,yy+22,16,GOLD,492)
+   text(item[4],648,yy+48,492,15,WHITE)
+  yy+=40
+ choice("‹　上一章",470,612,118,turn.bind(-1))
+ primary(action(),604,612,160,practice,39,16)
+ choice("下一章　›",780,612,118,turn.bind(1))
+ center("左选分类与条目　·　方向键翻页　·　Esc 返回",392,668,748,14,WHITE)
