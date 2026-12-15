@@ -156,7 +156,11 @@ func visit_family():
  check(x.story.day>s.quay.supper_day,"following morning")
  type_key(KEY_N)
  await settle()
- point_at(Vector2(879,216),true)
+ point_at(Vector2(822,179),true)
+ await settle()
+ var logbook=g.modules.chapters
+ if not check(logbook.picked==1 and logbook.rows()[logbook.picked][2]=="search29","choose the family request from the journal"): return
+ point_at(Vector2(365,521),true)
  await finish_walk()
  if not check(g.current=="neighbors" and town.room==0 and chat.speaker==9,"journal to morning reunion"): return
  await answer(0)

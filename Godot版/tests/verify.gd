@@ -32,6 +32,12 @@ func run():
   if not check(g.screen=="dialogue","到达 "+q.title): return
   press(KEY_X)
   if drama.complete: press(KEY_ENTER)
+  # 第一幕约好暗号，竹王战后还要听完搭救的回声。沿用正常对白输入，不直接写进度。
+  if i==0:
+   if not check(g.modules.echoes.active,"promise after the first scene"): return
+   press(KEY_X)
+   if drama.complete: press(KEY_ENTER)
+   check(s.done.has("whistle32"),"kept the first promise")
   if g.screen=="mode" and drama.other=="pattern":
    for bit in q.puzzle: drama.seal(bit)
   if g.screen=="fight":
@@ -40,6 +46,11 @@ func run():
     if g.screen!="fight": break
     g.tick_fight(0.25)
    if g.screen=="mode" and g.current=="outcome": g.modules.outcome.back()
+  if i==3:
+   if not check(g.modules.echoes.active,"rescue after the bamboo battle"): return
+   press(KEY_X)
+   if drama.complete: press(KEY_ENTER)
+   check(s.done.has("crossed32"),"rescue completed by dialogue")
   if not check(s.step==i+1,"剧情 "+str(i)+" "+q.title): return
   if g.screen=="mode" and g.current=="drama" and drama.other=="join": drama.joined()
  check(g.party_size()==4 and x.tides.ends.has(0),"four heroes & first ending")

@@ -24,7 +24,12 @@ func run():
  press(KEY_N)
  await shot("29_journal")
  check(g.modules.chapters.rows()[1][2]=="search29","journal tracks people")
- click(876,217)
+ # 现在先在右栏选任务，再从左栏详情追踪；本用例停了进程，需显式刷新命中框。
+ click(822,179)
+ g.queue_redraw()
+ await RenderingServer.frame_post_draw
+ check(g.modules.chapters.picked==1,"select the family request")
+ click(365,521)
  walk()
  check(g.current=="neighbors" and chat.speaker==4,"walk to apothecary from journal")
  press(KEY_1)
