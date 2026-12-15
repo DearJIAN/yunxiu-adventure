@@ -530,21 +530,19 @@ func friends():
 func wheel():
  var caster=u if not u.foe else g.live(g.allies)[0] if g.live(g.allies) else g.allies[0]
  var list=[0,1,2,4,5,6] if b.demo else range(7)
- g.draw_circle(CENTER,91,Color("00161947"),true,-1,true)
- g.draw_arc(CENTER,80,0,TAU,82,Color("c8ad7677"),1.5,true)
- circle_face(caster,CENTER,28)
+ var bw=66.0
+ var x0=1262-list.size()*bw
+ jade_box(Rect2(x0-58,632,list.size()*bw+52,76),Color("e8f4f6d9"),Color("9db8b4"),16,1)
+ circle_face(caster,Vector2(x0-30,670),24)
  for i in range(list.size()):
   var id=list[i]
-  var p=CENTER+Vector2.from_angle(i*TAU/list.size()-PI/2)*81
-  var hot=p.distance_to(mouse)<23
-  var r=Rect2(p-Vector2(22,21),Vector2(44,49))
+  var r=Rect2(x0+i*bw,640,bw-6,60)
+  var hot=r.has_point(mouse)
   var enabled=on_duty and (id!=3 or g.gate("frost"))
   var active=menu==id
-  if active: cloud.glow(p,Vector2.ONE*28)
-  g.draw_circle(p,17,Color("164950e5" if hot and enabled else "05161bd3"),true,-1,true)
-  g.draw_arc(p,17,0,TAU,32,Color("b49c69a5"),1,true)
-  center("攻技术合物防退"[id],p.x-18,p.y+6,36,17,Color("ebfff8") if enabled else Color("849695"))
-  ink(ACTIONS[id],p+Vector2(0,28),12,Color("ffe8ad") if enabled else Color("869695"))
+  jade_box(r,Color("f3dfae") if active or (hot and enabled) else Color("fdf8ea"),Color("c9a45c") if active else Color("d8c493"),12,2 if active else 1)
+  center("攻技术合物防退"[id],r.position.x,r.position.y+30,r.size.x,24,JADE_INK if enabled else JADE_SOFT)
+  center(ACTIONS[id],r.position.x,r.position.y+52,r.size.x,14,Color("8a5a1e") if enabled else JADE_SOFT)
   if enabled: g.hit(r,command.bind(id))
   if hot: hover=ACTIONS[id]+"　"+["恢复 8 神","专属招式","五行仙术","V　同伴合击","选用行囊物品","减伤 85%　恢复 18 神","回到本境入口"][id]
  if on_duty and q.unique()!=null:
