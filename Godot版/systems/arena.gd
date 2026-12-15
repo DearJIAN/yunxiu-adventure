@@ -244,6 +244,10 @@ func fighter(v,fade):
   if not v.hp and drop>=1: center("倒下",p.x-56,p.y-size*0.52,112,15,Color("ebfff8"))
   if hurt<0.18: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*size*0.87,0.38*(1-hurt/0.18),0,false,true)
   return
+ if v.hp and hurt>0.4 and not g.prefs[3]:
+  var bob=sin(g.clock*2.3+v.id*1.7+v.i*0.9)
+  p.y+=bob*3.2
+  size*=1.0+0.013*bob
  var alpha=1.0 if v.hp else 1.0-smoothstep(0.08,0.37,hurt)
  var swing=window(hurt,0,0.32,0.09)
  var side=-1 if v.foe else 1
