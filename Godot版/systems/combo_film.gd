@@ -41,6 +41,7 @@ var fx: Texture2D
 var montages: Array[Texture2D]=[]
 var lettering: Texture2D
 var shots: Array[Texture2D]=[]
+var bindings: Array[Texture2D]=[]
 
 func texture(path:String) -> Texture2D:
  if not ResourceLoader.exists(path,"Texture2D"): return null
@@ -61,6 +62,7 @@ func select_move(index:int):
  montages.clear()
  lettering=null
  shots.clear()
+ bindings.clear()
  actors=null
  fx=null
  if catalog==null: catalog=g.read_data("res://data/combo.json")
@@ -80,6 +82,13 @@ func select_move(index:int):
   for keyframe in track:
    if not keyframe is Array or keyframe.size()<2 or keyframe[1]<0 or keyframe[1]>=data.actors[hero].size(): return
  sheet=data
+ if index==6:
+  for name in ["bind_back","bind","chain"]:
+   var layer=texture(path+name+".webp")
+   if not layer or (name!="chain" and layer.get_size()!=Vector2(1536,864)):
+    bindings.clear()
+    break
+   bindings.append(layer)
  var motion_path=CINEMA_DIR%id
  var title=texture(motion_path+"title.png")
  if title and title.get_size()==Vector2(600,130):
@@ -455,6 +464,36 @@ func cyclone(t:float,age:float):
    effect(4,aim,size,strength(age)*(1.0 if final else 0.52),0.18*age)
    if final: effect(5,aim-Vector2(0,128*age),size*1.1,pulse(t,82,91,95,114))
 
+# 后链从身后绕入，前链在第五次实际命中时合扣。只读取战斗时钟和已有的封印结果。
+# 退场、未命中或封印被抵抗时不挂锁。动作短路、弱动效和缺图集均沿用原阵光。
+func draw_binding_field():
+ if not reduced and id==6 and not bindings.is_empty(): draw_links(frame_number(),true)
+
+func lockable(v):
+ return v.hp>0 and f.hits==5 and v.status.get("seal",0)>0
+
+func draw_links(t:float,behind:bool):
+ var opacity=pulse(t,69,74,98,112)
+ if opacity<=0.002: return
+ var frame=clampi(floori((t-69)*0.5) if t<81.0 else 6+floori((t-81)*0.25),0,11)
+ var tex=bindings[0 if behind else 1]
+ var cell=tex.get_size()/Vector2(4,3)
+ var src=Rect2(cell*Vector2(frame%4,frame/4),cell)
+ for v in f.targets:
+  if not v.hp or (f.hits>=5 and not lockable(v)): continue
+  var h=clampf(arena.height(v),105,218)
+  var width=h*1.76
+  var size=Vector2(width,width*0.75)
+  var p=arena.point(v)-Vector2(0,h*0.43)
+  # 受击帧的敌人会后仰，锁链也跟随同一段位移。
+  var recoil=arena.window(g.clock-v.hurt,0,0.32,0.09)
+  p+=Vector2(h*0.16,-h*0.14)*recoil
+  g.draw_texture_rect_region(tex,Rect2(p-size*0.5,size),src,Color(1,1,1,opacity))
+  if behind or not lockable(v): continue
+  var beat=1.0-smoothstep(81,91,t)
+  var clasp=Vector2(0.198,0.215)*h*(1.0+0.22*beat)
+  g.draw_texture_rect(bindings[2],Rect2(p-clasp*Vector2(0.5,0.77),clasp),false,Color(1,1,1,opacity))
+
 func spirits(t:float,age:float):
  var center_pt=Vector2.ZERO
  var living=0
@@ -486,5 +525,8 @@ func spirits(t:float,age:float):
   var width=clampf(arena.height(v)*1.1,139,247)
   effect(7,p+Vector2(0,11),width,cage*0.82,0,0.52+0.48*cage,Vector2(0.5,0.92))
   if f.hits>0:
-   effect(8,p-Vector2(0,78),width*(1.49 if f.hits==5 else 0.66),strength(age),age*0.87)
+   var locked=not bindings.is_empty() and lockable(v)
+   var flare=0.88 if locked else (1.49 if f.hits==5 else 0.66)
+   effect(8,p-Vector2(0,78),width*flare,strength(age)*(0.42 if locked else 1.0),age*0.87)
  effect(5,aim,162,pulse(t,80,86,91,106))
+ if not bindings.is_empty(): draw_links(t,false)

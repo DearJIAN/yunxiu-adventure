@@ -163,6 +163,7 @@ func cast(q,chosen=null):
   score.joints+=1
  elif not u.foe and not b.demo and not g.free_magic(): u.mp-=q.cost
  var hit=1.38 if q.get("ult",false) else (0.62 if q.cost else 0.78 if q.get("heavy",false) else 0.39)
+ g.modules.action.prune_mirrors()
  g.fx={"skill":q,"targets":options if multi else [chosen],"time":0.0,"len":hit+(q.hits-1)*0.16+0.58,"hit":hit,"hits":0,"skip":false,"rush":false}
  g.modules.cadence.cast(g.fx,u)
  g.combo=0
@@ -171,7 +172,7 @@ func cast(q,chosen=null):
   score.moves+=1
   if q.el>=0 and not q.el in score.kinds: score.kinds.append(q.el)
  g.modules.arena.reset()
- if q.get("ult",false): g.modules.music.chime("magic",1.4)
+ g.modules.music.opening(q)
  return true
 
 func shield(v,fraction):
@@ -268,6 +269,7 @@ func assist_target(v,q):
  heal(v,q.get("heal",0)*v.max,q.get("mana",0))
  if q.get("shield",0):
   shield(v,q.shield)
+  if q.name=="水月镜": g.modules.action.remember_mirror_ward(v)
   g.pop(v,"盾 "+str(v.shield),"ffe295")
  if q.get("haste",false) and v.id!=u.id:
   v.next=maxf(g.now+0.01,v.next-0.45*g.period(v))
@@ -312,6 +314,7 @@ func impact(f):
   if first and q.get("duo",-1)==0: v.status.ice=1
   if first and not u.foe: chain(v,q)
   if not v.hp: continue
+  var shield_before=v.shield
   if first and q.get("breakShield",false): v.shield=0
   if first and q.get("pierce",0): v.pierce=2
   var mult=factor(q.el,v.el)
@@ -338,6 +341,7 @@ func impact(f):
   damage=roundi(g.rule("damage",[u,v,f,damage],damage))
   var absorb=mini(damage,v.shield)
   v.shield-=absorb
+  if not v.foe: g.modules.action.mirror_shield_feedback(v,shield_before,v.shield)
   var taken=hurt(v,damage-absorb)
   if v.foe and not b.trial: g.modules.cadence.phase(v)
   if not u.foe:
@@ -359,7 +363,7 @@ func impact(f):
     var chance=minf(1,q.get("chance",1)+(0.0 if u.foe else s.veins[u.id][5]*0.05))
     if randf()<chance*(0.45 if v.king and q.bad!="poison" else 1.0): v.status[q.bad]=LENGTH[q.bad]
  if last and u.foe and not u.has("star") and u.type==5 and u.turns%2==0: shield(u,0.18)
- g.modules.music.impact(q,f.hits)
+ g.modules.music.contact(f)
 
 func after_art(v,f):
  var i=f.skill.get("art22",-1)

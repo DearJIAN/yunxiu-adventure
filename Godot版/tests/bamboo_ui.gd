@@ -111,5 +111,5 @@ func run():
  press(KEY_ENTER)
  check(g.focus==1 and arena.pending==null and not g.fx,"ordinary battle keeps legacy Tab, 2 and Enter behavior")
  await redraw()
- click(800,247)
+ click(180,int(arena.SKILL_BOX.position.y+52))
  check(g.fx and g.fx.skill==wind and g.fx.targets==[g.mobs[1]],"ordinary battle keeps the original mouse list and target lock")

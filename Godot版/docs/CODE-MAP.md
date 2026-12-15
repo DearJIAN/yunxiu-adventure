@@ -26,6 +26,13 @@
 | 换装预览的单位或折行 | [cloud.gd](../systems/cloud.gd) 的 `gear_preview()` 与 `gear()` | [cloud 测试](../tests/cloud.gd) 核验林月棠试用赤霞剑、已穿戴状态与 13 项同时变化 |
 | 攻防或精、神变化不符 | [journey.gd](../journey.gd) 的 `stats()`、`gear_value()`、`equipped()` | [craft.gd](../systems/craft.gd) 的 `apply()`、`bonuses()`，跑 `artisan`、`cloud` |
 
+### 个人绝招演出、合击音效与战斗提示
+
+- [solo_film.gd](../systems/solo_film.gd) 按 `books` 后 `scrolls9` 的绝招顺序，选取 `assets/solo_cinema/a`（编号 0–9）或 `b`（10–19）。3600×1620 图集每格 720×324，共 25 格，从左到右、由上至下。题字已经在对应画面内，运行时不再叠一遍。每次仅装入当前图集，1.08 秒前接回战场；首击仍在 1.38 秒，不以样片帧驱动判定。缺资源或减少动态效果时不播放画卷，保留战场和招名。观招小窗不变。
+- [solo_sound.gd](../systems/solo_sound.gd) 和 [combo_sound.gd](../systems/combo_sound.gd) 分别使用 `assets/solo_sound` 与 `assets/sfx/combo`。起势、释放、实际接触和余韵由 `clash`、`duel` 的时钟事件通知。不同时使用通用音效和完整专用音轨。素材合成入口是 [cinema_sound.py](../tools/cinema_sound.py)。
+- `arena.gd` 区分普通技能和竹王的原择招流程；字和头像不会替换单位内部名字。竹王半血玉笺只接管「逆竹折腰」对应提示，其余剧情停顿照旧。回风舞、水系与传承招式由 `action.gd` 的逐帧图集绘制，`cadence.gd` 不另叠连向目标的攻击细线。音画只读取战斗状态，不写旧档。
+- 验证入口：[solo_cinema](../tests/solo_cinema.gd)、[solo_sound](../tests/solo_sound.gd)、[joint_sound](../tests/joint_sound.gd)、[rebuild_hud](../tests/rebuild_hud.gd)、[bamboo_note](../tests/bamboo_note.gd)。
+
 ### 调整合击镜头与绘制帧
 
 - 按 `duo` 原编号 0–6 找 `assets/combo_cinema/<编号>/`。`m0.webp`、`m1.webp`、`m2.webp` 依原三镜顺序播放，每张 2160×972，三列三行、单格 720×324，从左到右、从上到下读满 9 帧。同一镜的起止裁切偏移和倍率仍用 `LENS`。整场播放 1.08 秒，沿原 `CUTS` 比例分镜，交界各做 0.08 秒叠化。

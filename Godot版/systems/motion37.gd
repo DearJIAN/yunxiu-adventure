@@ -35,3 +35,27 @@ func stride(h,row,phase,side,tint):
  var scale=side*0.925/230.0
  var foot=Vector2(src.size.x*(0.60 if row in [1,3] else 0.53),src.size.y-3)
  crop("stride37_"+str(h),src,Rect2(-foot*scale,src.size*scale),tint)
+
+
+# Same impact clock, different anticipation and recovery silhouettes.
+func combat_frame(t,hero,reverse=false):
+ if hero==0:
+  return attack(t-0.044) if reverse and t< -0.035 else attack(t)
+ if hero==1:
+  if t< -0.23: return 8
+  if t< -0.115: return 9
+  if t< -0.025: return 10
+  if t<0.070: return 11
+  if t<0.128: return 12
+  if t<0.223: return 13
+  if t<0.320: return 14
+  return 15
+ return attack(t)
+
+func step_style(v,when,distance,reach):
+ if v.id==1:
+  # Her lighter pass lifts earlier and settles before returning.
+  return Vector2(-reach*0.048*sin(PI*distance), -reach*0.049*sin(PI*distance))
+ if v.id==0 and when>0:
+  return Vector2(reach*0.037*sin(PI*distance), reach*0.032*sin(PI*distance))
+ return Vector2.ZERO

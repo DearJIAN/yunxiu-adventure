@@ -4,6 +4,8 @@ extends "res://systems/page.gd"
 const LEAD=["竹笛","琵琶","二胡","竹笛","古筝","二胡","二胡","琵琶","琵琶","二胡","竹笛","古筝","二胡","琵琶","二胡","琵琶","古筝","竹笛","二胡","竹笛","古筝","二胡","古筝","琵琶","二胡","竹笛","古筝","琵琶","竹笛","弦乐","拨弦","鼓笛"]
 const RATE=22050
 var fx=[]
+var combo
+var solo
 var sounds={}
 var wind
 var rain
@@ -52,6 +54,26 @@ func toggle_voice():
 func foot(pitch):
  var room=x.story.room
  chime("wood" if room in [1,2,3,5,6,7,8,10,11,12,13] else "gravel" if room<0 or room in [14,15,16] else "step",pitch)
+
+func opening(q):
+ combo.begin(q)
+ solo.begin(q)
+ if q.get("ult",false) and not combo.handles(q) and not solo.handles(q): chime("magic",1.4)
+
+func rush(f):
+ combo.advance(f)
+ solo.advance(f)
+ if f.rush or f.time<f.hit-0.2: return
+ f.rush=true
+ if combo.handles(f.skill) or solo.handles(f.skill): return
+ var element=f.skill.el
+ if element<0: chime("strike")
+ else: chime(["clap29","turn","tile29","magic","bell29"][element%5],1.0+0.06*element)
+
+func contact(f):
+ if combo.handles(f.skill): combo.contact(f)
+ elif solo.handles(f.skill): solo.contact(f)
+ else: impact(f.skill,f.hits)
 
 func impact(q,hits):
  if q.name=="普攻": chime("sweep",0.9+0.05*hits)
@@ -120,6 +142,8 @@ func setup():
  clips=g.read_data("res://data/voice37.json")
  tail=layer()
  voice=layer()
+ combo=preload("res://systems/combo_sound.gd").new(g)
+ solo=preload("res://systems/solo_sound.gd").new(g)
  for tone in ELEMENTS+["wood","gravel","sweep","cricket","bamboo"]:
   sounds[tone]=load("res://assets/sfx/"+tone+"37.mp3")
  for name in ["choose","confirm","turn","strike","magic","step","wind","rain","bird","win","bell29","clap29","oar29","tile29"]: sounds[name]=sample(name)
@@ -134,6 +158,8 @@ func setup():
  g.audio.volume_db=-80
 
 func shutdown():
+ if combo: combo.reset()
+ if solo: solo.reset()
  for channel in fx+ambience_channels+[wind,rain,falls,g.audio,tail,voice]:
   if is_instance_valid(channel):
    channel.stop()
@@ -171,6 +197,8 @@ func scene_track():
  return 7 if x.story.room>=0 else s.area
 
 func sync(dt):
+ combo.sync()
+ solo.sync()
  var n=clampi(scene_track(),0,31)
  if g.song!=n:
   tail.stop()

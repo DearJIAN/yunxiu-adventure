@@ -14,6 +14,9 @@ const HEART=[
  "needle:cut seal:dew bolt:needle","rain:bloom wing:moon vine:chain",
  "ice:rock phoenix:ember storm:star","orbit:mist wave:needle phoenix:orbit"]
 const MAGIC="bolt:crack chain:bolt storm:wall storm:rune gust:dew cut:wing gust:chain gust:wall dew:wave needle:ice ice:seal wave:rain ember:mist ember:wall rain:ember orbit:ember rock:mist crack:ice rock:storm wall:rock"
+const SEASON=[
+ "wing:gust wave:mirror","rain:dew gust:vine",
+ "ice:bolt wave:ice","ember:bloom pearl:wall"]
 var moves={}
 
 func add_moves(list,codes,h,kind):
@@ -22,6 +25,7 @@ func add_moves(list,codes,h,kind):
  for m in list:
   if m.get("passive",false): continue
   var row=i if kind==0 else (i/3 if kind==1 else 4)
+  if kind==4: row=[[3,0],[2,3],[2,0],[3,1]][h][i]
   if kind==2: row=[[4,2,3],[3,4,0],[0,1,4],[3,4,1]][h][i]
   moves[m.name]=[pairs[i].split(":"),h,row,kind,i]
   i+=1
@@ -33,6 +37,7 @@ func prepare():
   add_moves(d.books[h],BASE[h],h,0)
   add_moves(d.scrolls9[h],SCHOOL[h],h,1)
   add_moves(d.heart22.slice(h*3,h*3+3),HEART[h],h,2)
+  add_moves(d.skills14[h],SEASON[h],h,4)
  add_moves(d.artsList4,MAGIC,-1,3)
 
 func lookup(skill):
@@ -75,14 +80,13 @@ func stroke(points,c,a,w=2.0):
  g.draw_polyline(points,Color(c,a),w,true)
  g.draw_polyline(points,Color(c.lerp(Color.WHITE,0.72),a),w*0.36,true)
 
-const ICONS=["cut","gust","moon","wave","bolt","storm","chain","crack","wall","seal","rune","mirror","orbit","wing","phoenix","bloom","vine","snake","dew","rain","ice","mist","pearl","star","ember"]
 ## All motifs use painted 8-frame sheets instead of the sigil overlay plus
 ## drawn strokes: assets/motif8.webp rows 0-4, motif8b.webp rows 0-10 and
 ## motif8c.webp rows 0-10, in FRAMED order.
 const FRAMED=["needle","rock","cut","bolt","phoenix",
  "gust","moon","wave","storm","chain","crack","wall","seal","rune","mirror","orbit",
  "wing","bloom","snake","vine","dew","rain","ice","mist","pearl","star","ember"]
-func motif(kind,p,k,a,c,sign,phase=-1.0):
+func motif(kind,p,k,a,_c,sign,phase=-1.0):
  var framed=FRAMED.find(kind)
  if framed>=0:
   if phase<0: phase=k
@@ -97,93 +101,160 @@ func motif(kind,p,k,a,c,sign,phase=-1.0):
   var row=framed if framed<5 else (framed-5 if framed<16 else framed-16)
   crop(sheet,Rect2(frame*256,row*256,256,256),dest,Color(1,1,1,a))
   return
- var id=ICONS.find(kind)
- if id>=0:
-  if not boxes: boxes=g.read_data("res://data/action373.json")
-  var box=boxes.sigil[id/5][id%5]
-  var extent=Vector2(box[2],box[3])*(76+105*sqrt(k))/box[4]
-  crop("sigil373",Rect2(box[0],box[1],box[2],box[3]),Rect2(p-extent*0.5,extent),Color(1,1,1,a*0.97))
-  a*=0.5
- var r=18+77*k
- var up=Vector2.UP
- var spin=sign*(k-0.5)
- match kind:
-  "cut","gust","moon","wave":
-   var count={"cut":1,"gust":3,"moon":2,"wave":4}[kind]
-   for j in range(count):
-    var line=PackedVector2Array()
-    for i in range(21):
-     var z=i/20.0
-     var v=up.rotated((z-0.5)*3.8+spin*3+j*TAU/count)*(r+28)
-     if kind=="cut": v=Vector2((z-0.5)*248,(z-0.5)*sign*129-sin(z*PI)*38+spin*78)
-     if kind=="wave": v=Vector2((z-0.5)*183,sin(z*TAU+spin*7+j)*19+j*16-45*k)
-     line.append(p+v)
-    stroke(line,c,a,5-j*0.7)
-  "bolt","storm","chain","crack":
-   var branches={"bolt":1,"storm":5,"chain":3,"crack":7}[kind]
-   for j in range(branches):
-    var ray=up.rotated((j-branches/2.0+0.5)*0.34)*169
-    if kind=="chain": ray=Vector2(119,0).rotated(j*TAU/3+spin)
-    if kind=="crack": ray=up.rotated(j*TAU/7)*r
-    var line=PackedVector2Array([p])
-    for i in range(1,10):
-     line.append(p+ray*i/9.0+Vector2(13*sin(i*42+j+floor(k*9)),0))
-    stroke(line,c,a,3)
-  "wall","seal","rune","mirror","orbit":
-   var sides={"wall":6,"seal":8,"rune":4,"mirror":32,"orbit":12}[kind]
-   for ring in range(2):
-    var line=PackedVector2Array()
-    for j in range(sides+1):
-     var v=up.rotated(j*TAU/sides+spin*(1-2*ring))*(r+12-ring*16)
-     if kind=="wall": v.x*=0.68
-     if kind=="orbit": v.y*=0.42
-     line.append(p+v)
-     if kind=="orbit" or kind=="rune": g.draw_circle(p+v,4,Color(GOLD,a))
-    stroke(line,c,a)
-  "wing","phoenix","bloom","vine","snake":
-   var count={"wing":4,"phoenix":12,"bloom":8,"vine":3,"snake":1}[kind]
-   for j in range(count):
-    var line=PackedVector2Array()
-    for i in range(17):
-     var z=i/16.0
-     var v=Vector2(sin(z*TAU)*17,-sin(z*PI)*r).rotated(j*TAU/count+spin)
-     if kind in ["wing","phoenix"]:
-      v=Vector2((1 if j%2 else -1)*sin(z*PI)*(r+22),-sin(z*TAU)*20+sin(z*PI)*(j*90.0/count-66+24*sin(10*k)))
-     if kind in ["vine","snake"]: v=Vector2(sin(z*8+spin*6+j)*24+j*19,52-z*r*1.65)
-     line.append(p+v)
-    stroke(line,c,a)
-  _:
-   var count={"dew":9,"rain":12,"ice":6,"mist":14,"pearl":1,"needle":5,"star":8,"ember":10,"rock":5}[kind]
-   for j in range(count):
-    var angle=j*TAU/count
-    var ray=up.rotated(angle+spin)
-    var v=p+ray*r
-    var length=23.0
-    match kind:
-     "rain","dew","mist","ember":
-      var fall=fposmod(k+j*0.37,1.0)
-      v=p+Vector2(77*sin(j*9+spin),160*(fall-0.5)*(1 if kind=="rain" else -1))
-      if kind!="rain":
-       g.draw_circle(v,4+fall*6,Color(c,a*0.52))
-       if kind!="ember": continue
-      ray=Vector2(-0.24,1)
-     "ice","rock":
-      v=p+Vector2((j-count*0.5)*29,55)
-      ray=up.rotated((j-2)*0.17)
-      length=(1+sin(j*3.7)*0.36)*r*1.36
-     "pearl":
-      g.draw_arc(p,r*0.65,0,TAU,44,Color(c,a),5,true)
-      continue
-     "needle":
-      ray=Vector2.RIGHT.rotated((j-2)*0.19)
-      v=p+ray*(k*188-122)
-      length=59
-    var edge=ray.orthogonal()*(12 if kind=="rock" else 5)
-    stroke(PackedVector2Array([v-edge,v+ray*length,v+edge]),c,a)
 
-func effect(skill,source,p,t):
+## Blend neighbouring cels, keeping alpha and position independent of the render rate.
+func water_frame(sheet,row,frame,p,side,a,tint=Color.WHITE):
+ if a<0.003: return
+ var k=clampf(frame,0,7)
+ var n=floori(k)
+ var mix=smoothstep(0.15,0.85,k-n)
+ var dest=Rect2(p-Vector2.ONE*side*0.5,Vector2.ONE*side)
+ if mix<1.0: crop(sheet,Rect2(n*256,row*256,256,256).grow(-0.5),dest,Color(tint,a*(1-mix)))
+ if mix>0.0: crop(sheet,Rect2((n+1)*256,row*256,256,256).grow(-0.5),dest,Color(tint,a*mix))
+
+func pool(feet,width,strength):
+ if strength<=0.003: return
+ # The foot ripple is the lower band of the painted rain cel, not a drawn ellipse.
+ var size=Vector2(width,width*0.23)
+ crop("motif8c",Rect2(5*256+1,5*256+190,254,65),Rect2(feet-size*0.5,size),Color(0.82,1,1,strength))
+
+func frost_river(source,p,t):
+ var reduced=g.prefs[3]
+ var k=smoothstep(-0.39,0,t)
+ var a=g.modules.arena.window(t,-0.44,0.49,0.16)*(0.52 if reduced else 1.0)
+ if not reduced and t<0:
+  for i in [-1,0,1]:
+   var at=source.lerp(p,k)+Vector2(i*24,-51+i*42)*sin(PI*k)
+   water_frame("motif8c",8,1+4*k,at,64-16*abs(i),a*(1-smoothstep(-0.1,0,t)))
+ var crack=clampf((t+0.12)/0.57,0,1)
+ pool(p+Vector2(0,46),104+74*crack,a*0.86)
+ water_frame("motif8c",6,7*crack,p-Vector2(0,13),143 if reduced else 110+72*smoothstep(-0.14,0.10,t),a)
+
+func pure_rain(p,t):
+ var reduced=g.prefs[3]
+ var a=g.modules.arena.window(t,-0.41,0.49,0.17)*(0.53 if reduced else 0.92)
+ var k=clampf((t+0.41)/0.90,0,1)
+ pool(p+Vector2(0,57),135 if reduced else 92+105*sqrt(k),a)
+ water_frame("motif8c",5,k*7,p-Vector2(0,11),171,a*0.75,Color("b8ffe8"))
+ water_frame("motif8c",1,7*smoothstep(-0.32,0.47,t),p+Vector2(0,28 if reduced else 47-45*k),116,a*0.9)
+ if not reduced:
+  water_frame("motif8c",4,4+3*k,p+Vector2(0,19-76*k),146,a*0.69)
+
+func water_mirror(source,p,t):
+ var reduced=g.prefs[3]
+ var a=g.modules.arena.window(t,-0.42,0.51,0.17)*(0.50 if reduced else 0.94)
+ var k=smoothstep(-0.4,0.0,t)
+ if not reduced and t<0.05:
+  var at=source.lerp(p,k)-Vector2(0,sin(PI*k)*35)
+  water_frame("motif8c",8,1+3*k,at,104,a*(1-smoothstep(-0.11,0.05,t)))
+ # Columns 0–3 only: a fresh 水月镜 must not play the cracked or broken cels.
+ var settle=smoothstep(-0.22,0.05,t)
+ pool(p+Vector2(0,57),114+54*settle,a)
+ water_frame("motif8b",9,3*settle-smoothstep(0.1,0.42,t),p,155 if reduced else 75+100*settle,a*settle)
+
+## Ward ownership and contact are presentation state, never copied to a save or fighter.
+var mirror_battle={}
+var mirror_wards={}
+var mirror_contacts={}
+
+func prune_mirrors():
+ if mirror_wards.is_empty() and mirror_contacts.is_empty(): return
+ if g.screen!="fight" or not is_same(mirror_battle,g.battle):
+  mirror_wards.clear()
+  mirror_contacts.clear()
+ else:
+  for id in mirror_wards.keys():
+   var v=mirror_wards[id]
+   if not v.hp or not v.shield: mirror_wards.erase(id)
+  for id in mirror_contacts.keys():
+   var hit=mirror_contacts[id]
+   if not is_same(hit.cast,g.fx) or g.clock-hit.at>=0.46: mirror_contacts.erase(id)
+ if mirror_wards.is_empty() and mirror_contacts.is_empty(): mirror_battle={}
+
+func remember_mirror_ward(v):
+ prune_mirrors()
+ if v.foe or not v.hp or not v.shield: return
+ mirror_battle=g.battle
+ mirror_wards[v.id]=v
+
+func mirror_shield_feedback(v,before,after):
+ if v.foe or before<=after or not is_same(mirror_battle,g.battle): return
+ if not is_same(mirror_wards.get(v.id),v): return
+ if after==0: mirror_wards.erase(v.id)
+ if not g.fx or g.fx.skip: return
+ mirror_contacts[v.id]={"cast":g.fx,"at":g.clock,"broken":after==0}
+
+func mirror_visible(v):
+ var hit=mirror_contacts.get(v.id)
+ return hit!=null and g.fx and not g.fx.skip and is_same(hit.cast,g.fx) and is_same(mirror_battle,g.battle) and g.clock-hit.at>=0 and g.clock-hit.at<0.46
+
+func mirror_contact(v,p):
+ if not mirror_visible(v): return
+ var hit=mirror_contacts[v.id]
+ var dt=g.clock-hit.at
+ var k=clampf(dt/0.4,0,1)
+ var a=(1-smoothstep(0.10,0.46,dt))*(0.38 if g.prefs[3] else 0.9)
+ if hit.broken:
+  water_frame("motif8b",9,4+3*k,p,161 if g.prefs[3] else 148+96*k,a)
+ else:
+  water_frame("motif8b",9,3-k,p,155 if g.prefs[3] else 143+44*sqrt(k),a)
+  pool(p+Vector2(0,56),114+67*k,a*0.85)
+
+const WIND="res://assets/return_wind.webp"
+var wind_sheet: Texture2D
+func wind_ready():
+ if not wind_sheet and ResourceLoader.exists(WIND,"Texture2D"):
+  wind_sheet=load(WIND) as Texture2D
+ return wind_sheet!=null and wind_sheet.get_size()==Vector2(1024,512)
+
+func wind_cel(frame,p,side,angle,reverse,a):
+ if a<=0.003: return
+ var k=clampf(frame,0,7)
+ var n=floori(k)
+ var mix=smoothstep(0.12,0.88,k-n)
+ var dest=Rect2(-Vector2.ONE*side*0.5,Vector2.ONE*side)
+ g.draw_set_transform(p,angle,Vector2(1 if reverse else -1,1))
+ for i in [n,n+1]:
+  var opacity=a*(1-mix if i==n else mix)
+  if opacity<=0.003: continue
+  var src=Rect2((i%4)*256,(i/4)*256,256,256).grow(-0.5)
+  g.draw_texture_rect_region(wind_sheet,dest,src,Color(1,1,1,opacity))
+ g.draw_set_transform(Vector2.ZERO)
+
+func return_wind(source,p,t,recipient):
+ var reduced=g.prefs[3]
+ if t< -0.45 or t>0.62: return
+ var span=158.0
+ if recipient!=null: span=clampf(g.modules.arena.height(recipient)*1.29,129,203)
+ if not reduced and t<0:
+  var fly=smoothstep(-0.42,-0.025,t)
+  var at=source.lerp(p,fly)-Vector2(0,37*sin(fly*PI))
+  wind_cel(0.45+2*fly,at,span*0.81,-0.61+0.95*fly,false,g.modules.arena.window(t,-0.45,0,0.14)*0.87)
+ for beat in [0,1]:
+  var dt=t-beat*0.16
+  if dt< -0.115 or dt>0.41: continue
+  # A target lost to the outward cut gets the leaf tail but no returning strike.
+  if beat==1 and recipient!=null and not recipient.hp and t-(g.clock-recipient.hurt)<0.1599: continue
+  var rush=smoothstep(-0.115,0.035,dt)
+  var tail=clampf((dt-0.015)/0.395,0,1)
+  var fade=g.modules.arena.window(dt,-0.115,0.41,0.091)
+  var sign=1 if beat==0 else -1
+  var at=p if reduced else p+Vector2(sign*(rush-0.62)*31,12-24*rush-14*tail)
+  var angle=0.0 if reduced else sign*(-0.64+0.86*rush+0.65*tail)
+  var size=span if reduced else span*(0.76+0.29*rush+0.18*tail)
+  wind_cel(1.8+2.2*rush+3*tail,at,size,angle,beat==1,fade*(0.56 if reduced else 0.98))
+
+func effect(skill,source,p,t,recipient=null):
  var m=lookup(skill)
  if not m: return
+ match skill.name:
+  "回风舞":
+   if wind_ready(): return return_wind(source,p,t,recipient)
+  "霜河引": return frost_river(source,p,t)
+  "净泉雨":
+   if recipient==null or recipient.hp: pure_rain(p,t)
+   return
+  "水月镜": return water_mirror(source,p,t)
  var codes=m[0]
  var c=[Color("ae82ff"),Color("52ebbf"),Color("61ceff"),Color("ff683c"),Color("ffbf4f"),Color("ffcf89")][skill.el]
  if m[1]==1: c=c.lerp(Color("ff9cda"),0.46)
@@ -237,7 +308,7 @@ func boss(v,p,size,tint):
     var brace=smoothstep(-0.55,-0.17,t)*(1-smoothstep(-0.17,0.0,t))
     var fall=smoothstep(-0.126,0.0,t)*(1-smoothstep(0.12,0.52,t))
     p+=Vector2(23,-24 if dragon else -12)*brace+Vector2(-47,9)*fall
-    if t>=0 and t<0.36:
+    if t>=0 and t<0.36 and (dragon or not g.modules.strokes.bamboo_art(g.fx.skill.name)):
      var k=t/0.36
      var ring=PackedVector2Array()
      for j in range(41):

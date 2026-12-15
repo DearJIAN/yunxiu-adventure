@@ -1,6 +1,8 @@
 extends "res://systems/page.gd"
 ## 玉案人物装备页。左侧属性和预览共用同一套换装公式。
 const SOCKETS=[Vector2(580,260),Vector2(702,162),Vector2(506,393),Vector2(1022,91),Vector2(478,567),Vector2(874,96)]
+const PREVIEWS={0:"zhuying",6:"chixia"}
+const LIGHT_GOLD=Color("ffe8ad")
 const SEPIA=Color("4a381e")
 const DEEP=Color("153a33")
 const BRASS=Color("c9a467")
@@ -149,13 +151,13 @@ func stat_line():
 func footer():
  var curr=g.stats(hero)
  g.draw_rect(Rect2(144,645,992,61),DEEP)
- label("精 %d/%d　神 %d/%d　星砂 %s"%[s.hp[hero],curr[2],s.mp[hero],curr[3],"∞" if g.laboratory else str(s.dust)],160,680,15,GOLD)
+ label("精 %d/%d　神 %d/%d　星砂 %s"%[s.hp[hero],curr[2],s.mp[hero],curr[3],"∞" if g.laboratory else str(s.dust)],160,680,15,LIGHT_GOLD)
  var links=["物品","凝露丹 × "+str(s.items[0]),"镜像","测试管理" if g.laboratory else "开发者模式","返回"]
  var funcs=[g.open_page.bind(1),g.consume.bind(0),mirror,open.bind("lab"),back]
  for j in range(5):
   var r=Rect2(494+j*129,651,116,45)
   var on=j!=1 or s.items[0]>0 and (s.hp[hero]<curr[2] or s.mp[hero]<curr[3])
-  center(links[j],r.position.x,680,116,17,(WHITE if r.has_point(mouse) else GOLD) if on else Color("f0e5c076"))
+  center(links[j],r.position.x,680,116,17,(Color("f2fff8") if r.has_point(mouse) else LIGHT_GOLD) if on else Color("f0e5c096"))
   if on: g.hit(r,funcs[j])
 
 func mirror():
@@ -163,7 +165,7 @@ func mirror():
 
 func stat_panel():
  g.draw_rect(Rect2(144,16,249,630),Color("0d332cd6"))
- center(d.people[hero]+"　Lv. %d"%s.level,145,51,246,22,GOLD)
+ center(d.people[hero]+"　Lv. %d"%s.level,145,51,246,22,LIGHT_GOLD)
  g.draw_rect(Rect2(154,83,229,272),Color("e8eddeef"))
  var now=g.stats(hero)
  var later=g.stats(hero,next_ids())
@@ -199,7 +201,7 @@ func stat_panel():
  for h in range(g.party_size()):
   var box=Rect2(157+h*56,582,48,48)
   g.modules.cloud.face(h,box)
-  g.draw_rect(box.grow(1),GOLD if h==hero else Color("9b875e"),false,2 if h==hero else 1)
+  g.draw_rect(box.grow(1),LIGHT_GOLD if h==hero else Color("9b875e"),false,2 if h==hero else 1)
   g.hit(box,person.bind(h))
 
 func socket(j):
@@ -214,9 +216,9 @@ func socket(j):
  if hot or j==slot: g.draw_circle(pos,66,Color("bbffeb71"),false,2,true)
  g.gear_icon(id,pos-Vector2(0,11),76)
  g.draw_rect(Rect2(pos.x-47,pos.y+26,94,24),Color("102b24ed"))
- center(d.gear[id][0],pos.x-48,pos.y+44,96,15,GOLD)
- if craft.get_piece(id).lock: label("◆",pos.x-43,pos.y-16,13,GOLD)
- if s.up.get(str(id),0): label("+"+str(s.up[str(id)]),pos.x+23,pos.y-24,13,GOLD)
+ center(d.gear[id][0],pos.x-48,pos.y+44,96,15,LIGHT_GOLD)
+ if craft.get_piece(id).lock: label("◆",pos.x-43,pos.y-16,13,LIGHT_GOLD)
+ if s.up.get(str(id),0): label("+"+str(s.up[str(id)]),pos.x+23,pos.y-24,13,LIGHT_GOLD)
  g.hit(Rect2(pos-Vector2.ONE*58,Vector2.ONE*116),change.bind(j))
 
 func desk():
@@ -226,7 +228,11 @@ func desk():
  cover("jadeDesk",Rect2(145,17,990,629))
  stat_panel()
  for j in range(6): socket(j)
- g.gear_icon(selected,Vector2(901,391),312)
+ # 玉案大图独立于格子和拖拽图标，缺图时使用原来的图标。
+ var key="gear_preview/"+PREVIEWS.get(selected,"")
+ if PREVIEWS.has(selected) and ResourceLoader.exists("res://assets/"+key+".webp"):
+  pic(key,745,235,312,312)
+ else: g.gear_icon(selected,Vector2(901,391),312)
  center(g.modules.cloud.wear_name(selected),704,561,398,25,SEPIA)
  var info=stat_line()
  if selected>=144 and d.looseGear[selected-144].size()>10: info+="　"+d.looseGear[selected-144][10]
@@ -237,7 +243,7 @@ func desk():
  var button="已装备" if on else ("装备" if selected in s.owned else ("查看来历" if selected>=144 else "打造 · %d 星砂"%g.price(selected)))
  choice(button,895,606,152,action,false,33,15,not on)
  g.draw_circle(Vector2(1097,51),18,DEEP,true,-1,true)
- center("×",1077,59,40,21,GOLD)
+ center("×",1077,59,40,21,LIGHT_GOLD)
  g.hit(Rect2(1073,29,48,44),back)
  footer()
  if drag>=0 and from.distance_to(mouse)>10: g.gear_icon(drag,mouse,104)

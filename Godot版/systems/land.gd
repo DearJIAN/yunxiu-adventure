@@ -462,6 +462,31 @@ func draw_path():
   prior=end
  if path: g.draw_arc(prior,13+sin(elapsed*4),0,TAU,28,Color("ffe8ad"),2,true)
 
+# 听竹涧沿用野外时辰、天气与雨雪图集；不调用野外时钟，不影响战斗结算。
+func bamboo_air(canvas=RID()):
+ var w=weather()
+ var minute=int(s.clock)
+ var shade=Color.TRANSPARENT
+ if minute<300 or minute>=1140: shade=Color("10264e6a")
+ elif minute>=990: shade=Color("d9774326")
+ if w==4: shade=shade.blend(Color("c6e8e934"))
+ if w in [1,3]: shade=shade.blend(Color("1f42533b"))
+ if canvas.is_valid(): RenderingServer.canvas_item_add_rect(canvas,VIEW,shade)
+ else: g.draw_rect(VIEW,shade)
+ if g.prefs[3] or w==0: return
+ var t=g.clock if canvas.is_valid() else elapsed
+ var rain=w in [1,3]
+ var size=Vector2(27,49) if rain else (Vector2(18,18) if w==2 else Vector2(107,47))
+ var cell=g.picture("weather").get_size()/4.0
+ for i in range(55 if rain else 30):
+  var p=Vector2(fposmod(117*i+sin(i*0.21+t)*17-t*(91 if rain else 12),1280),fposmod(59*i+t*(540 if rain else (37 if w==2 else 19)),720))
+  var frame=Vector2((int(t*6)+i)%4,0 if rain else (1 if w==2 else 2))
+  var source=Rect2(cell*frame,cell)
+  var dest=Rect2(p-size*0.5,size)
+  var tint=Color(1,1,1,0.57 if rain else 0.42)
+  if canvas.is_valid(): RenderingServer.canvas_item_add_texture_rect_region(canvas,dest,g.picture("weather").get_rid(),source,tint)
+  else: crop("weather",source,dest,tint)
+
 func climate():
  if room>0 and room!=17 and not g.modules.river.outdoors: return
  var w=weather()
@@ -550,6 +575,10 @@ func draw_obj(o):
   if k==23:
    g.modules.album.wildlife(o.index,p)
   else: part("pets",o.index,3,2,Rect2(p.x-45,p.y-85,90,90))
+ elif k==21 and s.phase==7 and s.step==3 and s.area==3:
+  h=82*zoom
+  var frame=0 if g.prefs[3] else [0,1,2,3,2,1][int(elapsed*4)%6]
+  part("bamboo_bend",frame,4,1,Rect2(p-Vector2(h*0.64,h*0.92),Vector2(h*1.28,h)))
  elif k==21 and s.phase==4:
   walker(1,p,107,4,false)
   h=106

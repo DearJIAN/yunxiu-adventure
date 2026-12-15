@@ -73,6 +73,8 @@ func unit(id,idx,name_text,el,hp,mp,spd,atk,defense):
  "hurt":-2.0,"pierce":0,"counter":false,"crystal":false,"mark":-1,"trait":"","rest":0,"lotus":0}
 
 func begin(kind,n,count,key,params={}):
+ modules.music.combo.reset()
+ modules.music.solo.reset()
  modules.land.stop()
  if screen=="field": cache_scene()
  if key not in ["trial","guide","mirror"]: store_slot()
@@ -280,11 +282,7 @@ func tick_fight(dt):
   return
  fx.time+=delta
  if not fx.skip:
-  if not fx.rush and fx.time>=fx.hit-0.2:
-   fx.rush=true
-   var element=fx.skill.el
-   if element<0: modules.music.chime("strike")
-   else: modules.music.chime(["clap29","turn","tile29","magic","bell29"][element%5],1.0+0.06*element)
+  modules.music.rush(fx)
   while fx.hits<fx.skill.hits and fx.time>=fx.hit+fx.hits*0.16: modules.clash.impact(fx)
  if fx.time<fx.len: return
  var u=actor

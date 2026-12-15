@@ -1,5 +1,6 @@
 extends "res://systems/page.gd"
 ## 只在施招、受击时改变战况。预告与绘制不消耗随机数或回合。
+const PHASE_DURATION=1.35
 const NOTES={"流风诀":" · 破甲，打断蓄力","磐石心":" · 架势中可反击","回春术":" · 净化回神 5","净泉雨":" · 净化回神 5","沧海珠":" · 代挡下次单攻并反击","金城阵":" · 唤灵守阵"}
 var ui:
  get: return g.modules.arena
@@ -33,7 +34,7 @@ func bamboo(v,turn):
 func phase(v):
  if v.trait!="逆生竹王" or not v.hp or v.hp*2>v.max or v.get("bent",false): return
  v.bent=true
- g.pause_banner("逆竹折腰　·　穿云单攻与群毒交替，流风诀可破势",1.35)
+ g.pause_banner("逆竹折腰　·　穿云单攻与群毒交替，流风诀可破势",PHASE_DURATION)
 
 func cast(f,u):
  if g.battle.demo or g.battle.trial: return
@@ -84,36 +85,24 @@ func remark():
  if g.score.breaks>0: return "沈听澜　「它刚一沉肩，我就知道要坏事。」"
  return ""
 
-func flourish(f,u):
+func flourish(f,_u):
  var m=f.skill
  var t=f.time-f.hit
  var a=ui.window(t,-0.39,0.48,0.18)
  if m.get("duo",-1)==4 and f.time<1: ui.ink("月棠，还是竹林里那支曲子！",Vector2(835,460),20,WHITE)
  if a<=0 or g.prefs[3]: return
- var start=ui.point(u)-Vector2(0,ui.height(u)*0.5)
+ var art=g.modules.action
+ var k=smoothstep(-0.32,0.42,t)
+ var cleanse=(m.get("clean",false) and m.name!="净泉雨") or m.target in ["dead","revive"]
+ var ward=m.name in ["沧海珠","金城阵"] or f.has("protected")
+ if not cleanse and not ward and not f.has("shift"): return
  for v in f.targets:
   var end=ui.point(v)-Vector2(0,ui.height(v)*0.45)
-  if not u.foe and u.id==0 and m.power and m.cost and not m.has("duo"):
-   for j in range(3):
-    var k=clampf((t+0.36-j*0.075)*3.8,0,1)
-    var prev=start
-    for n in range(12):
-     var r=k*(n+1)/12.0
-     var pos=start.lerp(end,r)-Vector2(0,(45+j*43)*sin(PI*r))
-     g.draw_line(prev,pos,Color("9dfff6",a*r*0.8),1+3*r,true)
-     prev=pos
-    g.draw_line(prev,prev+Vector2(34,17),Color(WHITE,a),4,true)
-  if m.get("clean",false) or m.target in ["dead","revive"]:
-   for j in range(18):
-    var k=fposmod(j*0.618+t,1)
-    var pos=end+Vector2(56*sin(j*4+t*3),60-k*133)
-    g.draw_circle(pos,3+9*k,Color("8dffd9",a*(1-k)*0.38))
-    g.draw_circle(pos,2,Color(WHITE,a))
-  if m.name in ["沧海珠","金城阵"] or f.has("protected"):
+  if cleanse:
+   art.water_frame("motif8c",1,5+2*k,end+Vector2(0,57-92*k),170,0.82*a)
+  if ward:
    var p=end+Vector2(66,-36-35*sin(a*PI))
    part("pets",2,3,2,Rect2(p-Vector2.ONE*44,Vector2.ONE*88),Color(1,1,1,a))
-   g.draw_arc(end,78,-1.4,1.4,32,Color("a1ffe0",a),4,true)
+   art.water_frame("motif8b",6,1+2*k,end+Vector2(52,0),109,a*0.76)
   if f.has("shift"):
-   for i in range(5):
-    var dir=Vector2.RIGHT.rotated(i*TAU/5+t*4)
-    g.draw_line(end+dir*38,end+dir*108,Color(ui.tint(m.el),a),3,true)
+   art.water_frame("motif8c",9,4.5+2.5*k,end,180,0.84*a,ui.tint(m.el))

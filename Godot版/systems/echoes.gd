@@ -145,6 +145,7 @@ func draw():
   var frame=Vector2(extent.x,extent.x*9/16.0)*(0.95+0.05*k)
   src=Rect2((extent-frame)*0.5,frame)
  crop(key,src,VIEW)
+ if river: g.modules.land.bamboo_air()
  var cloud=g.modules.cloud
  cloud.gradient("sky32",VIEW,[Color("041623b8"),Color("0c263326"),Color("051526df")],1,[0,0.53,1])
  var l=play.lines[play.index]

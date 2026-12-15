@@ -242,6 +242,24 @@ func goods():
  choice("返回镇上",482,635,143,overview)
  choice("出城探索",650,635,143,g.modules.town.enter.bind(-1))
 
+# 在标点处断句，保留赠物后的长说明，第二行不占用属性行。
+func loose_lines(story):
+ var width=g.font.get_string_size(story,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+ if width<=331: return [story]
+ var best=-1
+ var score=INF
+ for i in range(1,story.length()):
+  var upper=story.left(i)
+  var lower=story.substr(i)
+  if g.font.get_string_size(upper,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>331: break
+  if g.font.get_string_size(lower,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>331: continue
+  var gap=abs(upper.length()-lower.length())+(0 if story[i-1] in "，。！？；、" else 100)
+  if gap<score:
+   best=i
+   score=gap
+ if best<0: return [story]
+ return [story.left(best),story.substr(best)]
+
 func loose():
  shell("行旅　·　散件与信物",616,661)
  wallet(112)
@@ -254,9 +272,13 @@ func loose():
   g.draw_rect(r,Color("132e34aa"))
   g.draw_rect(r,Color("66826f66"),false,1)
   g.gear_icon(id,Vector2(397,y+54),72)
-  label(data[0]+"　"+d.slots[data[1]]+" · "+g.modules.cloud.stat(1 if data[1]==5 else data[1],data[2]),445,y+25,17,GOLD,339)
-  text(craft.lore(id),445,y+48,326,14,WHITE)
-  text(g.modules.forge.compact(data[4])+("　"+data[10] if data.size()>10 else ""),445,y+81,331,13,Color("a1d2bd"))
+  label(data[0]+"　"+d.slots[data[1]]+" · "+g.modules.cloud.stat(1 if data[1]==5 else data[1],data[2]),445,y+25,17,Color("ffe8ad"),331)
+  var story=loose_lines(craft.lore(id))
+  for i in range(story.size()): label(story[i],445,y+48+22*i,14,Color("f2fff8"),331)
+  var detail=g.modules.forge.compact(data[4])+("　"+data[10] if data.size()>10 else "")
+  var fs=13
+  while fs>11 and g.font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>331: fs-=1
+  label(detail,445,y+94,fs,Color("bdf8e8"),331)
   var owned=id in s.owned
   var limit=0 if data[6] else data[8]
   var have=s.cash if data[6] else s["brew" if data[7]=="brewed" else data[7]]

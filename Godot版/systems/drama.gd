@@ -193,9 +193,13 @@ func dialogue():
  if g.modules.echoes.active: return g.modules.echoes.draw()
  shell("",684,540,"",false)
  var cloud=g.modules.cloud
- crop("bridge",Rect2(0,119,1536,547),Rect2(301,92,678,220),Color("ffffff5c"))
+ var in_grove=s.phase==7 and s.step==3 and s.area==3 and after==scene_end
+ if in_grove:
+  cover("bamboo36",Rect2(301,92,678,220),Color.WHITE,Vector2(0.5,0.40))
+ else:
+  crop("bridge",Rect2(0,119,1536,547),Rect2(301,92,678,220),Color("ffffff5c"))
  cloud.gradient("chat8",Rect2(301,92,678,220),[Color("051a2388"),Color("051a23ff")],1)
- center("—　 云 桥　·　人 间 事　 —",300,137,680,25,Color("ffe8ad"))
+ center("—　 听 竹 涧　·　逆 生 竹 王　 —" if in_grove else "—　 云 桥　·　人 间 事　 —",300,137,680,25,Color("ffe8ad"))
  var l=lines[index]
  var sad=l.size()>2 and l[2]
  var mood=l[3] if l.size()>3 and l[3] is int else -1
