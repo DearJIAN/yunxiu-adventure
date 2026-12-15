@@ -348,6 +348,7 @@ func impact(f):
   g.pop(v,prefix+("−"+str(taken) if taken else "格挡"),color,crit or mult>1 or not link.is_empty())
   v.hurt=g.clock
   g.shake=g.clock
+  if not g.prefs[3] and (crit or not v.hp or q.get("ult",false)): g.hitstop=maxf(g.hitstop,0.09 if crit else 0.13)
   if not v.foe and (v.counter or f.has("protected")) and v.hp and (taken or absorb) and last:
    var counter=hurt(u,ceili(v.atk*0.85))
    g.pop(u,"反击 −"+str(counter),"ffda7a")

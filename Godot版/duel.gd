@@ -19,6 +19,7 @@ var now=0.0
 var combo=0
 var pops=[]
 var shake=-1.0
+var hitstop=0.0
 var snapshot={}
 var pause_text=""
 var pause_left=0.0
@@ -266,6 +267,9 @@ func tick_fight(dt):
  if modules.arena.paused: return
  if pause_left>0:
   pause_left-=dt
+  return
+ if hitstop>0:
+  hitstop-=dt
   return
  var delta=dt*pace
  clock+=delta

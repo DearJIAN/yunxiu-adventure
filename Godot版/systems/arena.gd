@@ -144,6 +144,7 @@ func point(v):
   return Vector2(698 if v.i==1 else 1139,525)
  var coords=GROUPS[g.mobs.size()][v.i] if v.foe else FRIENDS[v.i]
  var p=Vector2(coords[0]*1280,136.8+392.4*coords[1])
+ if not f and g.actor==v and v.hp: p+=Vector2(-34 if v.foe else 34,6)
  if f and f.has("protected") and v.id==f.targets[0].id:
   p=p.lerp(point(f.protected)+Vector2(74,10),window(f.time-f.hit,-0.38,0.54,0.26))
  return g.modules.acting.position(v,p)
@@ -374,9 +375,22 @@ func scene():
   var time=g.clock-pop.at
   var pos=point(pop.u)
   var h=height(pop.u)
-  var size=roundi((29 if pop.big else 23)*(1+0.24*exp(-time*13)))
   var pt=pos-Vector2(sin(pop.index*4)*10,h*(0.54+smoothstep(0,0.77,time)*0.26)+pop.index*43)
-  ink(pop.text,pt,size,Color(pop.tint,1.0-smoothstep(0.51,0.83,time)))
+  var alpha=1.0-smoothstep(0.51,0.83,time)
+  var num=""
+  var word=""
+  for ch in pop.text:
+   if ch in "0123456789": num+=ch
+   elif ch not in "−- ": word+=ch
+  if num:
+   var dh=(44.0 if pop.big else 32.0)*(1+0.3*exp(-time*11))
+   var dw=dh*0.72
+   var x0=pt.x-num.length()*dw/2
+   if word: ink(word,Vector2(pt.x,x0*0+pt.y-dh*0.72),17 if pop.big else 14,Color(pop.tint,alpha))
+   for i in range(num.length()):
+    part("digits",int(num[i]),5,2,Rect2(x0+i*dw,pt.y-dh/2,dw*1.35,dh),Color(1.25,1.05,0.55,alpha) if pop.big else Color(1,1,1,alpha))
+  else:
+   ink(pop.text,pt,24 if pop.big else 20,Color(pop.tint,alpha))
  if g.combo>=2 and f: ink(str(g.combo)+" 连击",Vector2(563,270),31)
  if b.type==7 and g.clock<2.4 and not b.get("quiet",false):
   var alpha=window(g.clock,0,2.4,0.5)
