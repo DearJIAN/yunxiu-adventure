@@ -48,10 +48,42 @@ func cinema_alpha() -> float:
  var t:float=g.fx.time
  return smoothstep(0,0.15,t)*(1.0-smoothstep(0.85,END,t))
 
-func cell(frame:int,alpha:float):
- if alpha<=0.002: return
- var p=CELL*Vector2(frame%5,floori(frame/5.0))
- g.draw_texture_rect_region(sheet,STAGE,Rect2(p,CELL).grow(-0.5),Color(1,1,1,alpha))
+func cell(frame:int,alpha:float,band:Rect2):
+ if alpha<=0.002 or band.size.y<=0.0: return
+ var p=CELL*Vector2(frame%5,floori(frame/5.0))+Vector2.ONE*0.5
+ var usable=CELL-Vector2.ONE
+ var part=band.size/STAGE.size
+ var start=(band.position-STAGE.position)/STAGE.size
+ g.draw_texture_rect_region(sheet,band,Rect2(p+start*usable,part*usable),Color(1,1,1,alpha))
+
+func dissolve(frame:int,blend:float,a:float,band:Rect2):
+ if a<=0.002: return
+ # Keep the total straight-alpha coverage equal to a during a frame dissolve.
+ if blend<1.0: cell(frame,a*(1.0-blend)/(1.0-a*blend),band)
+ if blend>0.0 and frame<24: cell(frame+1,a*blend,band)
+
+func film_edges(frame:int,blend:float,alpha:float):
+ # Preserve the settled cinematic framing. During the overlap with the
+ # battlefield, soften the two joins instead of crossfading hard rectangles.
+ var feather=32.0*(1.0-smoothstep(0.66,0.995,alpha))
+ if feather<0.5:
+  g.draw_rect(Rect2(0,0,1280,71),Color("04101a",alpha))
+  g.draw_rect(Rect2(0,649,1280,71),Color("04101a",alpha))
+  dissolve(frame,blend,alpha,STAGE)
+  return
+ var top=STAGE.position.y
+ var bottom=STAGE.end.y
+ g.draw_rect(Rect2(0,0,1280,top-feather),Color("04101a",alpha))
+ g.draw_rect(Rect2(0,bottom+feather,1280,720-bottom-feather),Color("04101a",alpha))
+ dissolve(frame,blend,alpha,Rect2(0,top+feather,1280,STAGE.size.y-2.0*feather))
+ var strip=feather/12.0
+ for i in range(12):
+  var near_edge=i*strip
+  var a=alpha*smoothstep(0.0,1.0,(i+0.5)/12.0)
+  g.draw_rect(Rect2(0,top-near_edge-strip,1280,strip),Color("04101a",a))
+  g.draw_rect(Rect2(0,bottom+near_edge,1280,strip),Color("04101a",a))
+  dissolve(frame,blend,a,Rect2(0,top+near_edge,1280,strip))
+  dissolve(frame,blend,a,Rect2(0,bottom-near_edge-strip,1280,strip))
 
 ## Atlas cells 4–20 are the original 30 fps beats 7–23. The outer four
 ## half-steps on either side ease through the fade without retiming the strike.
@@ -69,14 +101,10 @@ func opener(alpha:float):
   if a>0.003: arena.ink(g.fx.skill.name,Vector2(640,151),24,Color("ffecc2",a))
   return
  if alpha<=0.003: return
- g.draw_rect(Rect2(0,0,1280,71),Color("04101a",alpha))
- g.draw_rect(Rect2(0,649,1280,71),Color("04101a",alpha))
  var phase=phase_at(t)
  var frame=floori(phase)
  var blend=smoothstep(0.30,1.0,phase-frame)
- # Source-over normalization keeps the battlefield fade independent of the dissolve.
- if blend<1.0: cell(frame,alpha*(1.0-blend)/(1.0-alpha*blend))
- if blend>0.0 and frame<24: cell(frame+1,alpha*blend)
+ film_edges(frame,blend,alpha)
 
 func motif(kind:String,p:Vector2,phase:float,side:float,alpha:float):
  if alpha<=0.003: return

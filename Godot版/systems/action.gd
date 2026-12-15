@@ -112,11 +112,18 @@ func water_frame(sheet,row,frame,p,side,a,tint=Color.WHITE):
  if mix<1.0: crop(sheet,Rect2(n*256,row*256,256,256).grow(-0.5),dest,Color(tint,a*(1-mix)))
  if mix>0.0: crop(sheet,Rect2((n+1)*256,row*256,256,256).grow(-0.5),dest,Color(tint,a*mix))
 
+const POOL="res://assets/combo/5/fx.png"
+# The complete transparent spiral lives here, with empty pixels at all four
+# edges. Keep its entire fade, unlike the old thin cut out of a rain cel.
+const POOL_CEL=Rect2(4,146,512,294)
+var pool_sheet: Texture2D
+
 func pool(feet,width,strength):
  if strength<=0.003: return
- # The foot ripple is the lower band of the painted rain cel, not a drawn ellipse.
- var size=Vector2(width,width*0.23)
- crop("motif8c",Rect2(5*256+1,5*256+190,254,65),Rect2(feet-size*0.5,size),Color(0.82,1,1,strength))
+ if not pool_sheet: pool_sheet=load(POOL) as Texture2D
+ if not pool_sheet: return
+ var size=Vector2(width,width*0.28)
+ g.draw_texture_rect_region(pool_sheet,Rect2(feet-size*0.5,size),POOL_CEL,Color("b6edff",strength*0.91))
 
 func frost_river(source,p,t):
  var reduced=g.prefs[3]
@@ -130,12 +137,33 @@ func frost_river(source,p,t):
  pool(p+Vector2(0,46),104+74*crack,a*0.86)
  water_frame("motif8c",6,7*crack,p-Vector2(0,13),143 if reduced else 110+72*smoothstep(-0.14,0.10,t),a)
 
+const RAIN="res://assets/pure_rain.webp"
+var rain_sheet: Texture2D
+
+func rain_ready() -> bool:
+ if not rain_sheet and ResourceLoader.exists(RAIN,"Texture2D"):
+  rain_sheet=load(RAIN) as Texture2D
+ return rain_sheet!=null and rain_sheet.get_size()==Vector2(1024,512)
+
+## The isolated drops stay transparent between strokes; there is no rain plate.
+func rain_cel(frame,p,side,a):
+ if a<=0.003 or not rain_ready(): return
+ var phase=clampf(frame,0,7)
+ var n=floori(phase)
+ var mix=smoothstep(0.15,0.85,phase-n)
+ var dest=Rect2(p-Vector2.ONE*side*0.5,Vector2.ONE*side)
+ for i in [n,n+1]:
+  var opacity=a*(1-mix if i==n else mix)
+  if opacity<=0.003: continue
+  var source=Rect2((i%4)*256,(i/4)*256,256,256).grow(-0.5)
+  g.draw_texture_rect_region(rain_sheet,dest,source,Color(1,1,1,opacity))
+
 func pure_rain(p,t):
  var reduced=g.prefs[3]
  var a=g.modules.arena.window(t,-0.41,0.49,0.17)*(0.53 if reduced else 0.92)
  var k=clampf((t+0.41)/0.90,0,1)
  pool(p+Vector2(0,57),135 if reduced else 92+105*sqrt(k),a)
- water_frame("motif8c",5,k*7,p-Vector2(0,11),171,a*0.75,Color("b8ffe8"))
+ rain_cel(k*7,p+Vector2(0,-24 if reduced else -39+39*k),179,a*0.83)
  water_frame("motif8c",1,7*smoothstep(-0.32,0.47,t),p+Vector2(0,28 if reduced else 47-45*k),116,a*0.9)
  if not reduced:
   water_frame("motif8c",4,4+3*k,p+Vector2(0,19-76*k),146,a*0.69)

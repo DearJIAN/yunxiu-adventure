@@ -8,6 +8,10 @@ const CENTER=Vector2(1165,607)
 const ITEMS=["all","heal","buff","throw","food","odd"]
 const CATEGORIES=["全部","回复","辅助","投掷","吃食","奇门"]
 const ACTIONS=["普攻","特技","仙术","合击","物品","防御","撤离"]
+# The old painted impact sheets were not packed on 512 px boundaries.
+# Sample their actual black gutters. Black stays neutral on the additive
+# canvas, which would not be true if we moved these RGB tiles to alpha blend.
+const IMPACT_COLUMNS=[[0,469,1055,1536],[0,488,1038,1536]]
 const SKILL_BOX=Rect2(22,330,358,232)
 const BAMBOO_ROWS=3
 const BAMBOO_PICK=Color("ffe6a2")
@@ -269,15 +273,22 @@ func window(t,l,r,slope):
 func tile_fx(id,pt,size,alpha,angle=0.0,under=false,magic=false):
  if alpha<=0.003 or id<0: return
  var key="spells" if magic else ("fxAura" if under else ("fxA" if id<3 else "fxB"))
- var box=d.spellRects[id] if magic else (d.auraRects4[id]+[512,512] if under else d.fxRects4[id%3])
  var dest=(ground if under else lights).get_canvas_item()
- var src=Rect2(box[0],box[1],box[2],box[3])
+ var src:Rect2
+ if magic or under:
+  var box=d.spellRects[id] if magic else d.auraRects4[id]+[512,512]
+  src=Rect2(box[0],box[1],box[2],box[3])
+ else:
+  var col=id%3
+  var edges=IMPACT_COLUMNS[0 if id<3 else 1]
+  src=Rect2(edges[col],0,edges[col+1]-edges[col],512)
+  size.x*=src.size.x/512.0
  var transform=Transform2D(angle,pt)
  if under and size.y<size.x*0.5:
   transform=Transform2D(0,pt).scaled_local(Vector2(1,size.y/size.x)).rotated_local(angle)
   size.y=size.x
  RenderingServer.canvas_item_add_set_transform(dest,transform)
- RenderingServer.canvas_item_add_texture_rect_region(dest,Rect2(-size*0.5,size),g.picture(key).get_rid(),src,Color(1,1,1,alpha))
+ RenderingServer.canvas_item_add_texture_rect_region(dest,Rect2(-size*0.5,size),g.picture(key).get_rid(),src,Color(1,1,1,alpha),false,true)
 
 func scenery(key,src,dest,tone=Color.WHITE):
  RenderingServer.canvas_item_add_texture_rect_region(background.get_canvas_item(),dest,g.picture(key).get_rid(),src,tone)
@@ -479,8 +490,9 @@ func invocation(ult):
   else: tile_fx(el,p,Vector2.ONE*side*(1.17+t*0.16),alpha)
   if skill.get("bad","")=="ice": tile_fx(7,p,Vector2.ONE*side*1.1,alpha*0.85,0,false,true)
   if skill.has("art22"): part("arts22",skill.art22,4,3,Rect2(v-Vector2.ONE*38,Vector2.ONE*76),Color(1,1,1,0.85*alpha))
- var named_above=not u.foe and skill.power and not skill.has("itemId") and g.modules.action.lookup(skill)
- if skill.name!="普攻" and not ult and not slice and not named_above:
+ # Normal player casts already have their name at the command bar. Do
+ # not put another opaque slab over healing, wards, or allied status.
+ if skill.name!="普攻" and not ult and not slice and u.foe:
   var alpha=window(f.time,0,minf(1.05,f.len),0.16)
   var mid=640+(1-smoothstep(0,0.22,f.time))*48
   g.draw_rect(Rect2(mid-155,194,310,55),Color(0.03,0.11,0.13,0.59*alpha))
