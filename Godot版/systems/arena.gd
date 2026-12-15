@@ -181,7 +181,7 @@ func scenery(key,src,dest,tone=Color.WHITE):
 func stage(fade,ult):
  var room=b.get("stage",null)
  var canvas=background.get_canvas_item()
- var z=1.0 if g.prefs[3] else 1.018+fade*(0.06 if ult else 0.017)
+ var z=1.0 if g.prefs[3] else 1.018+fade*(0.09 if ult else 0.035)
  var t=g.clock-g.shake
  var kick=0.0 if g.prefs[3] else UNIT*(0.055 if ult else 0.03)*exp(-14*t)
  var bias=Vector2(sin(t*144),cos(t*125))*kick
@@ -319,8 +319,14 @@ func invocation(ult):
  var skill=f.skill
  var since=f.time-f.hit
  var v=point(u)-Vector2(0,height(u)*0.6)
+ if not ult and skill.power and f.time<0.9:
+  var ba=window(f.time,0,0.9,0.25)
+  jade_box(Rect2(490,138,300,44),Color("fdf6e0",0.92*ba),Color("c9a45c",ba),22,2)
+  center(skill.name,490,168,300,24,Color("17414e",ba))
  if ult and f.time<1:
   var alpha=window(f.time,0,1,0.23)
+  g.draw_rect(Rect2(0,0,1280,64),Color(0,0,0,0.85*alpha))
+  g.draw_rect(Rect2(0,656,1280,64),Color(0,0,0,0.85*alpha))
   g.draw_rect(Rect2(0,177,1280,317),Color(0.02,0.055,0.10,0.73*alpha))
   var actors=skill.get("party",[u.id])
   var dx=(1-alpha)*195
@@ -390,9 +396,11 @@ func scene():
    var dh=(44.0 if pop.big else 32.0)*(1+0.3*exp(-time*11))
    var dw=dh*0.72
    var x0=pt.x-num.length()*dw/2
-   if word: ink(word,Vector2(pt.x,x0*0+pt.y-dh*0.72),17 if pop.big else 14,Color(pop.tint,alpha))
+   var wi=["暴击","克制","破冰","燃毒","反击"].find(word)
+   if wi>=0: part("words",wi,5,1,Rect2(pt.x-75,pt.y-dh*0.72-40,150,75),Color(1.35,1.35,1.3,alpha))
+   elif word: ink(word,Vector2(pt.x,pt.y-dh*0.72),15,Color(pop.tint,alpha))
    for i in range(num.length()):
-    part("digits",int(num[i]),5,2,Rect2(x0+i*dw,pt.y-dh/2,dw*1.35,dh),Color(1.25,1.05,0.55,alpha) if pop.big else Color(1,1,1,alpha))
+    part("digits",int(num[i]),5,2,Rect2(x0+i*dw,pt.y-dh/2,dw*1.35,dh),Color(1.3,1.3,1.25,alpha))
   else:
    ink(pop.text,pt,24 if pop.big else 20,Color(pop.tint,alpha))
  if g.combo>=2 and f: ink(str(g.combo)+" 连击",Vector2(563,270),31)
