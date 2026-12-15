@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 观招、技能、首领 | [action.gd](../systems/action.gd) | tools/action373.py 测量图集，arena、frost、cloud 调用。专项 action |
 | 转身、镇民 | [direction.gd](../systems/direction.gd) | tools/direction372.py 测量图集，land、street_art、arena、frost 调用。专项 direction |
-| 七式合击、开屏与落点 | [combo_film.gd](../systems/combo_film.gd) | [acting.gd](../systems/acting.gd) 管站位与人物，[arena.gd](../systems/arena.gd) 按层绘制。按技能 `duo` 号读 [combo.json](../data/combo.json) 和 [assets/combo/](../assets/combo/)。专项 [joint_cinema](../tests/joint_cinema.gd)、[nine_thunder](../tests/nine_thunder.gd) |
+| 七式合击、开屏与落点 | [combo_film.gd](../systems/combo_film.gd) | [acting.gd](../systems/acting.gd) 管站位与人物，[arena.gd](../systems/arena.gd) 按层绘制。按技能 `duo` 号读 [开场图集](../assets/combo_cinema/)、[combo.json](../data/combo.json) 和 [战斗图集](../assets/combo/)。专项 [joint_cinema](../tests/joint_cinema.gd)、[nine_thunder](../tests/nine_thunder.gd) |
 | 受击复起、合击、怪物、巡街 | [acting.gd](../systems/acting.gd) | clash 记录时刻，arena 与 street_art 绘制，tools/acting371.py 计算图集边界。专项 acting |
 | 四人动作与章节声音 | [motion37.gd](../systems/motion37.gd)、[music.gd](../systems/music.gd) | land、arena 取帧，clash 发声。资源脚本见 tools 下的 anchors37、score37、voices37。专项 motion37、music37 |
 | 野外同行、表情、五系与竹王 | land.gd 的 followers、drama.gd 与 echoes.gd、[strokes.gd](../systems/strokes.gd) | arena.gd 调用战场绘制。专项 strokes、cadence、story、echoes |
@@ -28,7 +28,9 @@
 
 ### 调整合击镜头与绘制帧
 
-- 按 `duo` 原编号 0–6 找 `assets/combo/<编号>/`。三幅开屏取自 `c0.webp`、`c1.webp`、`c2.webp`。`combo_film.gd` 中的 `CUTS` 是三镜入点和终点（秒），`LENS` 每镜为起止裁切偏移及起止倍率，`BRIDGE` 指向衔接战场的特效帧。缺任一镜或开启减少动态效果时，改为战场内短招名。
+- 按 `duo` 原编号 0–6 找 `assets/combo_cinema/<编号>/`。`m0.webp`、`m1.webp`、`m2.webp` 依原三镜顺序播放，每张 2160×972，三列三行、单格 720×324，从左到右、从上到下读满 9 帧。同一镜的起止裁切偏移和倍率仍用 `LENS`。整场播放 1.08 秒，沿原 `CUTS` 比例分镜，交界各做 0.08 秒叠化。
+- `title.png` 是 600×130 透明底单行题字，改名须与 `data/heritage.json` 的 `joint10` 同步。题字基于 [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng)（SIL OFL 1.1）渲染，工程仅使用成品图，不捆绑字体。参考录屏不入工程。
+- 若题字或任一动态镜头缺失、尺寸不符，回退至 `assets/combo/<编号>/` 原三镜 `c0.webp`、`c1.webp`、`c2.webp`。三镜不全或开启「减少动态效果」，用战场内短招名，不妨碍命中和回合交接。
 - `actors.png` 和 `fx.png` 共用 `data/combo.json` 对应条目。每格是左上角、宽高、相对格子宽高的锚点，人物另带参考身高。`actors` 和 `poses` 的键是角色编号而非队列位置，五灵阵从本次 `skill.party` 取人。动作轨按「样片帧号、格号」取帧；`impacts` 将原画节奏映射到首击、逐段接触与收势，不能用样片帧号触发伤害。
 - 结算和略过仍由 `duel.tick_fight`、`clash.impact` 负责。切换倍速、顿帧和暂停都读同一战斗时钟。开屏时鼠标仅保留「略过 S」；战诀和剧情停顿优先。测试入口用 V 打开合击，再按 1–7；检查本场限次、消耗、伤害或复苏、退场与回合交接。
 

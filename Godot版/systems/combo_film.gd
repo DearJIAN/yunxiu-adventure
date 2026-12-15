@@ -2,6 +2,11 @@ extends "res://systems/page.gd"
 ## The paintings are sampled, never played back as a video. Cast, contacts, pause,
 ## reduced motion and the return to the party all follow the duel's own clock.
 const DIR="res://assets/combo/%d/"
+const CINEMA_DIR="res://assets/combo_cinema/%d/"
+const CELL=Vector2(720,324)
+const MONTAGE_SIZE=CELL*3
+const CINEMA_END=1.08
+const DISSOLVE_HALF=0.04
 const SHOT_END=0.90
 const VIEWPORT=Rect2(0,71,1280,578)
 const TINT=["ffd6b2","b3f6e9","f4d8ff","ffe3a7","e4ffbf","c7fff8","ffe3ac"]
@@ -33,6 +38,8 @@ var id=-1
 var sheet: Dictionary={}
 var actors: Texture2D
 var fx: Texture2D
+var montages: Array[Texture2D]=[]
+var lettering: Texture2D
 var shots: Array[Texture2D]=[]
 
 func texture(path:String) -> Texture2D:
@@ -51,6 +58,8 @@ func valid_rows(rows,atlas:Texture2D,body:bool) -> bool:
 func select_move(index:int):
  id=index
  sheet={}
+ montages.clear()
+ lettering=null
  shots.clear()
  actors=null
  fx=null
@@ -71,6 +80,18 @@ func select_move(index:int):
   for keyframe in track:
    if not keyframe is Array or keyframe.size()<2 or keyframe[1]<0 or keyframe[1]>=data.actors[hero].size(): return
  sheet=data
+ var motion_path=CINEMA_DIR%id
+ var title=texture(motion_path+"title.png")
+ if title and title.get_size()==Vector2(600,130):
+  for i in range(3):
+   var strip=texture(motion_path+"m%d.webp"%i)
+   if not strip or strip.get_size()!=MONTAGE_SIZE:
+    montages.clear()
+    break
+   montages.append(strip)
+  if montages.size()==3:
+   lettering=title
+   return
  for i in range(3):
   var picture=texture(path+"c%d.webp"%i)
   if picture==null:
@@ -89,27 +110,78 @@ func available() -> bool:
  return true
 
 func cinema_alpha() -> float:
- if not available() or reduced or shots.is_empty(): return 0.0
+ if not available() or reduced: return 0.0
+ if not montages.is_empty(): return pulse(f.time,0,0.15,0.85,CINEMA_END)
+ if shots.is_empty(): return 0.0
  return arena.window(f.time,0,SHOT_END,0.15)
 
-func shot(index:int,progress:float,alpha:float):
+func lens_rect(index:int,source:Vector2,progress:float) -> Rect2:
  var lens=LENS[id][index]
- var img=shots[index]
- var source=img.get_size()
  var zoom=lerpf(lens[4],lens[5],progress)
  var size=VIEWPORT.size/(maxf(VIEWPORT.size.x/source.x,VIEWPORT.size.y/source.y)*zoom)
  var offset=Vector2(lens[0],lens[1]).lerp(Vector2(lens[2],lens[3]),progress)
  var origin=(source-size)*0.5*(Vector2.ONE+offset*Vector2(0.86,0.62))
- g.draw_texture_rect_region(img,VIEWPORT,Rect2(origin,size),Color(1,1,1,alpha))
+ return Rect2(origin,size)
+
+func shot(index:int,progress:float,alpha:float):
+ var img=shots[index]
+ g.draw_texture_rect_region(img,VIEWPORT,lens_rect(index,img.get_size(),progress),Color(1,1,1,alpha))
+
+# Source-over opacity for the bottom layer of a two-source dissolve. The field
+# retains exactly (1-alpha) visibility across a cut, so it never flashes through.
+func dissolve_under(alpha:float,mix:float) -> float:
+ if mix>=1.0: return 0.0
+ return alpha*(1.0-mix)/(1.0-alpha*mix)
+
+func motion_cell(index:int,frame:int,source:Rect2,alpha:float):
+ if alpha<=0.002: return
+ source.position+=CELL*Vector2(frame%3,floori(frame/3.0))
+ g.draw_texture_rect_region(montages[index],VIEWPORT,source,Color(1,1,1,alpha))
+
+func motion_shot(index:int,t:float,start:float,end:float,alpha:float):
+ if alpha<=0.002: return
+ var progress=clampf(inverse_lerp(start,end,t),0.0,1.0)
+ var crop=lens_rect(index,CELL,progress)
+ var phase=8.0*progress
+ var frame=floori(phase)
+ var mix=smoothstep(0.50,1.0,phase-frame)
+ motion_cell(index,frame,crop,dissolve_under(alpha,mix))
+ if mix>0.0: motion_cell(index,frame+1,crop,alpha*mix)
+
+# Keep the first version's three camera compositions. Each plays nine painted
+# atlas frames; the film itself dissolves in and out over the real battlefield.
+func moving_opener(t:float,alpha:float):
+ var rate=CINEMA_END/SHOT_END
+ var cut_a: float=CUTS[id][1]*rate
+ var cut_b: float=CUTS[id][2]*rate
+ var into_mid=smoothstep(cut_a-DISSOLVE_HALF,cut_a+DISSOLVE_HALF,t)
+ var into_wide=smoothstep(cut_b-DISSOLVE_HALF,cut_b+DISSOLVE_HALF,t)
+ g.draw_rect(Rect2(0,0,1280,71),Color("04101a",alpha))
+ g.draw_rect(Rect2(0,649,1280,71),Color("04101a",alpha))
+ if into_wide>0.0:
+  motion_shot(1,t,cut_a-DISSOLVE_HALF,cut_b+DISSOLVE_HALF,dissolve_under(alpha,into_wide))
+  motion_shot(2,t,cut_b-DISSOLVE_HALF,CINEMA_END,alpha*into_wide)
+ else:
+  motion_shot(0,t,0.0,cut_a+DISSOLVE_HALF,dissolve_under(alpha,into_mid))
+  motion_shot(1,t,cut_a-DISSOLVE_HALF,cut_b+DISSOLVE_HALF,alpha*into_mid)
+ var ink_alpha=pulse(t,0.10,0.26,0.81,1.02)
+ if ink_alpha>0.002:
+  var rise=smoothstep(0.10,0.29,t)
+  var size=lettering.get_size()*(0.79+0.05*rise)
+  var mark=Vector2(640,643+7.0*(1.0-rise))
+  g.draw_texture_rect(lettering,Rect2(mark-size*0.5,size),false,Color(1,1,1,ink_alpha))
 
 func opener():
- if reduced or shots.is_empty():
+ if reduced or (montages.is_empty() and shots.is_empty()):
   var a=arena.window(f.time,0,SHOT_END,0.12)
   if a>0.003: arena.ink(f.skill.name,Vector2(640,151),23,Color(TINT[id],a))
   return
  var alpha=cinema_alpha()
  if alpha<=0.003: return
  var t: float=f.time
+ if not montages.is_empty():
+  moving_opener(t,alpha)
+  return
  var cuts=CUTS[id]
  var n=0 if t<cuts[1] else (1 if t<cuts[2] else 2)
  var local=inverse_lerp(cuts[n],cuts[n+1],t)
@@ -132,7 +204,7 @@ func frame_number() -> float:
  var peaks: Array=sheet.impacts
  var time: float=f.time-f.hit
  if time<0:
-  var start=0.72 if not reduced and not shots.is_empty() else 0.0
+  var start=0.72 if not reduced and (not montages.is_empty() or not shots.is_empty()) else 0.0
   return peaks[0]*clampf((f.time-start)/(f.hit-start),0.0,1.0)
  var n=mini(floori(time/0.16),peaks.size()-1)
  var age=time-0.16*n

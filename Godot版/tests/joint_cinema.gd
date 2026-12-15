@@ -3,6 +3,8 @@ extends "res://tests/cadence.gd"
 const CASTS=[[2,3,1],[0,2,3],[0,3,1],[1,2,0],[0,1,3],[1,3,2],[3,2,1]]
 const ENEMIES=[3,5,3,2,3,4,3]
 const BEATS=[4,8,5,5,1,5,5]
+# These names are also painted into the matching title.png.
+const LETTERING=["冰火九重天","万剑归宗","九霄神雷","星河落九天","青莲渡世","风雷天动","五灵镇魔阵"]
 
 func arrange(id,party=[],count=0):
  seed(317+id)
@@ -128,14 +130,36 @@ func check_opener(id):
  if not check(g.fx and art.painted_combo(),"live painted combo "+str(id)): return
  var f=g.fx
  var cast=f.skill.name
+ var film=art.film
+ var path="res://assets/combo_cinema/%d/"%id
+ check(cast==LETTERING[id],cast+" lettering matches the move")
+ if not check(film.montages.size()==3 and film.lettering and film.shots.is_empty(),cast+" uses motion art instead of still fallback"): return
+ for index in range(3):
+  var reel=film.montages[index]
+  check(reel.resource_path==path+"m%d.webp"%index and reel.get_size()==Vector2(2160,972),cast+" 3 by 3 animated shot "+str(index))
+ check(film.lettering.resource_path==path+"title.png" and film.lettering.get_size()==Vector2(600,130),cast+" calligraphic title")
  var charged=snapshot()
  check(is_equal_approx(f.hit,1.38) and is_equal_approx(f.len,f.hit+(BEATS[id]-1)*0.16+0.58),cast+" original action timing")
- for t in [0.15,0.4,0.7]:
+ var previous=art.cinema_alpha()
+ check(previous==0,cast+" starts on the field")
+ for t in [0.04,0.11,0.4,0.7,0.9,1.02]:
   g.tick_fight(t-f.time)
-  check(art.cinema_alpha()>0 and f.hits==0 and snapshot()==charged,cast+" opener "+str(t))
+  var alpha=art.cinema_alpha()
+  check(alpha>0 and f.hits==0 and snapshot()==charged,cast+" opener "+str(t))
+  if t<0.2: check(alpha>previous and alpha<1,cast+" fades in")
+  elif t<0.8: check(is_equal_approx(alpha,1.0),cast+" steady title window")
+  else: check(alpha<previous,cast+" fades out")
+  previous=alpha
+  if t==0.4:
+   press(KEY_ESCAPE)
+   g.tick_fight(0.8)
+   check(g.modules.arena.paused and is_equal_approx(f.time,t) and art.cinema_alpha()==alpha and f.hits==0,cast+" clock frozen under guide")
+   press(KEY_ESCAPE)
   g.prefs[3]=1
   check(art.cinema_alpha()==0,cast+" reduced motion")
   g.prefs[3]=0
+ g.tick_fight(1.08-f.time)
+ check(art.cinema_alpha()==0 and f.hits==0 and snapshot()==charged,cast+" opener clears before release")
  g.tick_fight(f.hit-0.05-f.time)
  check(art.cinema_alpha()==0 and art.painted_combo() and f.hits==0,cast+" field visible before first impact")
  press(KEY_S)
