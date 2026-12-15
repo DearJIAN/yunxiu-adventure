@@ -143,6 +143,51 @@ func choice(t,left,y,w,fn,active=false,h=39,size=17,enabled=true):
  center(t,left,y+h*0.5+size*0.36,w,size,tint)
  if enabled: g.hit(r,fn)
 
+# Light jade/paper theme matching the album skins (see game-ui-ux skill:
+# one theme, distinct focus, >=4.5:1 text contrast, screenshot-verified).
+const JADE_INK=Color("17414e")
+const JADE_SOFT=Color("4a6b72")
+func jade_box(r,fill,border,radius=10,width=1):
+ var st=StyleBoxFlat.new()
+ st.bg_color=fill
+ st.border_color=border
+ st.set_border_width_all(width)
+ st.set_corner_radius_all(radius)
+ st.shadow_color=Color("1d4a5526")
+ st.shadow_size=6
+ st.shadow_offset=Vector2(0,3)
+ g.draw_style_box(st,r)
+
+func jade_shell(title,w=1060,h=636):
+ backdrop("sky26",0.10)
+ var left=(1280-w)/2.0
+ var y=(720-h)/2.0
+ jade_box(Rect2(left,y,w,h),Color("e8f4f6f2"),Color("2e7d8c"),14,2)
+ jade_box(Rect2(left+6,y+6,w-12,h-12),Color(0,0,0,0),Color("b9d9de"),10,1)
+ var tw=44+title.length()*30
+ jade_box(Rect2(640-tw/2,y-18,tw,44),Color("fdf6e0"),Color("c9a45c"),22,2)
+ center(title,640-tw/2,y+13,tw,24,JADE_INK)
+ center("×",left+w-46,y+34,36,24,JADE_SOFT)
+ g.hit(Rect2(left+w-52,y+2,46,42),back)
+ return Rect2(left,y,w,h)
+
+func jade_choice(t,left,y,w,fn,active=false,h=39,size=17,enabled=true):
+ var r=Rect2(left,y,w,h)
+ var hot=enabled and r.has_point(mouse)
+ var fill=Color("ffe9a8") if active else (Color("d8eef2") if hot else Color("f4fafb"))
+ if not enabled: fill.a=0.5
+ jade_box(r,fill,Color("c9a45c") if active or hot else Color("8fb8bf"),9,2 if active else 1)
+ center(t,left,y+h*0.5+size*0.36,w,size,JADE_INK if enabled else JADE_SOFT)
+ if enabled: g.hit(r,fn)
+
+func jade_primary(t,left,y,w,fn,h=42,size=18):
+ var r=Rect2(left,y,w,h)
+ var hot=r.has_point(mouse)
+ g.modules.cloud.gradient("jadeprimary",r,[Color("ffeec0") if hot else Color("ffe3a0"),Color("e0aa54")],1)
+ jade_box(r,Color(0,0,0,0),Color("a87c2e"),10,2)
+ center(t,left,y+h*0.5+size*0.36,w,size,Color("5a3c10"))
+ g.hit(r,fn)
+
 func primary(t,left,y,w,fn,h=39,size=17):
  var r=Rect2(left,y,w,h)
  var tint="fff3cf" if r.has_point(mouse) else "f9e1a4"

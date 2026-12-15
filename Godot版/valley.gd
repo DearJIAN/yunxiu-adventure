@@ -264,9 +264,9 @@ func _draw():
   "fight": modules.arena.draw()
  if screen in ["field","album","mode"] and current!="manual" and not practicing:
   var c=Vector2(1246,34)
-  draw_circle(c,19,Color("143f55e6"))
-  draw_arc(c,19,0,TAU,40,Color("eac580"),2)
-  txt("?",c.x-19,c.y+8,24,GOLD,38,HORIZONTAL_ALIGNMENT_CENTER)
+  draw_circle(c,19,Color("fdf6e0f2"))
+  draw_arc(c,19,0,TAU,40,Color("c9a45c"),2)
+  txt("?",c.x-19,c.y+8,24,Color("8a5a1e"),38,HORIZONTAL_ALIGNMENT_CENTER)
   hit(Rect2(c.x-22,c.y-22,44,44),open_mode.bind("manual"))
  if practicing and screen in ["field","fight"]:
   if screen=="field": zones.clear()

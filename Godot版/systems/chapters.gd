@@ -94,14 +94,14 @@ func rows():
 
 func log_view():
  var review=view=="history"
- shell("行记 · "+("对白回顾" if review else "任务提示"),1060,636)
+ jade_shell("对 白 回 顾" if review else "任 务 提 示",1060,636)
  if review:
   var history=progress.history
   offset=clampi(offset,0,max(0,history.size()-11))
-  if not history: center("还没有结束的对话记录。",264,295,760,20,WHITE)
+  if not history: center("还没有结束的对话记录。",264,295,760,20,JADE_SOFT)
   for i in range(offset,min(history.size(),offset+11)):
    var line=history[i]
-   label(line,230,148+40*(i-offset),16,GOLD if line.begins_with("抉择") else WHITE,751)
+   label(line,190,148+40*(i-offset),16,Color("a87c2e") if line.begins_with("抉择") else JADE_INK,880)
   nav(history.size(),11)
  else:
   var all=rows()
@@ -109,27 +109,35 @@ func log_view():
   offset=clampi(offset,0,max(0,all.size()-9))
   var entry=all[picked]
   var complete=entry[2]==""
-  cover(art_of(entry),Rect2(150,108,430,242))
-  g.draw_rect(Rect2(150,108,430,242),Color("d7b175"),false,1.5)
-  label(entry[0],150,386,22,GOLD,430)
-  text(entry[1],150,414,430,17,WHITE)
-  text(note_of(entry),150,448,430,16,Color("cfe8dc"))
-  if complete: center("已完成",150,540,430,18,Color("a2ddbd"))
-  else: primary(entry[3] if entry.size()>3 else "追踪",275,518,180,follow.bind(entry[2]),42,18)
+  jade_box(Rect2(140,96,450,462),Color("fdf8ea"),Color("d8c391"),12,1)
+  cover(art_of(entry),Rect2(156,112,418,236))
+  g.draw_rect(Rect2(156,112,418,236),Color("c9a45c"),false,2)
+  label(entry[0],156,386,22,JADE_INK,418)
+  text(entry[1],156,414,418,17,Color("8a5a1e"))
+  text(note_of(entry),156,448,418,16,JADE_SOFT)
+  if complete: center("已完成",156,532,418,18,Color("2e7d5b"))
+  else: jade_primary(entry[3] if entry.size()>3 else "追踪",275,500,180,follow.bind(entry[2]))
+  jade_box(Rect2(612,96,420,462),Color("eef7f9"),Color("8fb8bf"),12,1)
   for i in range(offset,min(all.size(),offset+9)):
    var e=all[i]
-   var y=108+46*(i-offset)
-   var r=Rect2(612,y,398,42)
-   g.draw_rect(r,Color("3d5a4acc") if i==picked else Color("143036aa"))
-   g.draw_rect(r,Color("eac580") if i==picked else Color("d7b17544"),false,1)
-   label(e[0],626,y+27,16,Color("9fb8ad") if e[2]=="" else GOLD,300)
-   label("已完成" if e[2]=="" else "进行中",930,y+27,14,Color("a2ddbd") if e[2]=="" else Color("f0e3bc"),70)
+   var y=108+49*(i-offset)
+   var r=Rect2(626,y,392,43)
+   if i==picked:
+    g.modules.cloud.gradient("questpick",r,[Color("fff3c4"),Color("ffd76e00")],0)
+   elif r.has_point(mouse):
+    g.draw_rect(r,Color("dceef2"))
+   label(e[0],640,y+28,16,JADE_SOFT if e[2]=="" else JADE_INK,290)
+   label("已完成" if e[2]=="" else "进行中",936,y+28,14,Color("2e7d5b") if e[2]=="" else Color("b07d2a"),70)
+   g.draw_line(Vector2(640,y+43),Vector2(1004,y+43),Color("c4dde2"))
    g.hit(r,select_row.bind(i))
-  nav(all.size(),9,1024)
- choice("任务日志" if review else "对白回顾",343,603,147,enter.bind("log" if review else "history"))
- choice("候时",502,603,101,open.bind("village","wait"))
- choice("问道长生",615,603,146,enter.bind("book"),false,39,17,s.phase>=7)
- choice("继续游历",773,603,143,back,true)
+  if all.size()>9:
+   jade_choice("上页",1044,120,64,scroll.bind(-9),false,34,15,offset>0)
+   center("%d/%d"%[picked+1,all.size()],1044,340,64,14,JADE_SOFT)
+   jade_choice("下页",1044,500,64,scroll.bind(9),false,34,15,offset+9<all.size())
+ jade_choice("任务日志" if review else "对白回顾",343,590,147,enter.bind("log" if review else "history"))
+ jade_choice("候时",502,590,101,open.bind("village","wait"))
+ jade_choice("问道长生",615,590,146,enter.bind("book"),false,39,17,s.phase>=7)
+ jade_choice("继续游历",773,590,143,back,true)
 
 func select_row(i):
  picked=i
