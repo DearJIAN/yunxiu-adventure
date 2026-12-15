@@ -8,6 +8,8 @@ const CENTER=Vector2(1165,607)
 const ITEMS=["all","heal","buff","throw","food","odd"]
 const CATEGORIES=["全部","回复","辅助","投掷","吃食","奇门"]
 const ACTIONS=["普攻","特技","仙术","合击","物品","防御","撤离"]
+const BAMBOO_ROWS=3
+const BAMBOO_PICK=Color("ffe6a2")
 var guide=false
 var joint=false
 var pending=null
@@ -15,6 +17,9 @@ var menu=-1
 var el=-1
 var cat=0
 var offset=0
+var skill_row=0
+var aim_target={}
+var aim_source={}
 var hover=""
 var background
 var ground
@@ -35,6 +40,9 @@ var on_duty: bool:
  get: return not u.foe and not g.auto and not f and g.pause_left<=0
 var cloud:
  get: return g.modules.cloud
+
+func bamboo_slice():
+ return g.fight_key=="plot" and not b.trial and not b.demo and not g.mobs.is_empty() and g.mobs[0].trait=="逆生竹王"
 
 func layer(id,add,under):
  var item=Node2D.new()
@@ -67,10 +75,14 @@ func reset():
  pending=null
  menu=-1
  offset=0
+ skill_row=0
+ aim_target={}
+ aim_source={}
  hover=""
 
 func command(i):
  if not on_duty or guide: return
+ if bamboo_slice() and pending!=null: return
  if i==3:
   if not b.demo:
    joint=not joint
@@ -81,13 +93,18 @@ func command(i):
   menu=i if menu!=i else -1
   if i==2 and el<0: el=d.affinity[u.id]
   offset=0
+  skill_row=0
   return
  if i==6: return g.retreat()
  use(d.normal if i==0 else d.guard)
 
-func use(move):
+func use(move,from_keyboard=false):
  if not on_duty or move==null: return
  if q.blocked(move): return say(q.blocked(move))
+ if bamboo_slice():
+  if pending!=null: return
+  if move.target in ["friend","dead","other"] or (from_keyboard and move.target=="foe"):
+   return bamboo_aim(move)
  if move==pending: return reset()
  menu=-1
  joint=false
@@ -95,11 +112,73 @@ func use(move):
 
 func choose(v):
  if paused or g.pause_left>0: return
+ if bamboo_slice() and pending!=null:
+  if on_duty and v in q.targets(pending) and q.cast(pending,v) and v.foe: g.focus=v.i
+  return
  if v.foe and v.hp and not f:
   g.focus=v.i
   pending=null
  elif not v.foe and pending!=null and on_duty:
   q.cast(pending,v)
+
+func bamboo_aim(move):
+ var pool=q.targets(move)
+ if pool.is_empty(): return
+ aim_source={"menu":menu,"el":el,"cat":cat,"offset":offset,"row":skill_row,"joint":joint}
+ aim_target=target if target in pool else pool[0]
+ pending=move
+ menu=-1
+ joint=false
+
+func bamboo_cancel():
+ if pending==null or aim_source.is_empty(): return reset()
+ pending=null
+ aim_target={}
+ menu=aim_source.menu
+ el=aim_source.el
+ cat=aim_source.cat
+ offset=aim_source.offset
+ skill_row=aim_source.row
+ joint=aim_source.joint
+ aim_source={}
+
+func bamboo_step_target(by):
+ var pool=q.targets(pending)
+ if pool.is_empty(): return
+ var index=pool.find(aim_target)
+ aim_target=pool[cycle(index+by,pool.size())] if index>=0 else pool[0]
+
+func bamboo_step_row(by):
+ var count=skill_entries().size()
+ if count==0: return
+ skill_row=clampi(skill_row+by,0,count-1)
+ offset=clampi(offset,0,maxi(0,count-BAMBOO_ROWS))
+ if skill_row<offset: offset=skill_row
+ elif skill_row>=offset+BAMBOO_ROWS: offset=skill_row-BAMBOO_ROWS+1
+
+func bamboo_keys(k):
+ if k==KEY_ESCAPE: return bamboo_cancel()
+ if k==KEY_A: return g.toggle_auto()
+ if k==KEY_X: return g.change_speed()
+ if pending!=null:
+  if k in [KEY_LEFT,KEY_UP]: bamboo_step_target(-1)
+  elif k in [KEY_RIGHT,KEY_DOWN,KEY_TAB]: bamboo_step_target(1)
+  elif k in [KEY_ENTER,KEY_KP_ENTER] and not aim_target.is_empty(): choose(aim_target)
+  return
+ if k in [KEY_2,KEY_3,KEY_5]: return command(k-KEY_1)
+ if k==KEY_R: return command(4)
+ if k in [KEY_V,KEY_4] and g.gate("frost"): return command(3)
+ if k==KEY_TAB: return bamboo_lock_next()
+ if k in [KEY_UP,KEY_DOWN]: return bamboo_step_row(1 if k==KEY_DOWN else -1)
+ if k in [KEY_LEFT,KEY_RIGHT] and menu in [2,4]:
+  return select_filter(cycle((el if menu==2 else cat)+(1 if k==KEY_RIGHT else -1),5 if menu==2 else CATEGORIES.size()))
+ if k in [KEY_ENTER,KEY_KP_ENTER]:
+  var moves=skill_entries()
+  if skill_row<moves.size(): use(moves[skill_row],true)
+
+func bamboo_lock_next():
+ var pool=g.live(g.mobs)
+ if pool: choose(pool[(pool.find(target)+1)%pool.size()])
 
 func shorten():
  if f and not f.skip and not paused and g.pause_left<=0:
@@ -111,6 +190,11 @@ func key(k):
  if g.pause_left>0:
   if k in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]: g.pause_left=0
   return
+ if bamboo_slice():
+  if guide:
+   if k==KEY_ESCAPE: guide=false
+   return
+  if on_duty and not joint and (pending!=null or menu>=0): return bamboo_keys(k)
  if k==KEY_V or (joint and k==KEY_ESCAPE): return command(3)
  if joint:
   if k>=KEY_1 and k<=KEY_7: use(q.joint(k-KEY_1))
@@ -132,6 +216,12 @@ func key(k):
  g.rule("key",[k])
 
 func scroll(by):
+ if bamboo_slice() and menu>=0:
+  var count=skill_entries().size()
+  if count==0: return
+  offset=clampi(offset+by,0,maxi(0,count-BAMBOO_ROWS))
+  skill_row=clampi(skill_row,offset,mini(count-1,offset+BAMBOO_ROWS-1))
+  return
  offset=maxi(0,offset+by)
 
 func click(_at,button,_down):
@@ -257,7 +347,8 @@ func fighter(v,fade,painted=false):
  var active=v.id==u.id
  var t=g.clock
  cloud.gradient("shadowArena",Rect2(p-Vector2(size*0.52,size*0.11),Vector2(size*1.04,size*0.22)),[Color("061e24ba"),Color("061e2400")],2)
- if active or v.id==target.id:
+ var picked=bamboo_display_target() if bamboo_slice() else target
+ if active or v.id==picked.id:
   var w=size*(1.46 if active else 1.22)
   tile_fx(v.el,p,Vector2(w,w*0.32),0.95 if active else 0.68,t*(0.35 if active else -0.3),true)
  if v.shield or v.block: tile_fx(v.el,p-Vector2(0,size*0.48),Vector2.ONE*size*1.15,0.62,t*0.45,true)
@@ -319,7 +410,13 @@ func invocation(ult):
  var skill=f.skill
  var since=f.time-f.hit
  var v=point(u)-Vector2(0,height(u)*0.6)
- if not ult and skill.power and f.time<0.9:
+ var slice=bamboo_slice()
+ if slice and not ult and skill.name!="普攻" and f.hits==0 and f.time<minf(1.05,f.len):
+  var alpha=window(f.time,0,minf(1.05,f.len),0.16)
+  var title=skill.name+" · 攻势减弱" if skill.name=="失势" else u.name+" · "+skill.name
+  jade_box(Rect2(464,132,352,42),Color("fdf6e0",0.94*alpha),Color("c9a45c",alpha),18,2)
+  center(title,464,159,352,20,Color(JADE_INK,alpha))
+ elif not slice and not ult and skill.power and f.time<0.9:
   var ba=window(f.time,0,0.9,0.25)
   jade_box(Rect2(490,138,300,44),Color("fdf6e0",0.92*ba),Color("c9a45c",ba),22,2)
   center(skill.name,490,168,300,24,Color("17414e",ba))
@@ -357,7 +454,7 @@ func invocation(ult):
   else: tile_fx(el,p,Vector2.ONE*side*(1.17+t*0.16),alpha)
   if skill.get("bad","")=="ice": tile_fx(7,p,Vector2.ONE*side*1.1,alpha*0.85,0,false,true)
   if skill.has("art22"): part("arts22",skill.art22,4,3,Rect2(v-Vector2.ONE*38,Vector2.ONE*76),Color(1,1,1,0.85*alpha))
- if skill.name!="普攻" and not ult:
+ if skill.name!="普攻" and not ult and not slice:
   var alpha=window(f.time,0,minf(1.05,f.len),0.16)
   var mid=640+(1-smoothstep(0,0.22,f.time))*48
   g.draw_rect(Rect2(mid-155,194,310,55),Color(0.03,0.11,0.13,0.59*alpha))
@@ -471,13 +568,17 @@ func banner():
  label(title,47,44,23,Color("ffe8ad"))
  label("第 %d 手　·　敌方 %d / %d"%[g.score.round,g.live(g.mobs).size(),g.mobs.size()],47,64,13,Color("ebfff8"))
  var order=g.forecast()
+ var slice=bamboo_slice()
+ var picked=bamboo_display_target() if slice else target
  cloud.gradient("queue",Rect2(441,12,398,57),[Color("06141700"),Color("07191ed8"),Color("07191ed8"),Color("06141700")],0,[0,0.17,0.83,1])
  for i in range(order.size()):
   var p=Vector2(493+i*42.0-(3 if i>0 else 0),42)
   var v=order[i]
-  circle_face(v,p,22 if i==0 else 16,i==0)
+  var radius=22 if i==0 else 16
+  circle_face(v,p,radius,i==0)
+  if slice and v.id==picked.id: g.draw_arc(p,radius+3,0,TAU,24,BAMBOO_PICK,1.5,true)
   if p.distance_to(mouse)<17: hover=v.name+" · 身法 "+str(v.spd)
- var line="%s %s　%d / %d　身法 %d"%[d.disciplines[target.el],target.name,target.hp,target.max,target.spd]
+ var line="%s %s　%d / %d　身法 %d"%[d.disciplines[picked.el],picked.name,picked.hp,picked.max,picked.spd]
  cloud.gradient("queue",Rect2(442,80,396,29),[])
  center(line,448,101,384,15,Color("ffe8ad"))
  if f and not f.skip: tab("略过 S",Rect2(931,16,86,29),shorten)
@@ -499,6 +600,8 @@ func badges(v):
  return " ".join(list)
 
 func opponents():
+ var slice=bamboo_slice()
+ var picked=bamboo_display_target() if slice else target
  for v in g.live(g.mobs):
   var p=point(v)
   var h=height(v)*(1.19 if v.get("tall",false) else 1.0)
@@ -506,16 +609,22 @@ func opponents():
   var t=d.disciplines[v.el]+" "+v.name+" "+str(v.n)
   var w=maxf(g.font.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+18,82)
   var left=p.x-w*0.5
-  var active=v.i==g.focus
-  var heavy=q.intent(v,v.id!=u.id or not not f).get("heavy",false)
-  var badge=("蓄力 · "+q.intent(v,v.id!=u.id or not not f).name+" " if heavy else "")+badges(v)
+  var active=v.id==picked.id if slice else v.i==g.focus
+  var acting=slice and f and v.id==u.id
+  var intent=f.skill if acting else q.intent(v,v.id!=u.id or (not slice and not not f))
+  var heavy=intent.get("heavy",false) and not acting
+  var badge=("蓄力 · "+intent.name+" " if heavy else "")+badges(v)
+  if slice and v.get("broken",false): badge=badge.replace("失势","失势 · 攻势减弱")
   var r=Rect2(p.x-maxf(w,h*0.94)/2,top-26,maxf(w,h*0.94),h+28)
-  if r.has_point(mouse) and not f: hover=v.name+"　"+q.intent(v,v.id!=u.id).name+(" · "+badge if badge else "")
+  if r.has_point(mouse) and not f:
+   if slice: hover=v.name+"　"+(badge if heavy or v.get("broken",false) else intent.name+(" · "+badge if badge else ""))
+   else: hover=v.name+"　"+q.intent(v,v.id!=u.id).name+(" · "+badge if badge else "")
   g.draw_rect(Rect2(left,top-26,w,22),Color("142123da" if not active else "283532ee"))
   center(t,left,top-10,w,14,Color("ffe8ad") if active else Color("ebfff8"))
   if active:
-   g.draw_line(Vector2(left,top-27),Vector2(left+w,top-27),Color("ffe8ad"),1)
-   g.draw_colored_polygon(PackedVector2Array([Vector2(p.x-9,top+2),Vector2(p.x+9,top+2),Vector2(p.x,top+11)]),Color("ffe8ad"))
+   var accent=BAMBOO_PICK if slice else Color("ffe8ad")
+   g.draw_line(Vector2(left,top-27),Vector2(left+w,top-27),accent,2 if slice and pending!=null else 1)
+   g.draw_colored_polygon(PackedVector2Array([Vector2(p.x-9,top+2),Vector2(p.x+9,top+2),Vector2(p.x,top+11)]),accent)
   meter(left+1,top-5,w-2,4,v.hp,v.max,Color("ff664f"))
   if badge:
    var width=g.font.get_string_size(badge,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+18
@@ -525,12 +634,16 @@ func opponents():
 
 func friends():
  var options=q.targets(pending) if pending!=null else []
+ var slice=bamboo_slice()
  for v in g.allies:
   var left=18+v.i*180
   var rect=Rect2(left,636,172,70)
-  var active=v.id==u.id or v in options
-  jade_box(rect,Color("f3dfae") if active else (Color("eef6f4e8") if v.hp else Color("d9d5cce8")),Color("c9a45c") if active else Color("9db8b4"),12,2 if active else 1)
-  circle_face(v,Vector2(left+33,670),23,v in options)
+  var aiming=slice and pending!=null
+  var selected=aiming and v==aim_target
+  var active=selected or (not aiming and (v.id==u.id or v in options))
+  var fill=Color("f3dfae") if active else (Color("e4f3e8") if aiming and v in options else Color("eef6f4e8") if v.hp else Color("d9d5cce8"))
+  jade_box(rect,fill,Color("c9a45c") if active else Color("9db8b4"),12,3 if selected else (2 if active else 1))
+  circle_face(v,Vector2(left+33,670),23,selected if aiming else v in options)
   label(v.name,left+66,659,15,JADE_INK if v.hp else JADE_SOFT)
   label(d.disciplines[v.el],left+113,659,14,tint(v.el))
   label(d.roles[v.id] if v.hp else "倒下",left+134,659,12,JADE_SOFT)
@@ -553,14 +666,14 @@ func wheel():
   var id=list[i]
   var r=Rect2(x0+i*bw,640,bw-6,60)
   var hot=r.has_point(mouse)
-  var enabled=on_duty and (id!=3 or g.gate("frost"))
+  var enabled=on_duty and not (bamboo_slice() and pending!=null) and (id!=3 or g.gate("frost"))
   var active=menu==id
   jade_box(r,Color("f3dfae") if active or (hot and enabled) else Color("fdf8ea"),Color("c9a45c") if active else Color("d8c493"),12,2 if active else 1)
   center("攻技术合物防退"[id],r.position.x,r.position.y+30,r.size.x,24,JADE_INK if enabled else JADE_SOFT)
   center(ACTIONS[id],r.position.x,r.position.y+52,r.size.x,14,Color("8a5a1e") if enabled else JADE_SOFT)
   if enabled: g.hit(r,command.bind(id))
   if hot: hover=ACTIONS[id]+"　"+["恢复 8 神","专属招式","五行仙术","V　同伴合击","选用行囊物品","减伤 85%　恢复 18 神","回到本境入口"][id]
- if on_duty and q.unique()!=null:
+ if on_duty and not (bamboo_slice() and pending!=null) and q.unique()!=null:
   var special=q.unique()
   tab(special.name+"  Z · "+str(special.cost)+" 神",Rect2(569,646,177,42),use.bind(special),false,not q.blocked(special))
 
@@ -568,21 +681,29 @@ func select_filter(index):
  if menu==2: el=index
  else: cat=index
  offset=0
+ skill_row=0
 
-func skill_menu():
+func skill_entries():
  var list=q.exclusives()
- var tabs=[]
- var head=u.name+" · 专属技能"
  if menu==2:
   list=q.arts().filter(func(m):return m.el==el)
-  head="五行仙术"
-  for i in range(5): tabs.append(d.disciplines[i]+"系 "+str(q.arts().filter(func(m):return m.el==i).size())+"/4")
  if menu==4:
-  head="行囊物品"
-  tabs=CATEGORIES
   list=[]
   for i in range(d.battleItems.size()):
    if d.battleItems[i] and s.items[i]>0 and (not cat or d.bagItems[i].cat==ITEMS[cat]): list.append(d.battleItems[i])
+ return list
+
+func skill_menu():
+ if bamboo_slice(): return bamboo_menu()
+ var list=skill_entries()
+ var tabs=[]
+ var head=u.name+" · 专属技能"
+ if menu==2:
+  head="五行仙术"
+  for i in range(5): tabs.append(d.disciplines[i]+"系 "+str(q.arts().filter(func(m):return m.el==i).size())+"/4")
+ elif menu==4:
+  head="行囊物品"
+  tabs=CATEGORIES
  var rows=6 if menu==1 else 5
  var count=min(rows,list.size())
  var top=605-maxi(count,1)*62-(43 if tabs else 0)-59
@@ -632,9 +753,82 @@ func skill_menu():
    center(bottom_line+("·克" if mult>1 else "·阻" if mult<1 else ""),left+340,r.position.y+44,110,14,c)
    g.hit(r,use.bind(m))
 
+func bamboo_display_target():
+ return aim_target if pending!=null and not aim_target.is_empty() else target
+
+func bamboo_scope(move):
+ return {"foe":"单体敌人","friend":"单体队友","other":"其他队友","dead":"倒下队友","self":"自身","team":"我方全体","all":"敌方全体","revive":"我方全体"}.get(move.target,"")
+
+func bamboo_break_hint(move,opponent):
+ if move.name=="流风诀" and not opponent.is_empty() and opponent.foe:
+  if q.intent(opponent,true).get("heavy",false): return "可打断蓄力"
+ return ""
+
+func bamboo_swallow():
+ pass
+
+func bamboo_menu():
+ var moves=skill_entries()
+ var count=mini(BAMBOO_ROWS,moves.size())
+ var tabs=d.disciplines.slice(0,5) if menu==2 else CATEGORIES if menu==4 else []
+ var h=77+maxi(1,count)*36+(29 if not tabs.is_empty() else 0)
+ var r=Rect2(22,596-h,333,h)
+ var top=r.position.y
+ jade_box(r,Color("f7f4e6f5"),Color("a98f61"),13,1)
+ g.hit(r,bamboo_swallow)
+ g.draw_line(Vector2(34,top+28),Vector2(343,top+28),Color("cfc09e"),1)
+ label(["特技","五行仙术","行囊物品"][[1,2,4].find(menu)],36,top+21,18,JADE_INK)
+ if moves.size()>count:
+  label("%d / %d"%[skill_row+1,moves.size()],204,top+20,13,JADE_SOFT)
+  choice("‹",247,top+4,25,scroll.bind(-count),false,21,16,offset>0)
+  choice("›",274,top+4,25,scroll.bind(count),false,21,16,offset+count<moves.size())
+ choice("×",320,top+4,25,bamboo_cancel,false,21,16)
+ var y=top+31
+ if not tabs.is_empty():
+  var width=314.0/tabs.size()
+  for i in range(tabs.size()):
+   choice(tabs[i],32+i*width,y,width-4,select_filter.bind(i),i==(el if menu==2 else cat),24,13)
+  y+=29
+ if count==0:
+  label("尚未领悟此系仙术" if menu==2 else "此类物品已用完",45,y+24,17,JADE_SOFT)
+ for i in range(count):
+  var index=offset+i
+  var move=moves[index]
+  var box=Rect2(32,y+i*36,313,32)
+  var selected=index==skill_row
+  var reason=q.blocked(move)
+  var tint_row=Color("edf4e8") if selected else Color("f9f7eb") if not box.has_point(mouse) else Color("f0f5eb")
+  jade_box(box,tint_row,Color("94713c") if selected else Color("d8ceb0"),8,2 if selected else 1)
+  if selected: g.draw_rect(Rect2(36,box.position.y+7,3,18),Color("a18247"))
+  var icon=Vector2(55,box.get_center().y)
+  if move.has("itemId"): g.thing_icon(move.itemId,icon,24)
+  else: cloud.glyph(move,icon,24)
+  var title=move.name+(" ×"+str(s.items[move.itemId]) if move.has("itemId") else "")
+  label(title,75,box.position.y+22,16,JADE_SOFT if reason else JADE_INK,140)
+  var detail=reason if reason else bamboo_scope(move)
+  if not reason and move.cost: detail+="　"+("∞" if g.free_magic() else str(move.cost))+" 神"
+  label(detail,208,box.position.y+21,14,JADE_SOFT,128,HORIZONTAL_ALIGNMENT_RIGHT)
+  if not reason: g.hit(box,use.bind(move))
+ if count>0:
+  var move=moves[skill_row]
+  var context=bamboo_break_hint(move,target) if not q.blocked(move) else ""
+  var description=target.name+" · "+context if context else move.desc
+  label(description,36,565,14,Color("785522") if context else JADE_SOFT,308)
+ label("↑↓ 选招　←→ 分类　Enter 确认　Esc 返回" if not tabs.is_empty() else "↑↓ 选招　Enter 确认　Esc 返回",36,585,13,JADE_INK,309)
+
+func bamboo_aim_note():
+ var r=Rect2(22,533,333,63)
+ jade_box(r,Color("f7f4e6f5"),Color("a98f61"),13,1)
+ g.hit(r,bamboo_swallow)
+ var picked=bamboo_display_target()
+ var context=bamboo_break_hint(pending,picked)
+ label(pending.name+" → "+picked.name+(" · "+context if context else ""),36,557,16,JADE_INK,279)
+ label("←→ / Tab 切换　Enter 确认　Esc 返回",36,581,13,JADE_SOFT,309)
+ choice("×",320,540,25,bamboo_cancel,false,21,16)
+
 func advice():
  guide=not guide
- offset=0
+ if not bamboo_slice(): offset=0
 
 func overlay():
  g.draw_rect(VIEW,Color("04151b99"))
@@ -651,7 +845,9 @@ func overlay():
    choice(reason if reason else "合击",864,y+10,157,use.bind(m),not reason,42,16,not reason)
  else:
   center("水　›　火　›　风　›　土　›　雷　›　水　　　顺克 +40%　逆克 −25%",250,130,780,18,Color("8a5a1e"))
-  text("头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。",261,170,752,18,JADE_INK)
+  var controls="头像从左至右为行动顺序。点击敌人锁定，选招后立即施放。治疗、复苏和凝露丹需再点队友头像。冰冻或眩晕跳过行动，封印禁用仙术，护盾先抵消伤害。"
+  if bamboo_slice(): controls="头像从左至右为行动顺序。鼠标点敌锁定，再点招可速施；对单体队友施招时点其头像。键盘用方向键选招和选目标，回车确认，Esc 逐层返回。冰冻或眩晕会跳过行动，封印会限制需消耗神的招式。"
+  text(controls,261,170,752,18,JADE_INK)
   text("雷击冰冻目标可破冰，火击中毒目标可燃毒，首段伤害提高 65%。普通敌人每三次行动重击，防御可减伤 85% 并回神。",261,250,752,18,JADE_INK)
   for i in range(6):
    var c=d.chains10[i]
@@ -677,17 +873,24 @@ func draw():
  friends()
  wheel()
  if menu>=0 and on_duty: skill_menu()
+ var slice=bamboo_slice()
+ if slice and pending!=null and on_duty: bamboo_aim_note()
  var line=g.last_hit
- if painted: line=""
+ if painted or (slice and pending!=null): line=""
  elif pending!=null: line="请选择高亮队友 · "+pending.name
+ elif slice and f and not f.skip and f.skill.name!="普攻": line=""
  elif on_duty:
   line=u.name+"　·　"+d.roles[u.id]+"　身法 "+str(u.spd)
   line+=["","　·　雨天水系 +15%","　·　雪天水系 +10% 火系 −10%","　·　雷暴雷系 +35%","　·　雾"][g.modules.land.weather()]
   if b.has("lesson") and not g.score.arts: line="先施展心诀 · "+d.tests22[b.lesson]
-  if not b.demo and not b.trial and not b.has("lesson") and u.id in range(4):
+  if not b.demo and not b.trial and not b.has("lesson") and u.id in range(4) and (not slice or u.id!=0):
    line+="　"+["流风诀破势","净化回神","换系增伤","沧海珠代挡"][u.id]
-  if hover: line=hover
- if not painted or not line.is_empty():
+  if slice and u.id==0 and not q.blocked(d.books[0][0]):
+   var context=bamboo_break_hint(d.books[0][0],target)
+   if context: line+="　流风诀"+context
+  if slice and menu>=0: line=""
+  elif hover: line=hover
+ if not (slice or painted) or not line.is_empty():
   var w=clampf(g.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+48,200,540)
   cloud.gradient("castline",Rect2(20,598,w,28),[Color("071a22d4"),Color("071a22d4"),Color("071a2200")],0,[0,0.82,1])
   label(line,36,618,16,Color("ffe8ad"),w-18)
