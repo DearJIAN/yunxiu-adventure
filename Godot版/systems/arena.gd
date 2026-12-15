@@ -228,7 +228,7 @@ func beast(v,p,size,pose,alpha):
  var width=size*box[2]/box[3]
  crop("sprites" if pose<0 else "beasts",Rect2(box[0],box[1],box[2],box[3]),Rect2(p.x-width*0.5,p.y-size,width,size),Color(1,1,1,alpha))
 
-func fighter(v,fade):
+func fighter(v,fade,painted=false):
  var p=point(v)
  var size=height(v)
  var hurt=g.clock-v.hurt
@@ -309,7 +309,7 @@ func fighter(v,fade):
  if v.status.get("ice",0): tile_fx(7,p-Vector2(0,size*0.45),Vector2(size*1.22,size*1.36),0.8,0,false,true)
  if v.status.get("stun",0): g.draw_arc(p-Vector2(0,size),size*0.25,0,TAU,28,Color("ffe8ad"),3,true)
  if v.status.get("poison",0): cloud.gradient("poisonCloud",Rect2(p-Vector2(size*0.64,size*1.16),Vector2.ONE*size*1.28),[Color("a3fa4773"),Color("a3fa4700")],2)
- if hurt<0.27: tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*minf(size,148)*1.06,0.52*(1-hurt/0.27),0,false,true)
+ if hurt<0.27 and not (painted and v in f.targets): tile_fx(1,p-Vector2(0,size*0.46),Vector2.ONE*minf(size,148)*1.06,0.52*(1-hurt/0.27),0,false,true)
 
 func ink(t,p,size,color=Color("ffe8ad")):
  center(t,p.x-230+1,p.y+1,460,size,Color(0.02,0.08,0.11,color.a*0.92))
@@ -363,29 +363,36 @@ func invocation(ult):
   g.draw_rect(Rect2(mid-155,194,310,55),Color(0.03,0.11,0.13,0.59*alpha))
   ink(u.name+" · "+skill.name,Vector2(mid,229),20,Color(Color("ffb3a0") if u.foe else Color("ffe8ad"),alpha))
 
-func scene():
+func scene(painted=false):
  var fade=window(f.time,0,f.len,0.23) if f and not f.skip else 0.0
- var ult=f and f.skill.get("ult",false)
+ var ult=f and f.skill.get("ult",false) and not painted
  stage(fade,ult)
  var list=g.allies+g.mobs
  list.sort_custom(func(v,w):return point(v).y<point(w).y)
  if f:
   list.erase(u)
   list.append(u)
- for v in list: fighter(v,fade)
+ for v in list: fighter(v,fade,painted)
  if x.house.follows>=0 and not b.trial and not b.demo:
   var dx=window(g.clock-g.pet_time,0,0.8,0.35)
   part("pets",x.house.follows,3,2,Rect2(275+dx*108,443,72,72))
  if f and not f.skip:
-  g.modules.strokes.cast(f,u)
-  invocation(ult)
-  g.modules.cadence.flourish(f,u)
+  if painted:
+   g.modules.acting.film.draw_effects()
+  else:
+   g.modules.strokes.cast(f,u)
+   invocation(ult)
+   g.modules.cadence.flourish(f,u)
  if ult and f.time<1: return
+ if painted: opponents() # Put nameplates behind each real hit, not over the damage digits.
  for pop in g.pops:
   var time=g.clock-pop.at
   var pos=point(pop.u)
   var h=height(pop.u)
   var pt=pos-Vector2(sin(pop.index*4)*10,h*(0.54+smoothstep(0,0.77,time)*0.26)+pop.index*43)
+  if painted and f.skill.duo==4 and not pop.u.foe:
+   # Healing, ward and revival share the same beat; keep the lifted faces visible.
+   pt.x=clampf(pt.x+(-111 if pop.u.id==1 else 108),72,1164)
   var alpha=1.0-smoothstep(0.51,0.83,time)
   var num=""
   var word=""
@@ -404,7 +411,7 @@ func scene():
   else:
    ink(pop.text,pt,24 if pop.big else 20,Color(pop.tint,alpha))
  if g.combo>=2 and f: ink(str(g.combo)+" 连击",Vector2(563,270),31)
- if b.type==7 and g.clock<2.4 and not b.get("quiet",false):
+ if not painted and b.type==7 and g.clock<2.4 and not b.get("quiet",false):
   var alpha=window(g.clock,0,2.4,0.5)
   g.draw_rect(Rect2(0,266,1280,122),Color(0.02,0.06,0.08,0.53*alpha))
   ink(" ".join(g.mobs[0].name.split("")),Vector2(640,327),44,Color(Color("ffe8ad"),alpha))
@@ -661,16 +668,18 @@ func overlay():
 
 func draw():
  hover=""
- scene()
+ var painted=g.modules.acting.painted_combo()
+ scene(painted)
  cloud.gradient("fightSky",Rect2(0,0,1280,147),[Color("05121bc4"),Color("16212b00")],1)
  cloud.gradient("fightFloor",Rect2(0,554,1280,166),[Color("02090d00"),Color("02090dd9")],1,[0,0.91])
  banner()
- if not (f and f.skill.get("ult",false) and f.time<1): opponents()
+ if not painted and not (f and f.skill.get("ult",false) and f.time<1): opponents()
  friends()
  wheel()
  if menu>=0 and on_duty: skill_menu()
  var line=g.last_hit
- if pending!=null: line="请选择高亮队友 · "+pending.name
+ if painted: line=""
+ elif pending!=null: line="请选择高亮队友 · "+pending.name
  elif on_duty:
   line=u.name+"　·　"+d.roles[u.id]+"　身法 "+str(u.spd)
   line+=["","　·　雨天水系 +15%","　·　雪天水系 +10% 火系 −10%","　·　雷暴雷系 +35%","　·　雾"][g.modules.land.weather()]
@@ -678,10 +687,21 @@ func draw():
   if not b.demo and not b.trial and not b.has("lesson") and u.id in range(4):
    line+="　"+["流风诀破势","净化回神","换系增伤","沧海珠代挡"][u.id]
   if hover: line=hover
- var w=clampf(g.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+48,200,540)
- cloud.gradient("castline",Rect2(20,598,w,28),[Color("071a22d4"),Color("071a22d4"),Color("071a2200")],0,[0,0.82,1])
- label(line,36,618,16,Color("ffe8ad"),w-18)
+ if not painted or not line.is_empty():
+  var w=clampf(g.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+48,200,540)
+  cloud.gradient("castline",Rect2(20,598,w,28),[Color("071a22d4"),Color("071a22d4"),Color("071a2200")],0,[0,0.82,1])
+  label(line,36,618,16,Color("ffe8ad"),w-18)
  g.rule("overlay")
+ if painted and g.pause_left<=0:
+  var alpha=g.modules.acting.cinema_alpha()
+  if alpha>0.003:
+   RenderingServer.canvas_item_clear(lights.get_canvas_item())
+   g.zones.clear()
+  g.modules.acting.film.opener()
+  if alpha>0.003:
+   var skip=Rect2(931,16,86,29)
+   center("略过  S",skip.position.x,36,skip.size.x,16,Color("ffefcc" if skip.has_point(mouse) else "a5b0ac",alpha))
+   g.hit(skip,shorten)
  if guide or joint: overlay()
  if g.pause_left>0:
   if g.rule("interlude",[],false): return

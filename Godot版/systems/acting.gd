@@ -2,6 +2,17 @@ extends "res://systems/page.gd"
 ## Time comes from the combat clock or travelled street distance. No gameplay timers.
 var frames={}
 const WALKERS={1:0,5:1,3:2,2:3}
+var film
+
+func _init(game):
+ super(game)
+ film=preload("res://systems/combo_film.gd").new(game)
+
+func painted_combo() -> bool:
+ return film.available()
+
+func cinema_alpha() -> float:
+ return film.cinema_alpha()
 
 func pose(sheet,row,n,feet,h,shade=Color.WHITE):
  if not frames: frames=g.read_data("res://data/acting37.json")
@@ -24,6 +35,7 @@ func partner(v):
  return not v.foe and v.hp>0 and not f.is_empty() and not f.skip and f.skill.has("duo") and v.id in f.skill.party
 
 func position(v,p):
+ if not v.foe and not g.prefs[3] and painted_combo(): return film.position(v,p)
  if not partner(v) or g.prefs[3]: return p
  var t=g.fx.time-g.fx.hit
  var k=g.modules.arena.window(t,-0.58,0.53,0.32)
@@ -31,6 +43,9 @@ func position(v,p):
  return p.lerp(dest,k)-Vector2(0,sin(PI*k)*29)
 
 func together(v,p,h):
+ if painted_combo():
+  film.person(v,p,h)
+  return
  var f=g.fx
  var t=f.time-f.hit
  var rank=f.skill.party.find(v.id)
