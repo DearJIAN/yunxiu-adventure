@@ -76,9 +76,12 @@ func stroke(points,c,a,w=2.0):
  g.draw_polyline(points,Color(c.lerp(Color.WHITE,0.72),a),w*0.36,true)
 
 const ICONS=["cut","gust","moon","wave","bolt","storm","chain","crack","wall","seal","rune","mirror","orbit","wing","phoenix","bloom","vine","snake","dew","rain","ice","mist","pearl","star","ember"]
-## Pilot: these motifs use painted 8-frame sheets (assets/motif8.webp, one row
-## per kind in this order) instead of the sigil overlay plus drawn strokes.
-const FRAMED=["needle","rock","cut","bolt","phoenix"]
+## All motifs use painted 8-frame sheets instead of the sigil overlay plus
+## drawn strokes: assets/motif8.webp rows 0-4, motif8b.webp rows 0-10 and
+## motif8c.webp rows 0-10, in FRAMED order.
+const FRAMED=["needle","rock","cut","bolt","phoenix",
+ "gust","moon","wave","storm","chain","crack","wall","seal","rune","mirror","orbit",
+ "wing","bloom","snake","vine","dew","rain","ice","mist","pearl","star","ember"]
 func motif(kind,p,k,a,c,sign,phase=-1.0):
  var framed=FRAMED.find(kind)
  if framed>=0:
@@ -86,10 +89,13 @@ func motif(kind,p,k,a,c,sign,phase=-1.0):
   var frame=clampi(int(phase*8),0,7)
   var size=150+70*sqrt(clampf(k,0,1))
   var at=p
-  if kind=="rock": at.y-=size*0.3
+  if kind in ["rock","crack","ice","rain"]: at.y-=size*0.3
+  if kind=="wave": at.y-=size*0.12
   var dest=Rect2(at-Vector2.ONE*size*0.5,Vector2.ONE*size)
   if sign<0: dest=Rect2(at+Vector2(size*0.5,-size*0.5),Vector2(-size,size))
-  crop("motif8",Rect2(frame*256,framed*256,256,256),dest,Color(1,1,1,a))
+  var sheet="motif8" if framed<5 else ("motif8b" if framed<16 else "motif8c")
+  var row=framed if framed<5 else (framed-5 if framed<16 else framed-16)
+  crop(sheet,Rect2(frame*256,row*256,256,256),dest,Color(1,1,1,a))
   return
  var id=ICONS.find(kind)
  if id>=0:

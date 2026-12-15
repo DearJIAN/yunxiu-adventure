@@ -39,6 +39,8 @@ func run():
   seen[code]=1
  check(seen.size()==104,"all active profiles")
  check(g.picture("motif8").get_size()==Vector2(2048,1280),"framed motif atlas")
+ check(g.picture("motif8b").get_size()==Vector2(2048,2816),"framed motif atlas b")
+ check(g.picture("motif8c").get_size()==Vector2(2048,2816),"framed motif atlas c")
  g.screen="sheet"
  g.draw.connect(view)
  for i in range(0,104,8):
