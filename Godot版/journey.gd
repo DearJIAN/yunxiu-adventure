@@ -7,6 +7,8 @@ var template: Dictionary
 var db: Dictionary
 var s: Dictionary
 var screen = "field"
+var trans_key=""
+var trans_at=-9.0
 var page = 0
 var cat = 0
 var row = 0

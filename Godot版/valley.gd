@@ -288,6 +288,13 @@ func _draw():
  if timer>0:
   box(248,13,784,52,true)
   txt(toast,258,47,21,GOLD,764,HORIZONTAL_ALIGNMENT_CENTER)
+ var tkey=screen+"/"+str(current)
+ if tkey!=trans_key:
+  trans_key=tkey
+  trans_at=elapsed
+ if not prefs[3]:
+  var ta=1.0-clampf((elapsed-trans_at)/0.28,0.0,1.0)
+  if ta>0: draw_rect(Rect2(0,0,1280,720),Color(0.93,0.97,0.96,0.85*ta*ta))
 
 func field():
  modules.land.draw()
